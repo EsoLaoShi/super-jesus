@@ -2621,12 +2621,13 @@ function miniAngel() { // petit ange peint une seule fois, puis recopié (rapide
 }
 const overHero = a => p && a.x > p.x - 12 && a.x < p.x + (p.w || 36) + 12 && a.y > p.y - 10 && a.y < p.y + (p.h || 60) + 8;
 function drawAngels() {
-  if (angels.length > BIG_ANGELS) {
+  const NB = LOWQ ? 12 : BIG_ANGELS; // téléphone qui peine : moins d'anges peints en grand
+  if (angels.length > NB) {
     if (!MINI) MINI = miniAngel();
-    ctx.globalAlpha = .82; for (let i = BIG_ANGELS; i < angels.length; i++) { const a = angels[i], X = a.x - cam, b = Math.sin(levelT * .2 + i) * .8; if (X > -10 && X < 810) { ctx.globalAlpha = overHero(a) ? .25 : .82; ctx.drawImage(MINI, X - 6.5, a.y - 6.5 + b, 13, 13); if (a.gold) { ctx.fillStyle = 'rgba(255,200,40,.7)'; ctx.fillRect(X - 1.5, a.y - 1 + b, 3, 4); } } }
+    ctx.globalAlpha = .82; const stp = Math.max(1, (angels.length - NB) / (LOWQ ? 110 : 220)); for (let q = NB; q < angels.length; q += stp) { const i = Math.floor(q), a = angels[i], X = a.x - cam, b = Math.sin(levelT * .2 + i) * .8; if (X > -10 && X < 810) { ctx.globalAlpha = overHero(a) ? .25 : .82; ctx.drawImage(MINI, X - 6.5, a.y - 6.5 + b, 13, 13); if (a.gold) { ctx.fillStyle = 'rgba(255,200,40,.7)'; ctx.fillRect(X - 1.5, a.y - 1 + b, 3, 4); } } }
     ctx.globalAlpha = 1;
   }
-  for (let i = 0; i < Math.min(angels.length, BIG_ANGELS); i++) { if (overHero(angels[i])) ctx.globalAlpha = .3; drawAngel(angels[i], i); ctx.globalAlpha = 1; }
+  for (let i = 0; i < Math.min(angels.length, NB); i++) { if (overHero(angels[i])) ctx.globalAlpha = .3; drawAngel(angels[i], i); ctx.globalAlpha = 1; }
 }
 function drawBalls() {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -2776,13 +2777,16 @@ function drawMist(T, L) { // nappes de brume qui glissent au ras du sol
     ctx.save(); ctx.translate(X, Y); ctx.scale(1, .2); ctx.fillStyle = RG(0, 0, 0, rx, [[0, col + (.16 + hsh(i + 5) * .08).toFixed(2) + ')'], [1, col + '0)']]); ctx.fillRect(-rx, -rx, rx * 2, rx * 2); ctx.restore();
   }
 }
-let BLOOM = null;
+let BLOOM = null, bloomT = 0;
 function drawBloom(L) { // halo photographique : une copie floue de l'image, éclaircie par-dessus
   if (!BLOOM) { BLOOM = [document.createElement('canvas'), document.createElement('canvas')]; BLOOM[0].width = 200; BLOOM[0].height = 100; BLOOM[1].width = 50; BLOOM[1].height = 25; }
+  if (LOWQ) return;
   const a = BLOOM[0].getContext('2d'), b = BLOOM[1].getContext('2d');
+  if (++bloomT % 2) {
   a.globalCompositeOperation = 'copy'; a.drawImage(cv, 0, 0, 200, 100);
   a.globalCompositeOperation = 'multiply'; a.drawImage(BLOOM[0], 0, 0); a.drawImage(BLOOM[0], 0, 0); // ne garde que les zones très claires
   b.globalCompositeOperation = 'copy'; b.drawImage(BLOOM[0], 0, 0, 50, 25);
+  }
   ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = L.dark > .3 ? .55 : .4; ctx.drawImage(BLOOM[1], 0, 0, 800, 400); ctx.globalAlpha = .12; ctx.drawImage(BLOOM[0], 0, 0, 800, 400); ctx.restore();
 }
 // une chaîne de montagnes ou de collines, qui défile plus lentement que le sol (effet de profondeur)
@@ -3388,9 +3392,10 @@ function sprite(x, y, W, flip, parts, det) {
 }
 
 // ---------- Petits anges ----------
-function drawAngel(a, i) {
-  const x = a.x - cam, y = a.y + 2, t = Date.now() + (i || 0) * 170, s = a.gold ? 1.02 : .88, g = ctx, flap = Math.sin(t / 85) * .35, G = a.gold;
-  g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = gRG(g, x, y, 0, (G ? 30 : 24) * s, [[0, G ? 'rgba(255,205,60,.75)' : 'rgba(255,235,170,.5)'], [1, 'rgba(255,220,140,0)']]); g.fillRect(x - 30 * s, y - 30 * s, 60 * s, 60 * s); g.restore();
+function drawAngelRaw(a, g, flap, part) { // dessin complet d'un ange (sert à préparer ses images)
+  const x = a.x, y = a.y, s = a.gold ? 1.02 : .88, G = a.gold;
+  if (part === 'glow') {g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = gRG(g, x, y, 0, (G ? 30 : 24) * s, [[0, G ? 'rgba(255,205,60,.75)' : 'rgba(255,235,170,.5)'], [1, 'rgba(255,220,140,0)']]); g.fillRect(x - 30 * s, y - 30 * s, 60 * s, 60 * s); g.restore(); return; }
+  if (part === 'halo') {g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,230,150,.95)'; g.lineWidth = 1.1 * s; g.beginPath(); g.ellipse(x, y - 14 * s, 4.5 * s, 1.4 * s, 0, 0, 7); g.stroke(); g.restore(); return; }
   for (const side of [-1, 1]) { g.save(); g.translate(x + side * 1.5 * s, y - 3 * s); g.rotate(side * (-.5 + flap)); g.scale(side, 1);
     for (let k = 0; k < 5; k++) { g.fillStyle = gLG(g, 0, 0, 14 * s, 0, G ? [[0, 'rgba(255,250,220,.97)'], [1, 'rgba(240,' + (190 - k * 8) + ',60,.92)']] : [[0, 'rgba(255,255,255,.97)'], [1, 'rgba(' + (200 - k * 10) + ',' + (222 - k * 5) + ',255,.9)']]); g.beginPath(); g.ellipse(5 * s + k * 1.6 * s, -2 * s + k * 2.2 * s, (9 - k) * s, 2.4 * s, -.35 + k * .18, 0, 7); g.fill(); }
     g.restore(); }
@@ -3402,7 +3407,18 @@ function drawAngel(a, i) {
   g.fillStyle = '#e2b048'; for (const [dx, dy] of [[-3, -9], [-1, -11], [1.5, -11], [3.2, -9.5], [-3.6, -6.5]]) { g.beginPath(); g.arc(x + dx * s, y + dy * s, 1.8 * s, 0, 7); g.fill(); }
   g.fillStyle = 'rgba(255,240,170,.9)'; for (const [dx, dy] of [[1.8, -11.4], [3.6, -9.8]]) { g.beginPath(); g.arc(x + dx * s, y + dy * s, .8 * s, 0, 7); g.fill(); }
   g.fillStyle = '#3a2a1a'; g.fillRect(x - 1.8 * s, y - 7.6 * s, .9, .9); g.fillRect(x + 1.2 * s, y - 7.6 * s, .9, .9);
-  g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,230,150,.95)'; g.lineWidth = 1.1 * s; g.beginPath(); g.ellipse(x, y - 14 * s, 4.5 * s, 1.4 * s, 0, 0, 7); g.stroke(); g.restore();
+}
+const ANG_F = 20, ANG_SPR = {};
+function angelSpr(G, part, f) {
+  const key = (G ? 'g' : 'w') + part + f; if (ANG_SPR[key]) return ANG_SPR[key];
+  const [k, g] = mkCanvas(68, 68), A = { x:34, y:34, gold:G };
+  if (part === 'gh') { drawAngelRaw(A, g, 0, 'glow'); drawAngelRaw(A, g, 0, 'halo'); } else drawAngelRaw(A, g, Math.sin((f + .5) / ANG_F * Math.PI * 2) * .35, part);
+  return (ANG_SPR[key] = k);
+}
+function drawAngel(a, i) { // trois images déjà prêtes au lieu d'une douzaine de dégradés
+  const x = a.x - cam - 34, y = a.y + 2 - 34, G = !!a.gold, ph = ((Date.now() + (i || 0) * 170) / 85 / (Math.PI * 2)) % 1, f = Math.floor(ph * ANG_F) % ANG_F;
+  const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(angelSpr(G, 'gh', 0), x, y, 68, 68);
+  ctx.globalCompositeOperation = op; ctx.drawImage(angelSpr(G, 'body', f), x, y, 68, 68);
 }
 
 // ---------- Décors du fond : ciel peint, nuages, montagnes dans la brume ----------
@@ -5952,7 +5968,13 @@ function tdPassDraw(E, vis) {
 { const u0 = tdUpdate; tdUpdate = function () { u0(); if (state === 'tdplay' && td) tdPassUpdate(); }; }
 { const d0 = tdCritDraw; tdCritDraw = function (E, vis) { d0(E, vis); tdPassDraw(E, vis); }; }
 
-function loop() {
+let LOWQ = false, fpsLast = 0, fpsAcc = 0, fpsN = 0;
+function fpsWatch(ts) { // moyenne sur ~2 s ; on ne repasse jamais en qualité haute pendant la partie
+  if (fpsLast && ts - fpsLast < 250 && (state === 'play' || state === 'tdplay')) { fpsAcc += ts - fpsLast; fpsN++; }
+  fpsLast = ts; if (fpsN >= 120) { if (!LOWQ && fpsAcc / fpsN > 22) LOWQ = true; fpsAcc = 0; fpsN = 0; }
+}
+function loop(ts) {
+  if (ts) fpsWatch(ts);
   stT++;
   if (vBtn) vBtn.classList.toggle('off', !((state === 'play' || state === 'tdplay') && rains > 0));
   setSong(pickSong());
