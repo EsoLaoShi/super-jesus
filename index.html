@@ -1325,6 +1325,536 @@ const THOUGHTS = [
   ["Dieu n’envoie pas le mal : tout ce qui est bon vient de lui.", "God doesn’t send evil: every good thing comes from Him.", "Dios no envía el mal: todo lo bueno viene de él.", "Dio non manda il male: ogni cosa buona viene da lui.", "Deus não envia o mal: tudo o que é bom vem dele.", "Nzambe atindaka mabe te: eloko nyonso ya malamu euti na ye.", "Mungu haleti uovu: kila jema hutoka kwake.", "الله لا يرسل الشر: كل صالح يأتي منه.", "Jc 1:17", "croyances"],
 ];
 
+// Langues : [fr, en, es, it, pt, ln, sw, ar]
+
+const SAMAR_TXT = {
+  help: [
+    "Va vers le blessé, soigne-le au bon moment (huile, vin, bandage), puis mène l’âne doucement à l’auberge.",
+    "Walk to the wounded man, treat him at the right moment (oil, wine, bandage), then lead the donkey gently to the inn.",
+    "Ve hacia el herido, cúralo en el momento justo (aceite, vino, venda) y lleva el burro despacio a la posada.",
+    "Va’ dal ferito, curalo al momento giusto (olio, vino, benda), poi guida l’asino piano fino alla locanda.",
+    "Vá até o ferido, cuide dele na hora certa (óleo, vinho, atadura) e leve o jumento devagar até a hospedaria.",
+    "Kende epai ya moto azoki, sunga ye na ntango malamu (mafuta, vino, bande), sima kamba mpunda malembe tii na ndako ya bapaya.",
+    "Nenda kwa aliyejeruhiwa, mtibu kwa wakati sahihi (mafuta, divai, bendeji), kisha mwongoze punda polepole hadi nyumba ya wageni.",
+    "اذهب إلى الجريح، واعتنِ به في اللحظة المناسبة (زيت، خمر، ضماد)، ثم قُد الحمار بلطف إلى الفندق."
+  ],
+  verse: [
+    "« Celui qui a eu pitié de lui. » Alors Jésus lui dit : « Va, et toi, fais de même. » (Lc 10:37)",
+    "“The one who showed him mercy.” Then Jesus said: “Go, and do the same.” (Lk 10:37)",
+    "«El que tuvo compasión de él.» Entonces Jesús le dijo: «Ve, y haz tú lo mismo.» (Lc 10:37)",
+    "«Chi ha avuto compassione di lui.» Allora Gesù gli disse: «Va’, e anche tu fa’ lo stesso.» (Lc 10:37)",
+    "“Aquele que teve compaixão dele.” Então Jesus lhe disse: “Vá, e faça você o mesmo.” (Lc 10:37)",
+    "« Oyo ayokelaki ye mawa. » Bongo Yesu alobaki na ye : « Kende, yo mpe salá bongo. » (Lk 10:37)",
+    "“Yule aliyemhurumia.” Ndipo Yesu akamwambia: “Nenda, nawe ufanye vivyo hivyo.” (Lk 10:37)",
+    "«الذي صنع معه الرحمة». فقال له يسوع: «اذهب أنت أيضًا واصنع هكذا». (لو 10: 37)"
+  ]
+};
+
+const PARA_LESSON = {
+  sheep: {
+    les: [
+      "Pour Dieu, chaque personne compte, même celle qui s’est perdue. Jésus part chercher chacun, et le ciel fait la fête quand il le retrouve.",
+      "To God, every person matters, even the one who got lost. Jesus goes looking for each one, and heaven celebrates when He finds them.",
+      "Para Dios, cada persona cuenta, incluso la que se perdió. Jesús sale a buscar a cada uno, y el cielo hace fiesta cuando lo encuentra.",
+      "Per Dio ogni persona conta, anche quella che si è persa. Gesù va a cercare ciascuno, e il cielo fa festa quando lo ritrova.",
+      "Para Deus, cada pessoa importa, mesmo a que se perdeu. Jesus vai procurar cada um, e o céu faz festa quando o encontra.",
+      "Epai ya Nzambe, moto nyonso azali na motuya, ata oyo abungaki. Yesu akendaka koluka moto na moto, mpe likoló esalaka feti soki amoni ye.",
+      "Kwa Mungu, kila mtu ni muhimu, hata yule aliyepotea. Yesu huenda kumtafuta kila mmoja, na mbinguni kuna sherehe anapompata.",
+      "عند الله، كل إنسان مهم، حتى الذي ضلّ. يسوع يذهب ليبحث عن كل واحد، والسماء تفرح حين يجده."
+    ],
+    q: [
+      "Pourquoi le berger laisse-t-il les 99 autres brebis ?|Pour chercher celle qui est perdue|Parce qu’il en a assez d’elles|Pour aller vendre leur laine",
+      "Why does the shepherd leave the other 99 sheep?|To look for the one that is lost|Because he is tired of them|To go and sell their wool",
+      "¿Por qué el pastor deja las otras 99 ovejas?|Para buscar a la que se perdió|Porque está cansado de ellas|Para ir a vender su lana",
+      "Perché il pastore lascia le altre 99 pecore?|Per cercare quella che si è persa|Perché è stanco di loro|Per andare a vendere la lana",
+      "Por que o pastor deixa as outras 99 ovelhas?|Para procurar a que se perdeu|Porque está cansado delas|Para ir vender a lã delas",
+      "Mpo na nini mobateli atiki bampate 99 mosusu?|Mpo na koluka oyo ebungaki|Mpo alembi na yango|Mpo na kokende koteka nsuki na yango",
+      "Kwa nini mchungaji anawaacha kondoo wengine 99?|Ili kumtafuta yule aliyepotea|Kwa sababu amewachoka|Ili akauze sufu yao",
+      "لماذا يترك الراعي الخراف التسعة والتسعين؟|ليبحث عن الخروف الضال|لأنه ملّ منها|ليذهب ويبيع صوفها"
+    ]
+  },
+  sower: {
+    les: [
+      "La graine, c’est la Parole de Dieu, et la terre, c’est notre cœur. Quand on l’écoute et qu’on la garde, elle grandit et porte beaucoup de fruit.",
+      "The seed is God’s Word, and the soil is our heart. When we listen to it and keep it, it grows and bears much fruit.",
+      "La semilla es la Palabra de Dios, y la tierra es nuestro corazón. Cuando la escuchamos y la guardamos, crece y da mucho fruto.",
+      "Il seme è la Parola di Dio, e il terreno è il nostro cuore. Quando la ascoltiamo e la custodiamo, cresce e porta molto frutto.",
+      "A semente é a Palavra de Deus, e a terra é o nosso coração. Quando a ouvimos e a guardamos, ela cresce e dá muito fruto.",
+      "Mboto ezali Liloba ya Nzambe, mpe mabele ezali motema na biso. Soki toyoki yango mpe tobombi yango, ekolaka mpe ebotaka mbuma ebele.",
+      "Mbegu ni Neno la Mungu, na udongo ni moyo wetu. Tunapolisikiliza na kulitunza, linakua na kuzaa matunda mengi.",
+      "البذرة هي كلمة الله، والأرض هي قلبنا. عندما نسمعها ونحفظها، تنمو وتأتي بثمر كثير."
+    ],
+    q: [
+      "Dans la parabole du semeur, que représente la graine ?|La Parole de Dieu|L’argent qu’on gagne|Les légumes du jardin",
+      "In the parable of the sower, what is the seed?|God’s Word|The money we earn|The vegetables in the garden",
+      "En la parábola del sembrador, ¿qué es la semilla?|La Palabra de Dios|El dinero que ganamos|Las verduras del huerto",
+      "Nella parabola del seminatore, che cos’è il seme?|La Parola di Dio|I soldi che guadagniamo|Le verdure dell’orto",
+      "Na parábola do semeador, o que é a semente?|A Palavra de Deus|O dinheiro que ganhamos|Os legumes da horta",
+      "Na lisese ya mokoni, mboto elakisi nini?|Liloba ya Nzambe|Mbongo oyo tozwaka|Ndunda ya elanga",
+      "Katika mfano wa mpanzi, mbegu ni nini?|Neno la Mungu|Pesa tunazopata|Mboga za bustani",
+      "في مثل الزارع، ماذا تمثّل البذرة؟|كلمة الله|المال الذي نربحه|خضار الحديقة"
+    ]
+  },
+  son: {
+    les: [
+      "Le père attendait son fils et a couru l’embrasser dès qu’il l’a vu. Dieu est comme ce père : il t’accueille toujours avec amour quand tu reviens vers lui.",
+      "The father was waiting for his son and ran to hug him as soon as he saw him. God is like that father: He always welcomes you with love when you come back to Him.",
+      "El padre esperaba a su hijo y corrió a abrazarlo en cuanto lo vio. Dios es como ese padre: siempre te recibe con amor cuando vuelves a él.",
+      "Il padre aspettava suo figlio e corse ad abbracciarlo appena lo vide. Dio è come quel padre: ti accoglie sempre con amore quando torni da lui.",
+      "O pai esperava o filho e correu para abraçá-lo assim que o viu. Deus é como esse pai: sempre te recebe com amor quando você volta para ele.",
+      "Tata azalaki kozela mwana na ye mpe akimaki koyamba ye ntango amonaki ye. Nzambe azali lokola tata yango : ayambaka yo ntango nyonso na bolingo soki ozongi epai na ye.",
+      "Baba alikuwa akimsubiri mwanawe, akakimbia kumkumbatia alipomwona. Mungu ni kama baba huyo: anakupokea kwa upendo kila unaporudi kwake.",
+      "كان الأب ينتظر ابنه، وركض ليعانقه حالما رآه. الله مثل هذا الأب: يستقبلك دائمًا بمحبة حين ترجع إليه."
+    ],
+    q: [
+      "Que fait le père quand son fils revient ?|Il court l’embrasser et fait la fête|Il le chasse de la maison|Il le gronde et le punit",
+      "What does the father do when his son comes back?|He runs to hug him and throws a party|He sends him away from home|He scolds him and punishes him",
+      "¿Qué hace el padre cuando su hijo vuelve?|Corre a abrazarlo y hace una fiesta|Lo echa de la casa|Lo regaña y lo castiga",
+      "Che cosa fa il padre quando il figlio torna?|Corre ad abbracciarlo e fa festa|Lo caccia di casa|Lo sgrida e lo punisce",
+      "O que o pai faz quando o filho volta?|Corre para abraçá-lo e faz uma festa|Expulsa-o de casa|Briga com ele e o castiga",
+      "Tata asali nini ntango mwana na ye azongi?|Akimi koyamba ye mpe asali feti|Abenganisi ye na ndako|Apameli ye mpe apesi ye etumbu",
+      "Baba anafanya nini mwanawe anaporudi?|Anakimbia kumkumbatia na kufanya sherehe|Anamfukuza nyumbani|Anamkaripia na kumwadhibu",
+      "ماذا يفعل الأب عندما يرجع ابنه؟|يركض ليعانقه ويقيم احتفالًا|يطرده من البيت|يوبّخه ويعاقبه"
+    ]
+  },
+  samar: {
+    les: [
+      "Mon prochain, c’est toute personne qui a besoin d’aide, même un inconnu. Jésus nous apprend à aimer en agissant, avec un cœur plein de bonté.",
+      "My neighbor is anyone who needs help, even a stranger. Jesus teaches us to love by acting, with a heart full of kindness.",
+      "Mi prójimo es toda persona que necesita ayuda, incluso un desconocido. Jesús nos enseña a amar actuando, con un corazón lleno de bondad.",
+      "Il mio prossimo è ogni persona che ha bisogno di aiuto, anche uno sconosciuto. Gesù ci insegna ad amare agendo, con un cuore pieno di bontà.",
+      "Meu próximo é toda pessoa que precisa de ajuda, até um desconhecido. Jesus nos ensina a amar agindo, com um coração cheio de bondade.",
+      "Moninga na ngai ezali moto nyonso oyo azali na mposa ya lisalisi, ata moto oyebi te. Yesu ateyi biso kolinga na misala, na motema etondi na boboto.",
+      "Jirani yangu ni kila mtu anayehitaji msaada, hata mgeni. Yesu anatufundisha kupenda kwa matendo, kwa moyo uliojaa wema.",
+      "قريبي هو كل إنسان يحتاج إلى مساعدة، حتى لو كان غريبًا. يسوع يعلّمنا أن نحب بالأفعال، بقلب مملوء لطفًا."
+    ],
+    q: [
+      "Qui a été le vrai prochain du blessé ?|Celui qui a pris soin de lui|Celui qui est passé de l’autre côté|Le plus important de la route",
+      "Who was a true neighbor to the wounded man?|The one who took care of him|The one who passed by on the other side|The most important man on the road",
+      "¿Quién fue el verdadero prójimo del herido?|El que cuidó de él|El que pasó por el otro lado|El más importante del camino",
+      "Chi è stato il vero prossimo del ferito?|Chi si è preso cura di lui|Chi è passato dall’altra parte|Il più importante della strada",
+      "Quem foi o verdadeiro próximo do ferido?|Aquele que cuidou dele|Aquele que passou pelo outro lado|O mais importante da estrada",
+      "Nani azalaki moninga ya solo ya moto azoki?|Oyo asungaki ye|Oyo alekaki na ngámbo mosusu|Moto ya lokumu koleka na nzela",
+      "Nani alikuwa jirani wa kweli wa aliyejeruhiwa?|Yule aliyemtunza|Yule aliyepita upande mwingine|Mtu mkubwa zaidi barabarani",
+      "من كان القريب الحقيقي للجريح؟|الذي اعتنى به|الذي مرّ من الجانب الآخر|أهمّ رجل على الطريق"
+    ]
+  }
+};
+
+const LVL_ADVICE = [
+  // 0 La Galilée
+  ["Quand quelqu’un est malade, prie pour lui avec foi : Jésus aime guérir.",
+   "When someone is sick, pray for them with faith: Jesus loves to heal.",
+   "Cuando alguien está enfermo, ora por él con fe: a Jesús le encanta sanar.",
+   "Quando qualcuno è malato, prega per lui con fede: Gesù ama guarire.",
+   "Quando alguém está doente, ore por ele com fé: Jesus ama curar.",
+   "Soki moto azali na bokono, bondelá mpo na ye na kondima : Yesu alingaka kobikisa.",
+   "Mtu akiwa mgonjwa, mwombee kwa imani: Yesu anapenda kuponya.",
+   "عندما يمرض أحد، صلِّ لأجله بإيمان: يسوع يحب أن يشفي.",
+   "Mt 4:23", "pratique"],
+  // 1 Nazareth
+  ["Comme Jésus à Nazareth, grandis un peu chaque jour : écoute, apprends et aide à la maison.",
+   "Like Jesus in Nazareth, grow a little each day: listen, learn and help at home.",
+   "Como Jesús en Nazaret, crece un poco cada día: escucha, aprende y ayuda en casa.",
+   "Come Gesù a Nazaret, cresci un po’ ogni giorno: ascolta, impara e aiuta in casa.",
+   "Como Jesus em Nazaré, cresça um pouco a cada dia: ouça, aprenda e ajude em casa.",
+   "Lokola Yesu na Nazarete, kolá moke mokolo na mokolo : yoká, yekolá mpe salisá na ndako.",
+   "Kama Yesu huko Nazareti, kua kidogo kila siku: sikiliza, jifunze na usaidie nyumbani.",
+   "مثل يسوع في الناصرة، انمُ قليلًا كل يوم: أصغِ وتعلّم وساعد في البيت.",
+   "Lc 2:52", "jesus"],
+  // 2 Le Jourdain
+  ["Souviens-toi de ton baptême : par la foi en Jésus, tu es l’enfant bien-aimé de Dieu.",
+   "Remember your baptism: through faith in Jesus, you are God’s beloved child.",
+   "Recuerda tu bautismo: por la fe en Jesús, eres hijo amado de Dios.",
+   "Ricorda il tuo battesimo: per la fede in Gesù, sei figlio amato di Dio.",
+   "Lembre-se do seu batismo: pela fé em Jesus, você é filho amado de Deus.",
+   "Kanisá libatisi na yo : na kondima Yesu, ozali mwana ya bolingo ya Nzambe.",
+   "Kumbuka ubatizo wako: kwa imani katika Yesu, wewe ni mtoto mpendwa wa Mungu.",
+   "تذكّر معموديتك: بالإيمان بيسوع، أنت ابن الله المحبوب.",
+   "Ga 3:26", "identite"],
+  // 3 Le désert de Judée
+  ["Chaque jour, trouve un coin calme pour parler à Dieu, comme Jésus qui priait à l’écart.",
+   "Each day, find a quiet spot to talk to God, like Jesus who prayed alone.",
+   "Cada día, busca un rincón tranquilo para hablar con Dios, como Jesús que oraba aparte.",
+   "Ogni giorno trova un angolo tranquillo per parlare con Dio, come Gesù che pregava in disparte.",
+   "Todo dia, encontre um cantinho calmo para falar com Deus, como Jesus que orava à parte.",
+   "Mokolo na mokolo, luká esika ya kimya mpo na kosolola na Nzambe, lokola Yesu oyo azalaki kobondela ye moko.",
+   "Kila siku, tafuta mahali patulivu pa kuongea na Mungu, kama Yesu aliyesali faraghani.",
+   "كل يوم، ابحث عن مكان هادئ لتكلّم الله، مثل يسوع الذي كان يصلّي على انفراد.",
+   "Mc 1:35", "pratique"],
+  // 4 Jéricho
+  ["Comme Bartimée à Jéricho, n’aie pas peur d’appeler Jésus : il s’arrête pour toi.",
+   "Like Bartimaeus in Jericho, don’t be afraid to call Jesus: He stops for you.",
+   "Como Bartimeo en Jericó, no tengas miedo de llamar a Jesús: él se detiene por ti.",
+   "Come Bartimeo a Gerico, non aver paura di chiamare Gesù: si ferma per te.",
+   "Como Bartimeu em Jericó, não tenha medo de chamar Jesus: ele para por você.",
+   "Lokola Bartime na Yeriko, kobanga te kobenga Yesu : atelemaka mpo na yo.",
+   "Kama Bartimayo huko Yeriko, usiogope kumwita Yesu: anasimama kwa ajili yako.",
+   "مثل بارتيماوس في أريحا، لا تخف أن تنادي يسوع: إنه يتوقف من أجلك.",
+   "Mc 10:49", "foi"],
+  // 5 Capharnaüm
+  ["Aide un ami à s’approcher de Jésus, comme les amis du paralysé à Capharnaüm.",
+   "Help a friend come close to Jesus, like the paralyzed man’s friends in Capernaum.",
+   "Ayuda a un amigo a acercarse a Jesús, como los amigos del paralítico en Cafarnaúm.",
+   "Aiuta un amico ad avvicinarsi a Gesù, come gli amici del paralitico a Cafarnao.",
+   "Ajude um amigo a se aproximar de Jesus, como os amigos do paralítico em Cafarnaum.",
+   "Salisá moninga apusana penepene na Yesu, lokola baninga ya moto ya ekoka na Kapernauma.",
+   "Msaidie rafiki kumkaribia Yesu, kama marafiki wa yule aliyepooza huko Kapernaumu.",
+   "ساعد صديقًا ليقترب من يسوع، مثل أصدقاء المفلوج في كفرناحوم.",
+   "Mc 2:5", "mission"],
+  // 6 Béthanie
+  ["Comme Marie à Béthanie, prends le temps de t’asseoir et d’écouter Jésus.",
+   "Like Mary in Bethany, take time to sit down and listen to Jesus.",
+   "Como María en Betania, tómate tiempo para sentarte y escuchar a Jesús.",
+   "Come Maria a Betania, prenditi il tempo di sederti e ascoltare Gesù.",
+   "Como Maria em Betânia, tire um tempo para se sentar e ouvir Jesus.",
+   "Lokola Maria na Betania, zwá ntango ya kofanda mpe koyoka Yesu.",
+   "Kama Mariamu huko Bethania, chukua muda kuketi na kumsikiliza Yesu.",
+   "مثل مريم في بيت عنيا، خذ وقتًا لتجلس وتصغي إلى يسوع.",
+   "Lc 10:39", "parole"],
+  // 7 Jérusalem
+  ["Chante pour Jésus de tout ton cœur : il aime entendre la louange des enfants.",
+   "Sing to Jesus with all your heart: He loves to hear children’s praise.",
+   "Canta a Jesús con todo tu corazón: le encanta oír la alabanza de los niños.",
+   "Canta a Gesù con tutto il cuore: ama sentire la lode dei bambini.",
+   "Cante para Jesus de todo o coração: ele ama ouvir o louvor das crianças.",
+   "Yembelá Yesu na motema na yo mobimba : alingaka koyoka masanzoli ya bana.",
+   "Mwimbie Yesu kwa moyo wako wote: anapenda kusikia sifa za watoto.",
+   "رنّم ليسوع من كل قلبك: إنه يحب أن يسمع تسبيح الأطفال.",
+   "Mt 21:16", "jesus"],
+  // 8 La mer de Galilée
+  ["Au nom de Jésus, le mal doit reculer : prie avec confiance, sans avoir peur.",
+   "In Jesus’ name, evil must back away: pray with confidence, without fear.",
+   "En el nombre de Jesús, el mal tiene que retroceder: ora con confianza, sin miedo.",
+   "Nel nome di Gesù il male deve indietreggiare: prega con fiducia, senza paura.",
+   "No nome de Jesus, o mal tem de recuar: ore com confiança, sem medo.",
+   "Na kombo ya Yesu, mabe esengeli kozonga sima : bondelá na elikya, kobanga te.",
+   "Kwa jina la Yesu, uovu lazima urudi nyuma: omba kwa ujasiri, bila hofu.",
+   "باسم يسوع يجب أن يتراجع الشر: صلِّ بثقة ومن دون خوف.",
+   "Lc 10:17", "identite"],
+  // 9 Marcher sur les eaux
+  ["Quand tu doutes, garde les yeux sur Jésus : il te tend toujours la main.",
+   "When you doubt, keep your eyes on Jesus: He always reaches out His hand to you.",
+   "Cuando dudes, mantén los ojos en Jesús: siempre te tiende la mano.",
+   "Quando dubiti, tieni gli occhi su Gesù: ti tende sempre la mano.",
+   "Quando você duvidar, mantenha os olhos em Jesus: ele sempre te estende a mão.",
+   "Ntango ozali na ntembe, tálá kaka Yesu : asembolelaka yo loboko ntango nyonso.",
+   "Unapokuwa na shaka, mtazame Yesu: daima anakunyooshea mkono.",
+   "عندما تشكّ، ثبّت عينيك على يسوع: هو يمدّ لك يده دائمًا.",
+   "Mt 14:31", "foi"],
+  // 10 La tempête
+  ["Quand tu as peur, parle à Jésus : il est dans ta barque.",
+   "When you’re afraid, talk to Jesus: He is in your boat.",
+   "Cuando tengas miedo, habla con Jesús: él está en tu barca.",
+   "Quando hai paura, parla a Gesù: è nella tua barca.",
+   "Quando tiver medo, fale com Jesus: ele está no seu barco.",
+   "Ntango ozali kobanga, solola na Yesu : azali na bwato na yo.",
+   "Unapoogopa, ongea na Yesu: yuko ndani ya mashua yako.",
+   "عندما تخاف، كلّم يسوع: إنه في قاربك.",
+   "Mc 4:39", "foi"],
+  // 11 La mer Rouge
+  ["Quand un problème semble trop grand, avance avec foi : Dieu sait ouvrir un chemin.",
+   "When a problem seems too big, move forward in faith: God knows how to open a way.",
+   "Cuando un problema parece demasiado grande, avanza con fe: Dios sabe abrir un camino.",
+   "Quando un problema sembra troppo grande, avanza con fede: Dio sa aprire una strada.",
+   "Quando um problema parece grande demais, avance com fé: Deus sabe abrir um caminho.",
+   "Soki likambo emonani monene mingi, kende liboso na kondima : Nzambe ayebi kofungola nzela.",
+   "Tatizo likionekana kubwa mno, songa mbele kwa imani: Mungu anajua kufungua njia.",
+   "عندما تبدو مشكلة كبيرة جدًا، تقدّم بإيمان: الله يعرف كيف يفتح طريقًا.",
+   "Hé 11:29", "foi"],
+  // 12 Le mont Carmel
+  ["Prie avec confiance, même pour les grandes choses : la prière a une grande force.",
+   "Pray with confidence, even for big things: prayer has great power.",
+   "Ora con confianza, incluso por cosas grandes: la oración tiene mucho poder.",
+   "Prega con fiducia, anche per le cose grandi: la preghiera ha una grande forza.",
+   "Ore com confiança, mesmo pelas coisas grandes: a oração tem grande poder.",
+   "Bondelá na elikya, ata mpo na makambo minene : losambo ezali na nguya monene.",
+   "Omba kwa ujasiri, hata kwa mambo makubwa: maombi yana nguvu kubwa.",
+   "صلِّ بثقة، حتى من أجل الأمور الكبيرة: للصلاة قوة عظيمة.",
+   "Jc 5:16", "pratique"],
+  // 13 Le mont Sinaï
+  ["Garde à Dieu la première place dans ton cœur, avant les écrans et les jeux.",
+   "Keep God in first place in your heart, before screens and games.",
+   "Dale a Dios el primer lugar en tu corazón, antes que las pantallas y los juegos.",
+   "Lascia a Dio il primo posto nel tuo cuore, prima degli schermi e dei giochi.",
+   "Deixe Deus em primeiro lugar no seu coração, antes das telas e dos jogos.",
+   "Pesá Nzambe esika ya liboso na motema na yo, liboso ya ba-ecran mpe masano.",
+   "Mpe Mungu nafasi ya kwanza moyoni mwako, kabla ya skrini na michezo.",
+   "اجعل لله المكان الأول في قلبك، قبل الشاشات والألعاب.",
+   "Mt 6:33", "croyances"],
+  // 14 Le char de feu
+  ["Le ciel est ta vraie maison : Jésus t’y prépare une place, vis dans l’espérance.",
+   "Heaven is your true home: Jesus is preparing a place for you, so live in hope.",
+   "El cielo es tu verdadero hogar: Jesús te prepara un lugar, vive con esperanza.",
+   "Il cielo è la tua vera casa: Gesù ti prepara un posto, vivi nella speranza.",
+   "O céu é seu verdadeiro lar: Jesus prepara um lugar para você, viva na esperança.",
+   "Likoló ezali ndako na yo ya solo : Yesu azali kobongisela yo esika, bika na elikya.",
+   "Mbinguni ndiko nyumbani kwako kwa kweli: Yesu anakuandalia mahali, ishi kwa tumaini.",
+   "السماء هي بيتك الحقيقي: يسوع يُعدّ لك مكانًا، فعِش في الرجاء.",
+   "Jn 14:2", "ombre"],
+  // 15 La fournaise ardente
+  ["Même dans les moments difficiles, tu n’es jamais seul : Jésus est avec toi.",
+   "Even in hard times, you are never alone: Jesus is with you.",
+   "Incluso en los momentos difíciles, nunca estás solo: Jesús está contigo.",
+   "Anche nei momenti difficili non sei mai solo: Gesù è con te.",
+   "Mesmo nos momentos difíceis, você nunca está sozinho: Jesus está com você.",
+   "Ata na ntango ya pasi, ozali ye moko te ata mokolo moko : Yesu azali elongo na yo.",
+   "Hata katika nyakati ngumu, hauko peke yako kamwe: Yesu yuko pamoja nawe.",
+   "حتى في الأوقات الصعبة، لست وحدك أبدًا: يسوع معك.",
+   "Mt 28:20", "jesus"],
+  // 16 La fosse aux lions
+  ["Quand on te parle avec colère, réponds avec douceur : une parole gentille apaise.",
+   "When someone speaks to you in anger, answer gently: a kind word calms things down.",
+   "Cuando alguien te hable con enojo, responde con dulzura: una palabra amable calma.",
+   "Quando qualcuno ti parla con rabbia, rispondi con dolcezza: una parola gentile calma.",
+   "Quando alguém falar com você com raiva, responda com mansidão: uma palavra gentil acalma.",
+   "Soki moto alobeli yo na nkanda, zongisá na boboto : liloba ya malamu ekitisaka mitema.",
+   "Mtu akikuongelesha kwa hasira, jibu kwa upole: neno la wema hutuliza.",
+   "عندما يكلّمك أحد بغضب، أجب بلطف: الكلمة الطيبة تُهدّئ.",
+   "Col 4:6", "mission"],
+  // 17 Gethsémani
+  ["Quand tu es triste, dis tout à ton Père, comme Jésus : il t’écoute et te fortifie.",
+   "When you’re sad, tell your Father everything, like Jesus: He listens and gives you strength.",
+   "Cuando estés triste, cuéntale todo a tu Padre, como Jesús: él te escucha y te fortalece.",
+   "Quando sei triste, di’ tutto a tuo Padre, come Gesù: ti ascolta e ti dà forza.",
+   "Quando estiver triste, conte tudo ao seu Pai, como Jesus: ele te ouve e te fortalece.",
+   "Ntango ozali na mawa, yebisá Tata na yo nyonso, lokola Yesu : ayokaka yo mpe apesaka yo makasi.",
+   "Ukiwa na huzuni, mwambie Baba yako kila kitu, kama Yesu: anakusikiliza na kukutia nguvu.",
+   "عندما تحزن، قل كل شيء لأبيك، مثل يسوع: هو يسمعك ويقوّيك.",
+   "Lc 22:43", "croix"],
+  // 18 Le mont des Oliviers
+  ["Veille et prie : un petit temps de prière chaque soir garde ton cœur fort.",
+   "Watch and pray: a little prayer time each evening keeps your heart strong.",
+   "Velad y orad: un ratito de oración cada noche mantiene fuerte tu corazón.",
+   "Veglia e prega: un po’ di preghiera ogni sera tiene forte il tuo cuore.",
+   "Vigie e ore: um pouquinho de oração toda noite mantém seu coração forte.",
+   "Kengelá mpe bondelá : ntango moke ya losambo mpokwa nyonso ebatelaka motema na yo makasi.",
+   "Kesha na uombe: muda mfupi wa sala kila jioni huutia moyo wako nguvu.",
+   "اسهر وصلِّ: وقت قصير من الصلاة كل مساء يحفظ قلبك قويًا.",
+   "Mt 26:41", "pratique"],
+  // 19 La Pentecôte
+  ["Demande au Père de te remplir du Saint-Esprit : il le donne à ceux qui le demandent.",
+   "Ask the Father to fill you with the Holy Spirit: He gives Him to those who ask.",
+   "Pide al Padre que te llene del Espíritu Santo: él lo da a quienes se lo piden.",
+   "Chiedi al Padre di riempirti di Spirito Santo: lo dona a chi glielo chiede.",
+   "Peça ao Pai que te encha do Espírito Santo: ele o dá a quem pede.",
+   "Sengá Tata atondisa yo na Molimo Mosantu : apesaka ye na baoyo basengaka.",
+   "Mwombe Baba akujaze Roho Mtakatifu: humpa kila anayeomba.",
+   "اطلب من الآب أن يملأك من الروح القدس: هو يعطيه للذين يسألونه.",
+   "Lc 11:13", "mission"],
+  // 20 Le désert de la tentation
+  ["Quand un mensonge te vient en tête, réponds comme Jésus : « Il est écrit… »",
+   "When a lie comes into your mind, answer like Jesus: “It is written…”",
+   "Cuando una mentira te venga a la mente, responde como Jesús: «Escrito está…»",
+   "Quando una bugia ti viene in mente, rispondi come Gesù: «Sta scritto…»",
+   "Quando uma mentira vier à sua mente, responda como Jesus: “Está escrito…”",
+   "Soki lokuta eyei na makanisi na yo, zongisá lokola Yesu : « Ekomami… »",
+   "Uongo ukija akilini mwako, jibu kama Yesu: “Imeandikwa…”",
+   "عندما تخطر لك كذبة، أجب مثل يسوع: «مكتوب…»",
+   "Mt 4:10", "parole"],
+  // 21 Le Golgotha
+  ["Choisis toujours la vérité : Jésus a gagné, et sa vérité te rend libre.",
+   "Always choose the truth: Jesus has won, and His truth sets you free.",
+   "Elige siempre la verdad: Jesús ha vencido, y su verdad te hace libre.",
+   "Scegli sempre la verità: Gesù ha vinto, e la sua verità ti rende libero.",
+   "Escolha sempre a verdade: Jesus venceu, e a verdade dele te liberta.",
+   "Poná ntango nyonso solo : Yesu alongi, mpe solo na ye esalaka yo moto ya bonsomi.",
+   "Chagua ukweli daima: Yesu ameshinda, na kweli yake inakuweka huru.",
+   "اختر الحق دائمًا: يسوع قد انتصر، وحقّه يحرّرك.",
+   "Jn 8:32", "croix"]
+];
+
+const CARNET_THEMES = {
+  bible: ["La Parole de Dieu", "God’s Word", "La Palabra de Dios", "La Parola di Dio", "A Palavra de Deus", "Liloba ya Nzambe", "Neno la Mungu", "كلمة الله"],
+  ombre: ["Visible et invisible", "Seen and unseen", "Visible e invisible", "Visibile e invisibile", "Visível e invisível", "Oyo emonanaka mpe te", "Vinavyoonekana na visivyoonekana", "المنظور وغير المنظور"],
+  parole: ["Nourri par la Parole", "Fed by the Word", "Alimentado por la Palabra", "Nutrito dalla Parola", "Alimentado pela Palavra", "Koleisama na Liloba", "Kulishwa na Neno", "متغذٍّ بالكلمة"],
+  croix: ["La croix de Jésus", "The cross of Jesus", "La cruz de Jesús", "La croce di Gesù", "A cruz de Jesus", "Ekulusu ya Yesu", "Msalaba wa Yesu", "صليب يسوع"],
+  alliance: ["La nouvelle alliance", "The new covenant", "La nueva alianza", "La nuova alleanza", "A nova aliança", "Boyokani ya sika", "Agano jipya", "العهد الجديد"],
+  jesus: ["Jésus montre le Père", "Jesus shows the Father", "Jesús muestra al Padre", "Gesù mostra il Padre", "Jesus mostra o Pai", "Yesu alakisi Tata", "Yesu anamwonyesha Baba", "يسوع يُرينا الآب"],
+  foi: ["Une vie de foi", "A life of faith", "Una vida de fe", "Una vita di fede", "Uma vida de fé", "Bomoi ya kondima", "Maisha ya imani", "حياة الإيمان"],
+  semeur: ["La parabole du semeur", "The parable of the sower", "La parábola del sembrador", "La parabola del seminatore", "A parábola do semeador", "Lisese ya mokoni", "Mfano wa mpanzi", "مثل الزارع"],
+  identite: ["Qui je suis en Christ", "Who I am in Christ", "Quién soy en Cristo", "Chi sono in Cristo", "Quem sou em Cristo", "Ngai nani kati na Klisto", "Mimi ni nani katika Kristo", "من أنا في المسيح"],
+  mission: ["Témoin de Jésus", "Witness of Jesus", "Testigo de Jesús", "Testimone di Gesù", "Testemunha de Jesus", "Motatoli ya Yesu", "Shahidi wa Yesu", "شاهد ليسوع"],
+  pratique: ["Mettre en pratique", "Putting it into practice", "Ponerlo en práctica", "Metterlo in pratica", "Colocar em prática", "Kosala yango", "Kuyatenda", "العمل بالكلمة"],
+  croyances: ["Le vrai et le faux", "True and false", "Lo verdadero y lo falso", "Il vero e il falso", "O verdadeiro e o falso", "Solo mpe lokuta", "Kweli na uongo", "الحق والباطل"]
+};
+
+const CARNET_DEFI = {
+  bible: [
+    "Cette semaine, lis un petit passage d’un Évangile chaque soir.",
+    "This week, read a short passage from a Gospel every evening.",
+    "Esta semana, lee un pasaje corto de un Evangelio cada noche.",
+    "Questa settimana, leggi un breve brano di un Vangelo ogni sera.",
+    "Esta semana, leia um pequeno trecho de um Evangelho toda noite.",
+    "Poso oyo, tángá eteni moke ya Nsango Malamu mpokwa nyonso.",
+    "Wiki hii, soma kifungu kifupi cha Injili kila jioni.",
+    "هذا الأسبوع، اقرأ مقطعًا قصيرًا من أحد الأناجيل كل مساء."
+  ],
+  ombre: [
+    "Cette semaine, remercie Dieu chaque soir pour un cadeau invisible : amour, paix, joie…",
+    "This week, thank God each evening for an invisible gift: love, peace, joy…",
+    "Esta semana, agradece a Dios cada noche por un regalo invisible: amor, paz, alegría…",
+    "Questa settimana, ringrazia Dio ogni sera per un dono invisibile: amore, pace, gioia…",
+    "Esta semana, agradeça a Deus toda noite por um presente invisível: amor, paz, alegria…",
+    "Poso oyo, tóndá Nzambe mpokwa nyonso mpo na likabo moko oyo emonanaka te : bolingo, kimya, esengo…",
+    "Wiki hii, mshukuru Mungu kila jioni kwa zawadi isiyoonekana: upendo, amani, furaha…",
+    "هذا الأسبوع، اشكر الله كل مساء على عطية غير منظورة: محبة، سلام، فرح…"
+  ],
+  parole: [
+    "Cette semaine, apprends un verset par cœur et redis-le chaque matin.",
+    "This week, learn a verse by heart and say it again every morning.",
+    "Esta semana, aprende un versículo de memoria y repítelo cada mañana.",
+    "Questa settimana, impara un versetto a memoria e ripetilo ogni mattina.",
+    "Esta semana, decore um versículo e repita-o toda manhã.",
+    "Poso oyo, yekolá verse moko na motó mpe zongelá yango ntongo nyonso.",
+    "Wiki hii, kariri mstari mmoja na uurudie kila asubuhi.",
+    "هذا الأسبوع، احفظ آية عن ظهر قلب وردّدها كل صباح."
+  ],
+  croix: [
+    "Cette semaine, pardonne à quelqu’un, comme Jésus nous a pardonné.",
+    "This week, forgive someone, just as Jesus forgave us.",
+    "Esta semana, perdona a alguien, como Jesús nos perdonó.",
+    "Questa settimana, perdona qualcuno, come Gesù ci ha perdonato.",
+    "Esta semana, perdoe alguém, como Jesus nos perdoou.",
+    "Poso oyo, limbisá moto moko, lokola Yesu alimbisaki biso.",
+    "Wiki hii, msamehe mtu mmoja, kama Yesu alivyotusamehe.",
+    "هذا الأسبوع، سامح شخصًا، كما سامحنا يسوع."
+  ],
+  alliance: [
+    "Cette semaine, chaque matin, dis à Dieu : « Merci, je suis ton enfant ! »",
+    "This week, every morning, tell God: “Thank you, I am your child!”",
+    "Esta semana, cada mañana, dile a Dios: «¡Gracias, soy tu hijo!»",
+    "Questa settimana, ogni mattina, di’ a Dio: «Grazie, sono tuo figlio!»",
+    "Esta semana, toda manhã, diga a Deus: “Obrigado, eu sou teu filho!”",
+    "Poso oyo, ntongo nyonso, lobá na Nzambe : « Matondi, nazali mwana na yo ! »",
+    "Wiki hii, kila asubuhi, mwambie Mungu: “Asante, mimi ni mtoto wako!”",
+    "هذا الأسبوع، كل صباح، قل لله: «شكرًا، أنا ابنك!»"
+  ],
+  jesus: [
+    "Cette semaine, lis une histoire de Jésus et demande-toi : comment a-t-il aimé ?",
+    "This week, read a story about Jesus and ask yourself: how did He love?",
+    "Esta semana, lee una historia de Jesús y pregúntate: ¿cómo amó?",
+    "Questa settimana, leggi una storia di Gesù e chiediti: come ha amato?",
+    "Esta semana, leia uma história de Jesus e pergunte-se: como ele amou?",
+    "Poso oyo, tángá lisolo moko ya Yesu mpe mítuna : ndenge nini alingaki?",
+    "Wiki hii, soma hadithi moja ya Yesu na ujiulize: alipendaje?",
+    "هذا الأسبوع، اقرأ قصة عن يسوع واسأل نفسك: كيف أحبّ؟"
+  ],
+  foi: [
+    "Cette semaine, écris une prière dans ton carnet et note comment Dieu répond.",
+    "This week, write a prayer in your notebook and note how God answers.",
+    "Esta semana, escribe una oración en tu cuaderno y anota cómo responde Dios.",
+    "Questa settimana, scrivi una preghiera nel tuo quaderno e annota come Dio risponde.",
+    "Esta semana, escreva uma oração no seu caderno e anote como Deus responde.",
+    "Poso oyo, komá losambo moko na kayé na yo mpe komá ndenge Nzambe azongisi.",
+    "Wiki hii, andika sala moja kwenye daftari lako na uandike jinsi Mungu anavyojibu.",
+    "هذا الأسبوع، اكتب صلاة في دفترك ودوّن كيف يستجيب الله."
+  ],
+  semeur: [
+    "Cette semaine, plante une graine et regarde-la pousser en pensant à la Parole.",
+    "This week, plant a seed and watch it grow while thinking about the Word.",
+    "Esta semana, planta una semilla y mírala crecer pensando en la Palabra.",
+    "Questa settimana, pianta un seme e guardalo crescere pensando alla Parola.",
+    "Esta semana, plante uma semente e veja-a crescer pensando na Palavra.",
+    "Poso oyo, lonà mboto moko mpe tálá ndenge ekoli wana ozali kokanisa Liloba.",
+    "Wiki hii, panda mbegu na uitazame ikikua huku ukilifikiria Neno.",
+    "هذا الأسبوع، ازرع بذرة وراقبها تنمو وأنت تفكّر في الكلمة."
+  ],
+  identite: [
+    "Cette semaine, dis chaque matin devant le miroir : « Dieu m’aime, je suis son enfant. »",
+    "This week, say each morning in front of the mirror: “God loves me, I am His child.”",
+    "Esta semana, di cada mañana ante el espejo: «Dios me ama, soy su hijo.»",
+    "Questa settimana, di’ ogni mattina davanti allo specchio: «Dio mi ama, sono suo figlio.»",
+    "Esta semana, diga toda manhã diante do espelho: “Deus me ama, sou filho dele.”",
+    "Poso oyo, ntongo nyonso liboso ya talatala, lobá : « Nzambe alingaka ngai, nazali mwana na ye. »",
+    "Wiki hii, kila asubuhi mbele ya kioo, sema: “Mungu ananipenda, mimi ni mtoto wake.”",
+    "هذا الأسبوع، قل كل صباح أمام المرآة: «الله يحبني، أنا ابنه»."
+  ],
+  mission: [
+    "Cette semaine, raconte à un ami ou à ta famille ce que Jésus a fait pour toi.",
+    "This week, tell a friend or your family what Jesus has done for you.",
+    "Esta semana, cuéntale a un amigo o a tu familia lo que Jesús hizo por ti.",
+    "Questa settimana, racconta a un amico o alla tua famiglia ciò che Gesù ha fatto per te.",
+    "Esta semana, conte a um amigo ou à sua família o que Jesus fez por você.",
+    "Poso oyo, yebisá moninga to libota na yo oyo Yesu asaleli yo.",
+    "Wiki hii, mweleze rafiki au familia yako kile Yesu amekutendea.",
+    "هذا الأسبوع، أخبر صديقًا أو عائلتك بما فعله يسوع من أجلك."
+  ],
+  pratique: [
+    "Cette semaine, fais chaque jour une bonne action en secret pour quelqu’un.",
+    "This week, do a good deed in secret for someone every day.",
+    "Esta semana, haz cada día una buena acción en secreto por alguien.",
+    "Questa settimana, fai ogni giorno una buona azione in segreto per qualcuno.",
+    "Esta semana, faça todo dia uma boa ação em segredo para alguém.",
+    "Poso oyo, salá mokolo na mokolo likambo moko ya malamu na nkuku mpo na moto.",
+    "Wiki hii, kila siku fanya tendo moja jema kwa siri kwa ajili ya mtu.",
+    "هذا الأسبوع، اصنع كل يوم عملًا صالحًا في الخفاء لأجل شخص ما."
+  ],
+  croyances: [
+    "Cette semaine, quand tu entends une idée sur Dieu, vérifie-la dans la Bible.",
+    "This week, when you hear an idea about God, check it in the Bible.",
+    "Esta semana, cuando oigas una idea sobre Dios, compruébala en la Biblia.",
+    "Questa settimana, quando senti un’idea su Dio, verificala nella Bibbia.",
+    "Esta semana, quando ouvir uma ideia sobre Deus, confira na Bíblia.",
+    "Poso oyo, soki oyoki likanisi moko na ntina na Nzambe, talelá yango na Biblia.",
+    "Wiki hii, ukisikia wazo kuhusu Mungu, lihakiki katika Biblia.",
+    "هذا الأسبوع، عندما تسمع فكرة عن الله، تحقّق منها في الكتاب المقدس."
+  ]
+};
+
+const UI10_ROWS = [
+  ["Le bon Samaritain", "The Good Samaritan", "El buen samaritano", "Il buon samaritano", "O bom samaritano", "Mosamaria ya malamu", "Msamaria mwema", "السامري الصالح"],
+  ["Un prêtre passe… sans s'arrêter", "A priest walks by… without stopping", "Pasa un sacerdote… sin detenerse", "Passa un sacerdote… senza fermarsi", "Passa um sacerdote… sem parar", "Nganga-Nzambe moko aleki… atelemi te", "Kuhani anapita… bila kusimama", "يمرّ كاهن… دون أن يتوقف"],
+  ["Un lévite passe… sans s'arrêter", "A Levite walks by… without stopping", "Pasa un levita… sin detenerse", "Passa un levita… senza fermarsi", "Passa um levita… sem parar", "Molevi moko aleki… atelemi te", "Mlawi anapita… bila kusimama", "يمرّ لاوي… دون أن يتوقف"],
+  ["Appuie au bon moment !", "Press at the right moment!", "¡Pulsa en el momento justo!", "Premi al momento giusto!", "Aperte na hora certa!", "Finá na ntango ebongi!", "Bonyeza wakati sahihi!", "اضغط في اللحظة المناسبة!"],
+  ["Huile", "Oil", "Aceite", "Olio", "Óleo", "Mafuta", "Mafuta", "زيت"],
+  ["Vin", "Wine", "Vino", "Vino", "Vinho", "Vinyo", "Divai", "خمر"],
+  ["Bandage", "Bandage", "Venda", "Benda", "Atadura", "Bande", "Bendeji", "ضماد"],
+  ["Raté, recommence", "Missed, try again", "Fallaste, otra vez", "Mancato, riprova", "Errou, tente de novo", "Elongi te, meka lisusu", "Umekosa, jaribu tena", "أخطأت، أعد المحاولة"],
+  ["Hisse-le sur l'âne", "Lift him onto the donkey", "Súbelo al burro", "Mettilo sull'asino", "Coloque-o no jumento", "Tombola ye likolo ya mpunda", "Mpandishe juu ya punda", "ارفعه على الحمار"],
+  ["Conduis-le doucement à l'auberge", "Lead him gently to the inn", "Llévalo despacio a la posada", "Portalo piano alla locanda", "Leve-o devagar à hospedaria", "Kamba ye malembe tii na ndako ya bapaya", "Mpeleke taratibu nyumba ya wageni", "قُده بلطف إلى الفندق"],
+  ["Attention, il glisse !", "Careful, he is slipping!", "¡Cuidado, se resbala!", "Attento, scivola!", "Cuidado, ele está escorregando!", "Keba, azali kokwea!", "Angalia, anateleza!", "انتبه، إنه ينزلق!"],
+  ["Arrête-toi pour qu'il se stabilise", "Stop so he can steady himself", "Detente para que se estabilice", "Fermati perché si stabilizzi", "Pare para ele se equilibrar", "Telema mpo ayemba", "Simama ili atulie", "توقف ليستقر"],
+  ["Auberge", "Inn", "Posada", "Locanda", "Hospedaria", "Ndako ya bapaya", "Nyumba ya wageni", "الفندق"],
+  ["Prends soin de lui", "Take care of him", "Cuida de él", "Prenditi cura di lui", "Cuide dele", "Bokolela ye malamu", "Mtunze", "اعتنِ به"],
+  ["Équilibre", "Balance", "Equilibrio", "Equilibrio", "Equilíbrio", "Kotelema malamu", "Usawa", "التوازن"],
+  ["Brebis ramenée", "Sheep brought back", "Oveja devuelta", "Pecora riportata", "Ovelha trazida de volta", "Mpate ezongi", "Kondoo amerudishwa", "أُعيدت النعجة"],
+  ["Moins de 4 erreurs", "Fewer than 4 mistakes", "Menos de 4 errores", "Meno di 4 errori", "Menos de 4 erros", "Mabunga moke koleka 4", "Makosa chini ya 4", "أقل من 4 أخطاء"],
+  ["Moins de 30 s", "Under 30 s", "Menos de 30 s", "Meno di 30 s", "Menos de 30 s", "Na se ya 30 s", "Chini ya sekunde 30", "أقل من 30 ثانية"],
+  ["Toutes les graines semées", "All seeds sown", "Todas las semillas sembradas", "Tutti i semi seminati", "Todas as sementes semeadas", "Mboto nyonso elonami", "Mbegu zote zimepandwa", "زُرعت كل البذور"],
+  ["10 épis ou plus", "10 ears or more", "10 espigas o más", "10 spighe o più", "10 espigas ou mais", "Ntonga 10 to koleka", "Masuke 10 au zaidi", "10 سنابل أو أكثر"],
+  ["Moins de 3 graines sur le chemin", "Fewer than 3 seeds on the path", "Menos de 3 semillas en el camino", "Meno di 3 semi sulla strada", "Menos de 3 sementes no caminho", "Mboto moke koleka 3 na nzela", "Mbegu chini ya 3 njiani", "أقل من 3 بذور على الطريق"],
+  ["Fils accueilli", "Son welcomed", "Hijo acogido", "Figlio accolto", "Filho acolhido", "Mwana ayambami", "Mwana amepokelewa", "استُقبل الابن"],
+  ["Avant la moitié du chemin", "Before halfway", "Antes de la mitad del camino", "Prima di metà strada", "Antes da metade do caminho", "Liboso ya katikati ya nzela", "Kabla ya nusu ya njia", "قبل منتصف الطريق"],
+  ["Très tôt", "Very early", "Muy pronto", "Prestissimo", "Bem cedo", "Noki mingi", "Mapema sana", "مبكرًا جدًا"],
+  ["Blessé sauvé", "Wounded man saved", "Herido salvado", "Ferito salvato", "Ferido salvo", "Moto azoki abiki", "Aliyejeruhiwa ameokolewa", "أُنقذ الجريح"],
+  ["Sans faute", "No mistakes", "Sin fallos", "Senza errori", "Sem erros", "Libunga te", "Bila kosa", "بلا خطأ"],
+  ["Moins de 60 s", "Under 60 s", "Menos de 60 s", "Meno di 60 s", "Menos de 60 s", "Na se ya 60 s", "Chini ya sekunde 60", "أقل من 60 ثانية"],
+  ["Ce que Jésus voulait dire", "What Jesus meant", "Lo que Jesús quería decir", "Ciò che Gesù voleva dire", "O que Jesus queria dizer", "Oyo Yesu alingaki koloba", "Alichomaanisha Yesu", "ما قصده يسوع"],
+  ["Bonne réponse !", "Right answer!", "¡Respuesta correcta!", "Risposta giusta!", "Resposta certa!", "Eyano ya malamu!", "Jibu sahihi!", "إجابة صحيحة!"],
+  ["Pas tout à fait…", "Not quite…", "No del todo…", "Non proprio…", "Não exatamente…", "Ezali mpenza bongo te…", "Si kabisa…", "ليس تمامًا…"],
+  ["Touche pour continuer", "Tap to continue", "Toca para continuar", "Tocca per continuare", "Toque para continuar", "Finá mpo na kokoba", "Gusa ili kuendelea", "المس للمتابعة"],
+  ["Touche ta réponse", "Tap your answer", "Toca tu respuesta", "Tocca la tua risposta", "Toque sua resposta", "Finá eyano na yo", "Gusa jibu lako", "المس إجابتك"],
+  ["Conseil pour ta vie", "Advice for your life", "Consejo para tu vida", "Un consiglio per la tua vita", "Conselho para sua vida", "Toli mpo na bomoi na yo", "Ushauri kwa maisha yako", "نصيحة لحياتك"],
+  ["Ajouté à ton carnet 📓", "Added to your notebook 📓", "Añadido a tu cuaderno 📓", "Aggiunto al tuo quaderno 📓", "Adicionado ao seu caderno 📓", "Ebakisami na kaye na yo 📓", "Imeongezwa kwenye daftari lako 📓", "أُضيف إلى دفترك 📓"],
+  ["Carnet du disciple", "Disciple's notebook", "Cuaderno del discípulo", "Quaderno del discepolo", "Caderno do discípulo", "Kaye ya moyekoli", "Daftari la mwanafunzi", "دفتر التلميذ"],
+  ["Défi de la semaine", "Challenge of the week", "Reto de la semana", "Sfida della settimana", "Desafio da semana", "Mokakatano ya poso", "Changamoto ya wiki", "تحدي الأسبوع"],
+  ["à découvrir…", "to discover…", "por descubrir…", "da scoprire…", "a descobrir…", "ya koluka…", "ya kugundua…", "لم يُكتشف بعد…"],
+  ["Touche un thème", "Tap a theme", "Toca un tema", "Tocca un tema", "Toque um tema", "Finá likambo moko", "Gusa mada", "المس موضوعًا"],
+  ["Touche pour revenir", "Tap to go back", "Toca para volver", "Tocca per tornare", "Toque para voltar", "Finá mpo na kozonga", "Gusa ili kurudi", "المس للعودة"],
+  ["Écoute les passants et termine des niveaux pour remplir ton carnet.", "Listen to passers-by and finish levels to fill your notebook.", "Escucha a los transeúntes y termina niveles para llenar tu cuaderno.", "Ascolta i passanti e finisci i livelli per riempire il quaderno.", "Ouça os passantes e termine fases para encher seu caderno.", "Yoka bato balekaka mpe silisa ba-niveau mpo na kotondisa kaye na yo.", "Wasikilize wapita njia na umalize viwango ili ujaze daftari lako.", "استمع إلى المارة وأكمل المراحل لتملأ دفترك."],
+  ["Il bondit : attention !", "It jumps: watch out!", "¡Salta: cuidado!", "Salta: attenzione!", "Ele pula: cuidado!", "Apumbwaka: keba!", "Anaruka: angalia!", "إنه يقفز: انتبه!"],
+  ["Il lance des mensonges : frappe-les (✋) !", "It throws lies: strike them (✋)!", "Lanza mentiras: ¡golpéalas (✋)!", "Lancia bugie: colpiscile (✋)!", "Ele lança mentiras: bata nelas (✋)!", "Abwakaka lokuta: beta yango (✋)!", "Anarusha uongo: upige (✋)!", "يرمي الأكاذيب: اضربها (✋)!"],
+  ["Bouclier : seule la Parole (B) le touche !", "Shield: only the Word (B) can reach it!", "Escudo: ¡solo la Palabra (B) lo alcanza!", "Scudo: solo la Parola (B) lo colpisce!", "Escudo: só a Palavra (B) o atinge!", "Nguba: kaka Liloba (B) ekokoka ye!", "Ngao: Neno pekee (B) linamfikia!", "درع: الكلمة وحدها (B) تصيبه!"],
+  ["Bouclier !", "Shield!", "¡Escudo!", "Scudo!", "Escudo!", "Nguba!", "Ngao!", "درع!"],
+];
+
+// textes du lot 10
+for (const r of UI10_ROWS) { if (!TR_ROWS.some(q => q[0] === r[0])) { TR_ROWS.push(r.slice(0, 6)); TR_SW[r[0]] = r[6]; TR_AR[r[0]] = r[7]; } }
+{ const r3 = TR_ROWS.find(q => q[0] === '3 mini-jeux tirés des paraboles'), k4 = '4 mini-jeux tirés des paraboles';
+  if (r3) { TR_ROWS.push(r3.map(x => x.replace('3', '4'))); TR_SW[k4] = (TR_SW[r3[0]] || '').replace('3', '4'); TR_AR[k4] = (TR_AR[r3[0]] || '').replace('3', '4').replace('٣', '٤'); } }
+let LSALT = 0, LSALT_KEEP = false; // le grain du tracé : change à chaque partie
+
 // la grande phrase de victoire, sans accord compliqué : {X} = le nom traduit
 const VICTORY = {
   en:['{X} has been defeated!', '{X} has no more power!', '{X} is cast out!', '{X} has lost!'],
@@ -1673,10 +2203,10 @@ function rng(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.i
 const hsh = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
 function buildLevel(n) {
-  const L = LEVELS[n], T = THEMES[L.theme], r = rng(n * 977 + 13), cs = [];
+  const L = LEVELS[n], T = THEMES[L.theme], r = rng(n * 977 + 13 + LSALT), cs = [];
   freeCaches(L.theme); // libère les décors peints des autres niveaux (sinon l'iPhone sature vers le niveau 11)
   blocks = []; plats = []; thorns = []; hearts = []; torches = []; deco = []; chariots = []; jets = []; foes = []; lies = []; fires = []; flameParts = []; encs = []; bolts = []; drops = []; storm = 0; bigMsg = null;
-  const r2 = rng(n * 331 + 7), r3 = rng(n * 517 + 3);
+  const r2 = rng(n * 331 + 7 + LSALT), r3 = rng(n * 517 + 3 + LSALT);
   const addDeco = (x0, x1, top) => { const k = 1 + Math.floor(r() * 3); for (let i = 0; i < k; i++) deco.push({ x:x0 + 40 + r() * Math.max(10, x1 - x0 - 80), y:top, t:T.deco[Math.floor(r() * T.deco.length)], s:.8 + r() * .5 }); };
   // zone de départ
   blocks.push({ x:-40, y:FLOOR, w:720, h:460 - FLOOR });
@@ -5280,7 +5810,7 @@ function drawRaceEnd() {
 }
 
 // ----- l'écran des modes : 4 cartes et une rangée de réglages -----
-const MODES = [['Plateforme', '23 niveaux : cours, saute, vole'], ['Vue de haut', '23 niveaux et un monde ouvert'], ['Course', 'Bats ton record sur chaque niveau'], ['Paraboles', '3 mini-jeux tirés des paraboles']];
+const MODES = [['Plateforme', '23 niveaux : cours, saute, vole'], ['Vue de haut', '23 niveaux et un monde ouvert'], ['Course', 'Bats ton record sur chaque niveau'], ['Paraboles', '4 mini-jeux tirés des paraboles']];
 function modeStrips() { const L = ['diff', 'book', '2p', 'voice']; if (ngCount > 0) L.push('ng'); return L; }
 function stripInfo(s) {
   if (s === 'diff') return ['◀  Difficulté : ' + DIFF_NAMES[diff] + '  ▶', ['#8fe08a', '#ffd84a', '#ff7a6a'][diff]];
@@ -5517,7 +6047,8 @@ function paraStart(i) {
   } else if (P.k === 'sower') {
     Object.assign(P, { hx:400, seeds:20, flying:[], plants:[], birds:[], good:0, cd:0, throwT:0, pend:null });
     P.zones = shuffle(['path', 'rock', 'thorn', 'good', 'good', 'good', 'path', 'rock', 'thorn', 'good']).map((k, i) => ({ k, x:i * 80, w:80 }));
-  } else {
+  } else if (P.k === 'samar') samarInit(P);
+  else {
     Object.assign(P, { hx:690, face:-1, son:-30, hug:0, stars:1 });
     P.items = [{ k:'robe', x:560 + rnd() * 50 }, { k:'ring', x:330 + rnd() * 90 }, { k:'shoes', x:110 + rnd() * 120 }];
   }
@@ -5526,27 +6057,28 @@ function paraStart(i) {
 function paraWin(P, s) { if (P.done) return; P.done = true; P.stars = s; P.winT = 0; paraStars[P.k] = Math.max(paraStars[P.k] || 0, s); saveJ('sj-para', paraStars); sfx('win'); }
 function paraPickKey(k) {
   if (k === 'Escape') { go('mode'); return; }
-  if (['ArrowLeft', 'a'].includes(k)) { paraSel = (paraSel + 2) % 3; sfx('blip'); }
-  else if (['ArrowRight', 'd'].includes(k)) { paraSel = (paraSel + 1) % 3; sfx('blip'); }
+  if (['ArrowLeft', 'a'].includes(k)) { paraSel = (paraSel + 3) % 4; sfx('blip'); }
+  else if (['ArrowRight', 'd'].includes(k)) { paraSel = (paraSel + 1) % 4; sfx('blip'); }
   else if ([' ', 'Enter', 'x', 'z'].includes(k)) paraStart(paraSel);
 }
-function paraPickPointer(X, Y) { if (Y < 56) { go('mode'); return; } const i = Math.max(0, Math.min(2, Math.floor((X - 30) / 250))); if (i === paraSel) paraStart(i); else { paraSel = i; sfx('blip'); } }
+function paraPickPointer(X, Y) { if (Y < 56) { go('mode'); return; } const i = Math.max(0, Math.min(3, Math.floor((X - 16) / 194))); if (i === paraSel) paraStart(i); else { paraSel = i; sfx('blip'); } }
 function drawParaPick() {
   const t = Date.now(), oc = cam; cam = 0;
   ctx.fillStyle = LG(0, 0, 0, 400, [[0, '#3a2412'], [1, '#160c04']]); ctx.fillRect(0, 0, 800, 400);
   label('LES PARABOLES DE JÉSUS', 400, 42, 26, '#ffc83d');
   ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = 'bold 14px Trebuchet MS, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('◀', 18, 40);
   PARAS.forEach((P, i) => {
-    const x = 30 + i * 250, y = 66, w = 240, h = 266, on = paraSel === i;
+    const x = 16 + i * 194, y = 66, w = 182, h = 266, on = paraSel === i;
     rrPath(ctx, x, y, w, h, 16); ctx.fillStyle = on ? 'rgba(150,100,40,.85)' : 'rgba(255,255,255,.07)'; ctx.fill();
     if (on) { ctx.strokeStyle = '#ffc83d'; ctx.lineWidth = 4; ctx.stroke(); }
     const px = x + 12, py = y + 12, pw = w - 24, ph = 150;
     ctx.save(); rrPath(ctx, px, py, pw, ph, 10); ctx.clip();
     if (P.k === 'sheep') { ctx.fillStyle = LG(0, py, 0, py + ph, [[0, '#0e1630'], [1, '#1e3a24']]); ctx.fillRect(px, py, pw, ph); gEll(ctx, px + pw - 30, py + 26, 12, 12, '#e8ecff'); for (const [bx, by] of [[px + 40, py + 100], [px + 150, py + 80], [px + 180, py + 130]]) { gEll(ctx, bx, by, 26, 20, '#2a5a2a'); gEll(ctx, bx - 8, by - 8, 16, 12, '#3a7a34'); } ctx.save(); ctx.translate(px + 108, py + 136); ctx.scale(1.5, 1.5); drawSheep(0, 0, -1, t / 16, false); ctx.restore(); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = RG(px + 108, py + 115, 0, 50, [[0, 'rgba(255,220,140,.4)'], [1, 'rgba(255,220,140,0)']]); ctx.fillRect(px + 58, py + 65, 100, 100); ctx.restore(); }
     else if (P.k === 'sower') { ctx.fillStyle = LG(0, py, 0, py + ph, [[0, '#7ac0f0'], [1, '#d8f0ff']]); ctx.fillRect(px, py, pw, ph); ctx.fillStyle = '#4a2e18'; ctx.fillRect(px, py + 104, pw, 46); for (let k = 0; k < 14; k++) { const wx = px + 14 + k * 14, sw = Math.sin(t / 500 + k) * 2; ctx.strokeStyle = '#c8a030'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(wx, py + 140); ctx.lineTo(wx + sw, py + 100); ctx.stroke(); gEll(ctx, wx + sw, py + 97, 2.4, 6, '#e8c040'); } heroAt(hero(), px + 60, py + 100, .8, 1, { k:-1, v:0 }, Math.sin(t / 300) > .6); }
+    else if (P.k === 'samar') samarCard(px, py, pw, ph, t);
     else { ctx.fillStyle = LG(0, py, 0, py + ph, [[0, '#f0a060'], [1, '#fbe8c0']]); ctx.fillRect(px, py, pw, ph); ctx.fillStyle = '#c8a870'; ctx.fillRect(px, py + 120, pw, 30); ctx.fillStyle = '#e8d8b0'; ctx.fillRect(px + pw - 54, py + 66, 50, 56); ctx.fillStyle = '#6a4a2a'; ctx.fillRect(px + pw - 36, py + 92, 14, 30); heroAt(SON0, px + 70, py + 124, .85, 1, { k:0, v:1 }, false); heroAt(hero(), px + 104, py + 124, .9, -1, { k:0, v:3 }, false); }
     ctx.restore();
-    label(P.name, x + w / 2, y + 190, 20, on ? '#fff' : '#f0e0c0');
+    label(P.name, x + w / 2, y + 190, 17, on ? '#fff' : '#f0e0c0');
     ctx.fillStyle = on ? '#ffe27a' : '#c8b090'; ctx.font = 'bold 13px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(BOOKS[P.bk][LIX()] + ' ' + P.ref.split(':')[0], x + w / 2, y + 212);
     for (let s = 0; s < 3; s++) drawStar(x + w / 2 - 30 + s * 30, y + 240, 11, s < (paraStars[P.k] || 0) ? '#ffd23a' : 'rgba(255,255,255,.2)');
   });
@@ -5566,7 +6098,7 @@ function paraUpdate() {
   const act = !!(keys[' '] || keys.x || keys.X || keys.Enter), edge = act && !P.prevAct; P.prevAct = act;
   for (const m of P.msgs) m.life--; P.msgs = P.msgs.filter(m => m.life > 0);
   if (P.done) { if (++P.winT > 110) go('paraend'); }
-  else if (P.k === 'sheep') sheepUpdate(P, ix, iy, edge); else if (P.k === 'sower') sowerUpdate(P, ix, edge); else sonUpdate(P, ix);
+  else if (P.k === 'sheep') sheepUpdate(P, ix, iy, edge); else if (P.k === 'sower') sowerUpdate(P, ix, edge); else if (P.k === 'samar') samarUpdate(P, ix, edge); else sonUpdate(P, ix);
   if (P.k === 'sower' && P.done) sowerTick(P);
 }
 function sheepUpdate(P, ix, iy, edge) {
@@ -5614,7 +6146,7 @@ function sonUpdate(P, ix) {
 }
 function paraDraw() {
   const P = para; if (!P) return; const oc = cam; cam = 0; ctx.save();
-  if (P.k === 'sheep') sheepDraw(P); else if (P.k === 'sower') sowerDraw(P); else sonDraw(P);
+  if (P.k === 'sheep') sheepDraw(P); else if (P.k === 'sower') sowerDraw(P); else if (P.k === 'samar') samarDraw(P); else sonDraw(P);
   for (const m of P.msgs) { ctx.globalAlpha = Math.min(1, m.life / 20); label(m.t, m.x, m.y - (90 - m.life) * .25, 16, m.col); } ctx.globalAlpha = 1;
   label(PARAS.find(q => q.k === P.k).name, 400, 24, 20, '#ffc83d');
   ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = '11px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Flèches ou touche l\'écran pour bouger · Espace ou ✋ pour agir', 400, 42, 560);
@@ -5702,7 +6234,7 @@ function drawParaEnd() {
   ctx.fillStyle = '#fff6dc'; ctx.font = 'italic bold 19px Georgia, serif'; ctx.textAlign = 'center';
   const L = wrapText(L8(PARA_TXT[P.k].verse), 680).slice(0, 4); L.forEach((l, i) => ctx.fillText(l, 400, 214 + i * 25));
   ctx.fillStyle = '#ffc83d'; ctx.font = 'bold 15px Trebuchet MS, sans-serif'; ctx.fillText(BOOKS[Pd.bk][LIX()] + ' ' + Pd.ref, 400, 222 + L.length * 25);
-  if (stT > 40) label('Touche pour revenir aux paraboles', 400, 372, 16, '#bcd8ff');
+  if (stT > 40) label('Touche pour continuer', 400, 372, 16, '#bcd8ff');
 }
 
 // ----- les touches et le doigt pour les nouveaux écrans -----
@@ -5973,6 +6505,368 @@ function fpsWatch(ts) { // moyenne sur ~2 s ; on ne repasse jamais en qualité h
   if (fpsLast && ts - fpsLast < 250 && (state === 'play' || state === 'tdplay')) { fpsAcc += ts - fpsLast; fpsN++; }
   fpsLast = ts; if (fpsN >= 120) { if (!LOWQ && fpsAcc / fpsN > 22) LOWQ = true; fpsAcc = 0; fpsN = 0; }
 }
+// ================== Lot 10 : Samaritain, leçons, ennemis malins, chemins neufs, conseils, carnet ==================
+
+// ----- 1. la parabole du bon Samaritain -----
+PARA_TXT.samar = { help:SAMAR_TXT.help, verse:SAMAR_TXT.verse.map(v => v.replace(/\s*[(（][^()（）]*[)）]\s*\.?\s*$/, '')) }; // la référence s'affiche déjà en dessous
+PARAS.push({ k:'samar', name:'Le bon Samaritain', bk:'Lc', ref:'10:37' });
+const SAM_MAN = Object.assign({}, SON0, { robe:'#b8a888', top:'#a89878', belt:'#5a4a30', hair:'#3a2a1a', beard:'short' });
+const SAM_PRIEST = Object.assign({}, SON0, { robe:'#efe8f8', top:'#e0d8f0', belt:'#6a4aa0', trim:'#6a4aa0', hair:'#d8d0c0', beard:'long' });
+const SAM_LEVITE = Object.assign({}, SON0, { robe:'#5a6aa8', top:'#4a5a98', belt:'#d4a52a', hair:'#2a1a10', beard:'short' });
+const SAM_INN = Object.assign({}, SON0, { robe:'#8a5a3a', top:'#f0e8d8', belt:'#3a2a1a', hair:'#4a2a1a', beard:'short' });
+const SAM_CARE = ['Huile', 'Vin', 'Bandage'], SAM_STONES = [470, 540, 590];
+function samarInit(P) { Object.assign(P, { hx:60, face:1, ph:0, care:0, cur:0, cdir:1, zone:.5, faults:0, dx:300, ldx:300, sway:0, fall:0, lift:0, inn:0, hint:0, bump:0, tap:false }); samZone(P); }
+function samZone(P) { P.zone = .2 + rnd() * .6; P.cur = 0; P.cdir = 1; }
+function samarUpdate(P, ix, edge) {
+  edge = edge || P.tap; P.tap = false;
+  const walk = sp => { let mx = ix; if (ix) P.tx = null; else if (P.tx !== null) { const d = P.tx - P.hx; if (Math.abs(d) > 4) mx = Math.sign(d); else P.tx = null; } P.hx = Math.max(16, Math.min(784, P.hx + mx * sp)); if (mx) P.face = mx; P.moving = !!mx; return mx; };
+  if (P.t === 90) P.msgs.push({ t:"Un prêtre passe… sans s'arrêter", x:400, y:120, col:'#f0e8ff', life:170 });
+  if (P.t === 510) P.msgs.push({ t:"Un lévite passe… sans s'arrêter", x:400, y:120, col:'#f0e8ff', life:170 });
+  if (P.bump > 0) P.bump--;
+  if (P.ph === 0) {
+    walk(2.8); if (P.hx > 392) P.hx = 392;
+    if (P.hx >= 380) { P.ph = 1; P.face = 1; P.moving = false; P.tx = null; samZone(P); P.msgs.push({ t:'Appuie au bon moment !', x:400, y:150, col:'#fff', life:110 }); speak(tr('Appuie au bon moment !')); }
+  } else if (P.ph === 1) {
+    P.moving = false; const sp = .016 + P.care * .005;
+    P.cur += P.cdir * sp; if (P.cur > 1) { P.cur = 1; P.cdir = -1; } if (P.cur < 0) { P.cur = 0; P.cdir = 1; }
+    if (edge) {
+      if (Math.abs(P.cur - P.zone) < .11) {
+        P.msgs.push({ t:tr(SAM_CARE[P.care]) + ' ✓', x:450, y:240, col:'#9dff9a', life:70 }); sfx('heal'); P.care++;
+        if (P.care >= 3) { P.ph = 2; P.lift = 0; P.msgs.push({ t:"Hisse-le sur l'âne", x:400, y:150, col:'#ffe27a', life:90 }); } else samZone(P);
+      } else { P.faults++; sfx('touch'); P.msgs.push({ t:'Raté, recommence', x:450, y:240, col:'#ffb0a0', life:70 }); }
+    }
+  } else if (P.ph === 2) {
+    P.lift++; P.dx += (430 - P.dx) * .07; P.hx += (P.dx + 70 - P.hx) * .07; P.moving = P.lift < 50; P.face = 1;
+    if (P.lift > 80) { P.ph = 3; P.dx = P.ldx = 430; P.hx = 500; P.msgs.push({ t:"Conduis-le doucement à l'auberge", x:400, y:150, col:'#ffe27a', life:130 }); speak(tr("Conduis-le doucement à l'auberge")); }
+  } else if (P.ph === 3) {
+    if (P.fall > 0) { P.moving = false; P.fall--; }
+    else {
+      const mx = walk(2.4); if (P.hx < 500) P.hx = 500; P.dx = P.hx - 70;
+      if (mx) { P.sway += .45; for (const s of SAM_STONES) if ((P.ldx - s) * (P.dx - s) <= 0 && P.ldx !== P.dx) { P.sway += 26; P.bump = 20; sfx('touch'); } }
+      else P.sway = Math.max(0, P.sway - 1.3);
+      P.ldx = P.dx;
+      if (P.sway > 70 && !P.hint) { P.hint = 1; P.msgs.push({ t:"Arrête-toi pour qu'il se stabilise", x:400, y:150, col:'#fff', life:120 }); }
+      if (P.sway >= 100) { P.faults++; P.fall = 80; P.sway = 0; P.tx = null; sfx('hurt'); P.msgs.push({ t:'Attention, il glisse !', x:P.dx, y:200, col:'#ffb0a0', life:90 }); speak(tr('Attention, il glisse !')); }
+      if (P.dx >= 610) { P.ph = 4; P.inn = 0; P.moving = false; P.msgs.push({ t:'Prends soin de lui', x:700, y:150, col:'#ffe27a', life:140 }); sfx('heal'); }
+    }
+  } else if (P.ph === 4) { P.moving = false; if (++P.inn > 150) paraWin(P, 0); }
+}
+function drawDonkey(x, y, wt) {
+  ctx.save(); ctx.translate(x, y); const lg = wt ? Math.sin(wt / 90) * 6 : 0;
+  ctx.strokeStyle = '#6a6058'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  for (const [lx, s] of [[-22, 1], [-14, -1], [16, 1], [24, -1]]) { ctx.beginPath(); ctx.moveTo(lx, -30); ctx.lineTo(lx + lg * s * .5, -2); ctx.stroke(); }
+  ctx.strokeStyle = '#5a5048'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-31, -40); ctx.quadraticCurveTo(-40, -30, -36, -18); ctx.stroke();
+  gEll(ctx, 0, -38, 32, 15, '#8a8078'); gEll(ctx, 0, -45, 24, 6, '#9a9088');
+  ctx.fillStyle = '#8a8078'; ctx.beginPath(); ctx.moveTo(20, -46); ctx.lineTo(36, -66); ctx.lineTo(46, -60); ctx.lineTo(32, -34); ctx.closePath(); ctx.fill();
+  gEll(ctx, 38, -82, 3, 9, '#7a7068', -.3); gEll(ctx, 45, -81, 3, 9, '#7a7068', .15);
+  gEll(ctx, 46, -64, 12, 7, '#8a8078', .5); gEll(ctx, 54, -59, 5, 4, '#d8d0c8', .5);
+  ctx.fillStyle = '#1a1410'; ctx.beginPath(); ctx.arc(45, -67, 1.6, 0, 7); ctx.fill();
+  ctx.fillStyle = '#b3122e'; ctx.fillRect(-15, -53, 28, 11); ctx.fillStyle = '#d4a52a'; ctx.fillRect(-15, -44, 28, 2);
+  ctx.restore();
+}
+function drawLying(look, x, y, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(-Math.PI / 2 + (rot || 0)); heroAt(look, 0, 0, .8, 1, { k:-1, v:0 }, false); ctx.restore(); }
+function samarDraw(P) {
+  const t = Date.now();
+  ctx.fillStyle = LG(0, 0, 0, 330, [[0, '#e09858'], [.55, '#f6d49a'], [1, '#f8e6c0']]); ctx.fillRect(0, 0, 800, 330);
+  gEll(ctx, 610, 110, 30, 30, 'rgba(255,245,210,.9)');
+  cineHills(246, '#c89a68', 22, 120, 2); cineHills(288, '#b08458', 12, 90, 5);
+  ctx.fillStyle = '#c8a070'; ctx.fillRect(0, 322, 800, 78); ctx.fillStyle = '#d8b484'; ctx.fillRect(0, 316, 800, 10);
+  for (let i = 0; i < 14; i++) gEll(ctx, hsh(i) * 800, 342 + hsh(i + 5) * 50, 6 + hsh(i + 2) * 8, 3 + hsh(i + 3) * 3, 'rgba(120,90,60,.45)');
+  // l'auberge
+  ctx.fillStyle = '#e8d8b0'; ctx.fillRect(690, 214, 106, 108); ctx.fillStyle = '#b89868'; ctx.fillRect(684, 206, 118, 10);
+  ctx.fillStyle = '#6a4a2a'; ctx.fillRect(712, 262, 26, 60); ctx.fillStyle = '#3a2a1a'; ctx.fillRect(758, 238, 18, 16);
+  rrPath(ctx, 696, 176, 94, 24, 6); ctx.fillStyle = '#6a4424'; ctx.fill(); ctx.fillStyle = '#ffe9a8'; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Auberge', 743, 193, 88);
+  for (const s of SAM_STONES) { gEll(ctx, s, 322, 9, 5, '#8a7a68'); gEll(ctx, s - 2, 320, 5, 2.5, '#a89a88'); }
+  // le prêtre et le lévite passent au loin, sans s'arrêter
+  const passer = (look, t0) => { const u = (P.t - t0) / 400; if (u < 0 || u > 1) return; heroAt(look, 840 - u * 920, 302, .7, -1, { k:0, v:2 }, false); };
+  passer(SAM_PRIEST, 60); passer(SAM_LEVITE, 480);
+  if (P.ph >= 3) heroAt(SAM_INN, 748, 322, .92, -1, { k:-1, v:0 }, false);
+  // l'âne, et le blessé
+  drawDonkey(P.dx, 322, P.moving && P.ph >= 2 ? t : 0);
+  const onDonkey = P.ph >= 3 || (P.ph === 2 && P.lift > 45);
+  if (!onDonkey) {
+    drawLying(SAM_MAN, 470, 314);
+    for (let k = 0; k < P.care; k++) { ctx.fillStyle = k === 2 ? '#ffffff' : k === 1 ? 'rgba(150,30,60,.6)' : 'rgba(255,220,120,.7)'; ctx.fillRect(438 + k * 9, 304, 6, 12); }
+  } else if (P.fall > 0) drawLying(SAM_MAN, P.dx + 8, 314);
+  else { const w = Math.sin(t / 120) * P.sway * .004 + (P.bump ? Math.sin(P.bump) * .06 : 0); ctx.save(); ctx.translate(P.dx + 30, 278); ctx.rotate(w); drawLying(SAM_MAN, 0, 0); ctx.restore(); }
+  // le héros (et la corde vers l'âne)
+  if (P.ph >= 3) { ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(P.dx + 52, 262); ctx.quadraticCurveTo(P.dx + 60, 280, P.hx - 6, 286); ctx.stroke(); }
+  heroAt(hero(), P.hx, 322, .95, P.face, P.moving ? { k:0, v:3 } : { k:-1, v:0 }, P.ph === 1 && P.t % 30 < 6);
+  // la jauge des soins
+  if (P.ph === 1) {
+    const gx = 340, gy = 210, gw = 220;
+    label(SAM_CARE[P.care], 450, 196, 18, '#ffe9a8');
+    rrPath(ctx, gx - 3, gy - 3, gw + 6, 22, 8); ctx.fillStyle = 'rgba(20,12,36,.75)'; ctx.fill();
+    ctx.fillStyle = '#4fd06a'; ctx.fillRect(gx + (P.zone - .11) * gw, gy, .22 * gw, 16);
+    ctx.fillStyle = '#fff'; ctx.fillRect(gx + P.cur * gw - 2, gy - 4, 4, 24);
+    for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(420 + k * 30, gy + 34, 7, 0, 7); ctx.fillStyle = k < P.care ? '#4fd06a' : 'rgba(255,255,255,.25)'; ctx.fill(); }
+  }
+  // l'équilibre du blessé sur l'âne
+  if (P.ph === 3 && !P.fall) {
+    const bx = P.dx - 40, by = 222, k = Math.min(1, P.sway / 100);
+    ctx.fillStyle = 'rgba(20,12,36,.7)'; ctx.fillRect(bx - 2, by - 2, 84, 12);
+    ctx.fillStyle = k < .5 ? '#4fd06a' : k < .75 ? '#ffc83d' : '#ff5a4a'; ctx.fillRect(bx, by, 80 * k, 8);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Équilibre', bx + 40, by - 5);
+  }
+  if (P.ph === 4) for (let i = 0; i < 2; i++) { const u = Math.min(1, Math.max(0, (P.inn - i * 25) / 50)); gEll(ctx, P.hx + (742 - P.hx) * u, 270 - Math.sin(u * Math.PI) * 30, 5, 5, '#ffd23a'); }
+}
+{ const pp0 = paraPointer; paraPointer = function (X, Y) { const P = para; if (P && P.k === 'samar' && !P.done) { if (P.ph === 1) P.tap = true; else P.tx = X; return; } return pp0.apply(this, arguments); }; }
+
+// ----- 4. trois étoiles (avec leurs raisons), la leçon et une question -----
+const PARA_CRIT = { sheep:['Brebis ramenée', 'Moins de 4 erreurs', 'Moins de 30 s'], sower:['Toutes les graines semées', '10 épis ou plus', 'Moins de 3 graines sur le chemin'],
+  son:['Fils accueilli', 'Avant la moitié du chemin', 'Très tôt'], samar:['Blessé sauvé', 'Sans faute', 'Moins de 60 s'] };
+{ const w0 = paraWin; paraWin = function (P) {
+  if (P.done) return; const k = P.k; let c;
+  if (k === 'sheep') c = [true, P.bushes.filter(b => b.seen).length <= 3, P.t < 1800];
+  else if (k === 'sower') c = [true, P.good >= 10, P.plants.filter(q => q.k === 'path').length <= 2];
+  else if (k === 'son') c = [true, P.son < 380, P.son < 230];
+  else c = [true, P.faults === 0, P.t < 3600];
+  P.crit = c; return w0.call(this, P, c.filter(Boolean).length);
+}; }
+{ const e0 = drawParaEnd; drawParaEnd = function () {
+  e0(); const P = para; if (!P || !P.crit) return; const C = PARA_CRIT[P.k];
+  ctx.save(); ctx.font = 'bold 13px Trebuchet MS, sans-serif'; ctx.textAlign = 'left';
+  C.forEach((s, i) => { const x = 40 + i * 250; drawStar(x + 10, 182, 8, P.crit[i] ? '#ffd23a' : 'rgba(255,255,255,.25)'); ctx.fillStyle = P.crit[i] ? '#fff3c0' : 'rgba(255,255,255,.45)'; ctx.fillText(s, x + 24, 187, 214); });
+  ctx.restore();
+}; }
+let lesson = null;
+function lessonGo() {
+  const P = para, L = P && PARA_LESSON[P.k]; if (!L) { go('parapick'); return; }
+  const parts = L8(L.q).split('|');
+  lesson = { q:parts[0], a:parts.slice(1, 4), ord:shuffle([0, 1, 2]), pick:-1, sel:0, pickT:0 };
+  go('paralesson'); speak(L8(L.les));
+}
+function lessonPick(i) { if (!lesson || lesson.pick >= 0) return; lesson.pick = i; lesson.pickT = stT; const ok = lesson.ord[i] === 0; sfx(ok ? 'win' : 'touch'); speak(tr(ok ? 'Bonne réponse !' : 'Pas tout à fait…')); }
+function lessonKey(k) {
+  if (!lesson) { go('parapick'); return; }
+  if (lesson.pick >= 0) { if (stT - lesson.pickT > 30) go('parapick'); return; }
+  if (['ArrowUp', 'w', 'W', 'z'].includes(k)) { lesson.sel = (lesson.sel + 2) % 3; sfx('blip'); }
+  else if (['ArrowDown', 's', 'S'].includes(k)) { lesson.sel = (lesson.sel + 1) % 3; sfx('blip'); }
+  else if (['1', '2', '3'].includes(k)) lessonPick(+k - 1);
+  else if ([' ', 'Enter', 'x', 'X'].includes(k) && stT > 20) lessonPick(lesson.sel);
+}
+function lessonPointer(X, Y) {
+  if (!lesson) { go('parapick'); return; }
+  if (lesson.pick >= 0) { if (stT - lesson.pickT > 30) go('parapick'); return; }
+  for (let i = 0; i < 3; i++) if (X > 130 && X < 670 && Y > 214 + i * 42 && Y < 250 + i * 42) { lesson.sel = i; lessonPick(i); return; }
+}
+function drawLesson() {
+  const P = para, L = P && PARA_LESSON[P.k], oc = cam; cam = 0; if (!L || !lesson) { cam = oc; return; }
+  ctx.fillStyle = LG(0, 0, 0, 400, [[0, '#3a2412'], [1, '#160c04']]); ctx.fillRect(0, 0, 800, 400);
+  label('Ce que Jésus voulait dire', 400, 40, 24, '#ffc83d');
+  ctx.fillStyle = '#fff6dc'; ctx.font = 'italic bold 17px Georgia, serif'; ctx.textAlign = 'center';
+  const ls = wrapText(L8(L.les), 700).slice(0, 4); ls.forEach((l, i) => ctx.fillText(l, 400, 74 + i * 23));
+  ctx.fillStyle = 'rgba(255,200,61,.4)'; ctx.fillRect(250, 82 + ls.length * 23 - 12, 300, 1.5);
+  ctx.fillStyle = '#ffe9a8'; ctx.font = 'bold 16px Trebuchet MS, sans-serif'; ctx.fillText(lesson.q, 400, 202, 760);
+  for (let i = 0; i < 3; i++) {
+    const y = 214 + i * 42, good = lesson.ord[i] === 0, picked = lesson.pick === i, done = lesson.pick >= 0;
+    rrPath(ctx, 130, y, 540, 36, 10);
+    ctx.fillStyle = done && good ? 'rgba(60,170,80,.85)' : picked ? 'rgba(200,60,50,.8)' : 'rgba(255,255,255,.1)'; ctx.fill();
+    if (!done && lesson.sel === i) { ctx.strokeStyle = '#ffc83d'; ctx.lineWidth = 3; ctx.stroke(); }
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 15px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(lesson.a[lesson.ord[i]], 400, y + 23, 520);
+  }
+  if (lesson.pick < 0) label('Touche ta réponse', 400, 362, 15, '#bcd8ff');
+  else {
+    const ok = lesson.ord[lesson.pick] === 0; label(ok ? 'Bonne réponse !' : 'Pas tout à fait…', 400, 358, 18, ok ? '#9dff9a' : '#ffb0a0');
+    if (stT - lesson.pickT > 30) label('Touche pour continuer', 400, 386, 14, '#ffffff');
+  }
+  cam = oc;
+}
+
+// ----- 5. des ennemis plus malins : sauteurs, lanceurs de mensonges, boucliers -----
+let traitSeen = loadJ('sj-traits', {}), PIERCE = 0;
+function assignTraits(n) {
+  if (race) return; const R = rng(n * 733 + 29 + LSALT), k = [.6, 1, 1.3][diff] || 1;
+  const pS = n >= 8 ? (.18 + Math.min(.12, (n - 8) * .012)) * k : 0, pT = n >= 5 ? .2 * k : 0, pH = n >= 2 ? .28 * k : 0;
+  for (const f of foes) {
+    if (f.boss || f.lion || f.fly || f.horde || f.giant) continue;
+    const u = R();
+    if (u < pS) f.shield = true;
+    else if (u < pS + pT && f.kind === 'dem') { f.shoot = true; f.shotT = Math.floor(R() * 120); }
+    else if (u < pS + pT + pH) { f.hop = true; f.hopT = Math.floor(R() * 100); f.yb = f.y; f.vyj = 0; }
+  }
+}
+function traitHint(type, f) {
+  if (traitSeen[type]) return; traitSeen[type] = 1; saveJ('sj-traits', traitSeen);
+  say(f.x + f.w / 2, f.y - 40, { hop:'Il bondit : attention !', shoot:'Il lance des mensonges : frappe-les (✋) !', shield:'Bouclier : seule la Parole (B) le touche !' }[type], '#fff3a0', true);
+}
+function traitsUpdate() {
+  const hx = p.x + p.w / 2;
+  for (const f of foes) {
+    if (f.dead || !(f.hop || f.shoot || f.shield)) continue;
+    const on = f.x + f.w > cam + 40 && f.x < cam + 760;
+    if (f.blk > 0) f.blk--;
+    if (on) traitHint(f.shield ? 'shield' : f.shoot ? 'shoot' : 'hop', f);
+    if (f.hop) {
+      if (f.vyj || f.y < f.yb) { f.vyj += .45; f.y += f.vyj; if (f.y >= f.yb) { f.y = f.yb; f.vyj = 0; } }
+      else if (++f.hopT > 110 && on) { f.hopT = 0; f.vyj = -8.5; }
+    }
+    if (f.shoot && on) {
+      const d = hx - (f.x + f.w / 2);
+      if (Math.abs(d) < 460 && Math.abs(d) > 70) { if (++f.shotT > 170) {
+        f.shotT = 0; const dir = d < 0 ? -1 : 1, t = LIES[Math.floor(rnd() * LIES.length)];
+        ctx.font = 'bold 12px Trebuchet MS, sans-serif'; const w = ctx.measureText(tr(t)).width + 14;
+        f.d = dir; lies.push({ x:dir < 0 ? f.x - w : f.x + f.w, y:f.y + f.h / 2 - 14, w, h:22, vx:2.6 * dir, t }); sfx('lie');
+      } } else f.shotT = Math.min(f.shotT, 120);
+    }
+  }
+}
+function drawTraits(f) {
+  if (state !== 'play' || f.dead) return; const X = f.x - cam;
+  if (f.shield) {
+    const sx = X + f.w / 2 + f.d * (f.w / 2 + 3), sy = f.y + f.h / 2;
+    ctx.save(); ctx.beginPath(); ctx.ellipse(sx, sy, 6, f.h * .55, 0, 0, 7); ctx.fillStyle = f.blk > 0 ? 'rgba(255,255,255,.9)' : 'rgba(80,92,130,.88)'; ctx.fill();
+    ctx.strokeStyle = '#c8d4ee'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#c8d4ee'; ctx.fillRect(sx - 1, sy - f.h * .3, 2, f.h * .6); ctx.restore();
+  }
+  if (f.shoot && f.shotT > 130) { const by = f.y - 16; gEll(ctx, X + f.w / 2, by, 9, 8, 'rgba(200,30,30,.9)'); ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', X + f.w / 2, by + 4); }
+}
+{ const d0 = damageFoe; damageFoe = function (f, dmg) {
+  if (f && f.shield && !PIERCE && !(p.ride > 0) && state === 'play') {
+    if (f.hurt > 0 || f.dead) return; f.hurt = 18; f.blk = 14; sfx('touch'); spawnFire(f.x + f.w / 2, f.y + f.h / 2, 6, true);
+    if (traitSeen.shield && !f.blkSaid) { f.blkSaid = 1; say(f.x + f.w / 2, f.y - 24, 'Bouclier !', '#bfe0ff'); }
+    return;
+  }
+  return d0.apply(this, arguments);
+}; }
+for (const nm of ['updateWords', 'updateAngels', 'updateStorm', 'updateMount']) {
+  const f0 = eval(nm); if (typeof f0 !== 'function') continue;
+  const w = function () { PIERCE++; try { return f0.apply(this, arguments); } finally { PIERCE--; } };
+  eval(nm + ' = w');
+}
+{ const u0 = update; update = function () { u0(); if (state === 'play') traitsUpdate(); }; }
+{ const a0 = drawSickness; drawSickness = function (f) { const r = a0.apply(this, arguments); drawTraits(f); return r; }; }
+{ const a0 = drawDemon; drawDemon = function (f) { const r = a0.apply(this, arguments); drawTraits(f); return r; }; }
+
+// ----- 9. un chemin neuf à chaque partie (le même si l'on recommence le niveau) -----
+{ const b0 = buildLevel; buildLevel = function (n) {
+  if (race) LSALT = 0; else if (!LSALT_KEEP) LSALT = 1 + Math.floor(Math.random() * 99991);
+  LSALT_KEEP = false; const r = b0.apply(this, arguments); assignTraits(n); return r;
+}; }
+{ const r0 = retryLevel; retryLevel = function () { LSALT_KEEP = true; return r0.apply(this, arguments); }; }
+
+// ----- 13. le conseil du niveau, entre deux niveaux -----
+let advSeen = new Set(loadJ('sj-adv', [])), advLv = -1, advNext = 'next', ADV_PASS = false;
+const TH_ICON = { jesus:'❤️', foi:'🛡️', parole:'🗣️', bible:'📖', croix:'✝️', alliance:'🤝', identite:'👑', ombre:'👁️', semeur:'🌱', mission:'🕊️', pratique:'🙏', croyances:'🧭' };
+{ const g0 = go; go = function (s) {
+  if (!ADV_PASS && (s === 'next' || s === 'tdnext')) {
+    const lv = s === 'next' ? level : tdLv;
+    if (LVL_ADVICE[lv]) { advLv = lv; advNext = s; advSeen.add(lv); saveJ('sj-adv', [...advSeen]); g0('advice'); speak(L8(LVL_ADVICE[lv])); return; }
+  }
+  return g0.apply(this, arguments);
+}; }
+function advLeave() { ADV_PASS = true; try { go(advNext); } finally { ADV_PASS = false; } }
+function drawAdvice() {
+  const oc = cam; cam = 0; const row = LVL_ADVICE[advLv] || [], L = LEVELS[advLv] || {}, th = row[9];
+  ctx.fillStyle = LG(0, 0, 0, 400, [[0, '#2e2250'], [.6, '#9a5a5a'], [1, '#f0b070']]); ctx.fillRect(0, 0, 800, 400);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = RG(400, 420, 0, 320, [[0, 'rgba(255,220,140,.45)'], [1, 'rgba(255,220,140,0)']]); ctx.fillRect(0, 100, 800, 300); ctx.restore();
+  label('Conseil pour ta vie', 400, 46, 28, '#ffc83d');
+  ctx.textAlign = 'center'; ctx.fillStyle = '#f0e0ff'; ctx.font = 'bold 14px Trebuchet MS, sans-serif'; ctx.fillText((advLv + 1) + '. ' + tr(L.name || ''), 400, 76);
+  rrPath(ctx, 90, 96, 620, 180, 16); ctx.fillStyle = '#fff8e6'; ctx.fill(); ctx.strokeStyle = '#d4a52a'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#9a6a1a'; ctx.font = 'bold 13px Trebuchet MS, sans-serif'; ctx.fillText((TH_ICON[th] || '') + '  ' + L8(CARNET_THEMES[th]), 400, 122);
+  ctx.fillStyle = '#3a2408'; ctx.font = 'bold 21px Georgia, serif'; const ls = wrapText(L8(row), 560).slice(0, 4), y0 = 188 - (ls.length - 1) * 14;
+  ls.forEach((l, i) => ctx.fillText(l, 400, y0 + i * 28));
+  ctx.fillStyle = '#9a6a1a'; ctx.font = 'italic bold 14px Trebuchet MS, sans-serif'; ctx.fillText(row[8] || '', 400, 260);
+  label('Ajouté à ton carnet 📓', 400, 312, 16, '#fff3c0');
+  if (stT > 40 && Math.floor(stT / 30) % 2 === 0) label('Touche pour continuer', 400, 372, 16, '#ffffff');
+  cam = oc;
+}
+
+// ----- 15. le carnet du disciple -----
+const CARNET_KEYS = ['jesus', 'foi', 'parole', 'bible', 'croix', 'alliance', 'identite', 'ombre', 'semeur', 'mission', 'pratique', 'croyances'];
+let carnetSel = 0, carnetPage = -1, carnetBack = 'mode';
+function carnetItems(th) {
+  const out = [];
+  THOUGHTS.forEach((r, i) => { if (r[9] === th) out.push({ row:r, got:heardTh.has(i), adv:false }); });
+  LVL_ADVICE.forEach((r, i) => { if (r[9] === th) out.push({ row:r, got:advSeen.has(i), adv:true }); });
+  return out;
+}
+function carnetTotals() { return [heardTh.size + advSeen.size, THOUGHTS.length + LVL_ADVICE.length]; }
+function carnetOpen(back) { carnetBack = back; carnetPage = -1; sfx('ok'); go('carnet'); }
+function carnetKey(k) {
+  if (carnetPage >= 0) { if (stT > 8) { carnetPage = -1; sfx('blip'); } return; }
+  if (k === 'Escape') { go(carnetBack); return; }
+  if (['ArrowLeft', 'a'].includes(k)) carnetSel = (carnetSel + 11) % 12;
+  else if (['ArrowRight', 'd'].includes(k)) carnetSel = (carnetSel + 1) % 12;
+  else if (['ArrowUp', 'w', 'W'].includes(k)) carnetSel = (carnetSel + 8) % 12;
+  else if (['ArrowDown', 's', 'S'].includes(k)) carnetSel = (carnetSel + 4) % 12;
+  else if ([' ', 'Enter', 'x', 'X'].includes(k)) { carnetPage = carnetSel; stT = 0; sfx('ok'); return; }
+  else return;
+  sfx('blip');
+}
+function carnetPointer(X, Y) {
+  if (carnetPage >= 0) { if (stT > 8) { carnetPage = -1; sfx('blip'); } return; }
+  if (Y < 56 && X < 140) { go(carnetBack); return; }
+  const c = Math.floor((X - 24) / 190), r = Math.floor((Y - 62) / 92);
+  if (c < 0 || c > 3 || r < 0 || r > 2) return; const i = r * 4 + c;
+  if (i === carnetSel) { carnetPage = i; stT = 0; sfx('ok'); } else { carnetSel = i; sfx('blip'); }
+}
+function drawCarnet() {
+  const oc = cam; cam = 0;
+  ctx.fillStyle = LG(0, 0, 0, 400, [[0, '#2a1d10'], [1, '#120a04']]); ctx.fillRect(0, 0, 800, 400);
+  ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = 'bold 14px Trebuchet MS, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('◀', 18, 40);
+  if (carnetPage < 0) {
+    label('Carnet du disciple', 400, 40, 26, '#ffc83d');
+    CARNET_KEYS.forEach((th, i) => {
+      const c = i % 4, r = Math.floor(i / 4), x = 24 + c * 190, y = 62 + r * 92, w = 180, h = 84, on = carnetSel === i, it = carnetItems(th), got = it.filter(q => q.got).length;
+      rrPath(ctx, x, y, w, h, 12); ctx.fillStyle = on ? 'rgba(150,100,40,.85)' : 'rgba(255,255,255,.07)'; ctx.fill(); if (on) { ctx.strokeStyle = '#ffc83d'; ctx.lineWidth = 3; ctx.stroke(); }
+      ctx.textAlign = 'left'; ctx.font = '22px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(TH_ICON[th], x + 10, y + 34);
+      ctx.font = 'bold 13px Trebuchet MS, sans-serif'; ctx.fillStyle = '#ffe9a8'; wrapText(L8(CARNET_THEMES[th]), 122).slice(0, 2).forEach((l, k) => ctx.fillText(l, x + 46, y + 24 + k * 16));
+      ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(x + 12, y + h - 17, w - 74, 7); ctx.fillStyle = '#ffc83d'; ctx.fillRect(x + 12, y + h - 17, (w - 74) * got / Math.max(1, it.length), 7);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#f0e0c0'; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.fillText(got + ' / ' + it.length, x + w - 10, y + h - 10);
+    });
+    ctx.textAlign = 'center'; ctx.fillStyle = '#d8c8a8'; ctx.font = '13px Trebuchet MS, sans-serif';
+    ctx.fillText('Écoute les passants et termine des niveaux pour remplir ton carnet.', 400, 354, 760);
+    ctx.fillStyle = '#bcd8ff'; ctx.fillText('Touche un thème', 400, 380);
+  } else {
+    const th = CARNET_KEYS[carnetPage], it = carnetItems(th), lh = Math.min(24, Math.floor(214 / Math.max(1, it.length)));
+    label(TH_ICON[th] + '  ' + L8(CARNET_THEMES[th]), 400, 38, 22, '#ffc83d');
+    it.forEach((q, i) => {
+      const y = 74 + i * lh; ctx.textAlign = 'left'; ctx.font = '15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(q.adv ? '🌅' : '💭', 26, y);
+      if (q.got) {
+        ctx.font = (q.adv ? 'bold ' : '') + '13px Trebuchet MS, sans-serif'; ctx.fillStyle = q.adv ? '#ffe9a8' : '#f4ecdc'; ctx.fillText(L8(q.row), 50, y, 640);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#c89a3a'; ctx.font = 'italic bold 11px Trebuchet MS, sans-serif'; ctx.fillText(q.row[8], 776, y);
+      } else { ctx.font = 'italic 13px Trebuchet MS, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.32)'; ctx.fillText('à découvrir…', 50, y); }
+    });
+    rrPath(ctx, 26, 298, 748, 56, 10); ctx.fillStyle = 'rgba(255,200,61,.14)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,200,61,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.textAlign = 'left'; ctx.fillStyle = '#ffc83d'; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.fillText('Défi de la semaine', 42, 316);
+    ctx.fillStyle = '#fff3d8'; ctx.font = 'bold 15px Trebuchet MS, sans-serif'; ctx.fillText(L8(CARNET_DEFI[th]), 42, 340, 716);
+    if (stT > 8) label('Touche pour revenir', 400, 382, 14, '#bcd8ff');
+  }
+  cam = oc;
+}
+{ const s0 = modeStrips; modeStrips = function () { const L = s0(); L.splice(2, 0, 'carnet'); return L; }; }
+{ const i0 = stripInfo; stripInfo = function (s) { if (s === 'carnet') { const a = carnetTotals(); return ['📓 ' + tr('Carnet du disciple') + ' (' + a[0] + ' / ' + a[1] + ')', '#ffd86a']; } return i0.apply(this, arguments); }; }
+{ const a0 = stripAct; stripAct = function (s) { if (s === 'carnet') { carnetOpen('mode'); return; } return a0.apply(this, arguments); }; }
+
+// ----- branchements des nouveaux écrans -----
+{ const m0 = newMenu; newMenu = function (k) {
+  if (state === 'paraend') { if (stT > 40) lessonGo(); return true; }
+  if (state === 'paralesson') { lessonKey(k); return true; }
+  if (state === 'advice') { if (stT > 40) advLeave(); return true; }
+  if (state === 'carnet') { carnetKey(k); return true; }
+  if (state === 'mode' && (k === 'k' || k === 'K')) { carnetOpen('mode'); return true; }
+  return m0.apply(this, arguments);
+}; }
+{ const p0 = newPointer; newPointer = function (e) {
+  const r = cv.getBoundingClientRect(), X = (e.clientX - r.left) / r.width * 800, Y = (e.clientY - r.top) / r.height * 400;
+  if (state === 'paralesson') { lessonPointer(X, Y); return true; }
+  if (state === 'advice') { if (stT > 40) advLeave(); return true; }
+  if (state === 'carnet') { carnetPointer(X, Y); return true; }
+  return p0.apply(this, arguments);
+}; }
+{ const d0 = drawNewStates; drawNewStates = function () {
+  if (state === 'paralesson') { drawLesson(); return true; }
+  if (state === 'advice') { drawAdvice(); return true; }
+  if (state === 'carnet') { drawCarnet(); return true; }
+  return d0();
+}; }
+function samarCard(px, py, pw, ph, t) {
+  ctx.fillStyle = LG(0, py, 0, py + ph, [[0, '#e09858'], [1, '#f8e6c0']]); ctx.fillRect(px, py, pw, ph);
+  ctx.fillStyle = '#c8a070'; ctx.fillRect(px, py + 122, pw, 28);
+  ctx.save(); ctx.translate(px + 58, py + 126); ctx.scale(.8, .8); drawDonkey(0, 0, 0); ctx.save(); ctx.translate(30, -38); drawLying(SAM_MAN, 0, 0); ctx.restore(); ctx.restore();
+  heroAt(hero(), px + 128, py + 126, .82, -1, { k:-1, v:0 }, false);
+}
+
 function loop(ts) {
   if (ts) fpsWatch(ts);
   stT++;
