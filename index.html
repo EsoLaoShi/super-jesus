@@ -1855,6 +1855,212 @@ for (const r of UI10_ROWS) { if (!TR_ROWS.some(q => q[0] === r[0])) { TR_ROWS.pu
   if (r3) { TR_ROWS.push(r3.map(x => x.replace('3', '4'))); TR_SW[k4] = (TR_SW[r3[0]] || '').replace('3', '4'); TR_AR[k4] = (TR_AR[r3[0]] || '').replace('3', '4').replace('٣', '٤'); } }
 let LSALT = 0, LSALT_KEEP = false; // le grain du tracé : change à chaque partie
 
+// ================== Lot 11 : les textes (fr, en, es, it, pt, ln, sw, ar) ==================
+const VIERGES_TXT = {
+  help: [
+    "Il fait nuit. Garde ta lampe allumée : ramasse l'huile, réveille tes 4 amies, et arrête-toi quand le vent souffle. Puis entre aux noces !",
+    "It is night. Keep your lamp burning: pick up oil, wake your 4 friends, and stop when the wind blows. Then go in to the wedding!",
+    "Es de noche. Mantén tu lámpara encendida: recoge aceite, despierta a tus 4 amigas y detente cuando sople el viento. ¡Luego entra a la boda!",
+    "È notte. Tieni accesa la lampada: raccogli l'olio, sveglia le tue 4 amiche e fermati quando soffia il vento. Poi entra alle nozze!",
+    "É noite. Mantenha sua lâmpada acesa: pegue óleo, acorde suas 4 amigas e pare quando o vento soprar. Depois entre no casamento!",
+    "Ezali butu. Batela mwinda na yo ezala kopela: lokota mafuta, lamwisa baninga na yo 4, mpe telema soki mopepe ebeti. Sima kota na libala!",
+    "Ni usiku. Weka taa yako iwake: okota mafuta, waamshe rafiki zako 4, na usimame upepo unapovuma. Kisha ingia arusini!",
+    "إنه الليل. أبقِ مصباحك مضاءً: اجمع الزيت، وأيقظ صديقاتك الأربع، وتوقّف حين تهبّ الريح. ثم ادخل إلى العرس!"
+  ],
+  verse: [
+    "Veillez donc, puisque vous ne savez ni le jour ni l'heure.",
+    "Keep watch, then, because you do not know the day or the hour.",
+    "Velad, pues, porque no sabéis el día ni la hora.",
+    "Vegliate dunque, perché non sapete né il giorno né l'ora.",
+    "Vigiem, pois vocês não sabem o dia nem a hora.",
+    "Bokengela bongo, mpo boyebi mokolo te mpe ngonga te.",
+    "Kesheni basi, kwa sababu hamjui siku wala saa.",
+    "فاسهروا إذًا لأنكم لا تعرفون اليوم ولا الساعة."
+  ]
+};
+const TRESOR_TXT = {
+  help: [
+    "Creuse le champ pour trouver le trésor (chaud = tout près). Puis vends tout ce que tu as pour acheter le champ, et trouve la perle de grand prix.",
+    "Dig the field to find the treasure (hot = very close). Then sell everything you own to buy the field, and find the pearl of great price.",
+    "Cava el campo para hallar el tesoro (caliente = muy cerca). Luego vende todo lo que tienes para comprar el campo y encuentra la perla de gran valor.",
+    "Scava il campo per trovare il tesoro (caldo = vicinissimo). Poi vendi tutto ciò che hai per comprare il campo e trova la perla di grande valore.",
+    "Cave o campo para achar o tesouro (quente = bem perto). Depois venda tudo o que você tem para comprar o campo e encontre a pérola de grande valor.",
+    "Tímola elanga mpo na kozwa bomengo (moto = pene mpenza). Sima teká nyonso ozali na yango mpo na kosomba elanga, mpe luka mpɛ́lɛ ya motuya monene.",
+    "Chimba shamba upate hazina (moto = karibu sana). Kisha uza vyote ulivyo navyo ununue shamba, na utafute lulu ya thamani kubwa.",
+    "احفر الحقل لتجد الكنز (ساخن = قريب جدًا). ثم بِع كل ما تملك لتشتري الحقل، وابحث عن اللؤلؤة الثمينة."
+  ],
+  verse: [
+    "Le royaume des cieux est semblable à un trésor caché dans un champ : dans sa joie, l'homme vend tout ce qu'il a et achète ce champ.",
+    "The kingdom of heaven is like treasure hidden in a field: in his joy the man sells all he has and buys that field.",
+    "El reino de los cielos es como un tesoro escondido en un campo: lleno de alegría, el hombre vende todo lo que tiene y compra ese campo.",
+    "Il regno dei cieli è simile a un tesoro nascosto in un campo: pieno di gioia, l'uomo vende tutto ciò che ha e compra quel campo.",
+    "O reino dos céus é como um tesouro escondido num campo: cheio de alegria, o homem vende tudo o que tem e compra aquele campo.",
+    "Bokonzi ya likoló ekokani na bomengo ebombami na elanga : na esengo, moto ateki nyonso azali na yango mpe asombi elanga yango.",
+    "Ufalme wa mbinguni ni kama hazina iliyofichwa shambani: kwa furaha mtu huuza vyote alivyo navyo na kulinunua shamba lile.",
+    "يشبه ملكوت السماوات كنزًا مخفى في حقل: من فرحه يمضي الإنسان ويبيع كل ما له ويشتري ذلك الحقل."
+  ]
+};
+const LESSON11 = {
+  vierges: {
+    les: [
+      "Jésus reviendra, et personne ne sait quand. Être prêt, c'est garder sa foi allumée chaque jour : prier, écouter sa Parole, aimer. On ne peut pas emprunter la foi d'un autre au dernier moment.",
+      "Jesus will come back, and no one knows when. Being ready means keeping your faith burning every day: praying, listening to His Word, loving. You cannot borrow someone else's faith at the last moment.",
+      "Jesús volverá, y nadie sabe cuándo. Estar listo es mantener la fe encendida cada día: orar, escuchar su Palabra, amar. No se puede pedir prestada la fe de otro en el último momento.",
+      "Gesù tornerà, e nessuno sa quando. Essere pronti è tenere accesa la fede ogni giorno: pregare, ascoltare la sua Parola, amare. Non si può prendere in prestito la fede di un altro all'ultimo momento.",
+      "Jesus voltará, e ninguém sabe quando. Estar pronto é manter a fé acesa todos os dias: orar, ouvir a sua Palavra, amar. Não dá para pegar emprestada a fé de outro no último momento.",
+      "Yesu akozonga, mpe moto moko te ayebi ntango nini. Kozala prêt ezali kobatela kondima na yo ezala kopela mokolo na mokolo : kobondela, koyoka Liloba na ye, kolinga. Okoki kodefa kondima ya moto mosusu te na ntango ya nsuka.",
+      "Yesu atarudi, na hakuna ajuaye ni lini. Kuwa tayari ni kuweka imani yako iwake kila siku: kuomba, kusikiliza Neno lake, kupenda. Huwezi kuazima imani ya mwingine dakika ya mwisho.",
+      "سيعود يسوع، ولا أحد يعرف متى. أن تكون مستعدًا يعني أن تُبقي إيمانك مشتعلًا كل يوم: تصلّي، وتسمع كلمته، وتحب. لا يمكنك أن تستعير إيمان غيرك في اللحظة الأخيرة."
+    ],
+    q: [
+      "Que veut dire « garder sa lampe allumée » ?|Garder sa foi vivante chaque jour|Dormir jusqu'au dernier moment|Prendre l'huile des autres",
+      "What does “keeping your lamp burning” mean?|Keeping your faith alive every day|Sleeping until the last moment|Taking other people's oil",
+      "¿Qué quiere decir «mantener la lámpara encendida»?|Mantener viva la fe cada día|Dormir hasta el último momento|Tomar el aceite de los demás",
+      "Che cosa vuol dire «tenere accesa la lampada»?|Tenere viva la fede ogni giorno|Dormire fino all'ultimo momento|Prendere l'olio degli altri",
+      "O que quer dizer «manter a lâmpada acesa»?|Manter a fé viva todos os dias|Dormir até o último momento|Pegar o óleo dos outros",
+      "« Kobatela mwinda ezala kopela » elingi koloba nini?|Kobatela kondima na bomoi mokolo na mokolo|Kolala tii na ntango ya nsuka|Kozwa mafuta ya basusu",
+      "«Kuweka taa iwake» maana yake nini?|Kuweka imani hai kila siku|Kulala hadi dakika ya mwisho|Kuchukua mafuta ya wengine",
+      "ماذا يعني «أن تُبقي مصباحك مضاءً»؟|أن تحافظ على إيمانك حيًّا كل يوم|أن تنام حتى اللحظة الأخيرة|أن تأخذ زيت الآخرين"
+    ]
+  },
+  tresor: {
+    les: [
+      "Connaître Jésus et vivre avec lui vaut plus que tout ce qu'on possède. Celui qui le découvre est rempli de joie : rien n'est trop cher pour ce trésor-là.",
+      "Knowing Jesus and living with Him is worth more than everything we own. Whoever discovers Him is filled with joy: nothing is too costly for that treasure.",
+      "Conocer a Jesús y vivir con él vale más que todo lo que tenemos. Quien lo descubre se llena de alegría: nada es demasiado caro para ese tesoro.",
+      "Conoscere Gesù e vivere con lui vale più di tutto ciò che possediamo. Chi lo scopre è pieno di gioia: niente è troppo caro per quel tesoro.",
+      "Conhecer Jesus e viver com ele vale mais do que tudo o que temos. Quem o descobre fica cheio de alegria: nada é caro demais para esse tesouro.",
+      "Koyeba Yesu mpe kofanda na ye eleki biloko nyonso tozali na yango. Oyo amoni ye atondi na esengo : eloko moko te ezali ntalo mingi mpo na bomengo wana.",
+      "Kumjua Yesu na kuishi pamoja naye kuna thamani kuliko vyote tulivyo navyo. Anayemgundua hujaa furaha: hakuna kitu ghali mno kwa hazina hiyo.",
+      "أن تعرف يسوع وتعيش معه أثمن من كل ما نملك. من يكتشفه يمتلئ فرحًا: لا شيء غالٍ جدًا من أجل هذا الكنز."
+    ],
+    q: [
+      "Pourquoi l'homme vend-il tout ce qu'il a ?|Parce que le trésor vaut plus que tout|Parce qu'il est triste|Pour devenir le plus riche du village",
+      "Why does the man sell everything he has?|Because the treasure is worth more than everything|Because he is sad|To become the richest in the village",
+      "¿Por qué el hombre vende todo lo que tiene?|Porque el tesoro vale más que todo|Porque está triste|Para ser el más rico del pueblo",
+      "Perché l'uomo vende tutto ciò che ha?|Perché il tesoro vale più di tutto|Perché è triste|Per diventare il più ricco del villaggio",
+      "Por que o homem vende tudo o que tem?|Porque o tesouro vale mais que tudo|Porque está triste|Para ficar o mais rico da aldeia",
+      "Mpo na nini moto ateki nyonso azali na yango?|Mpo bomengo eleki biloko nyonso|Mpo azali na mawa|Mpo azala mozwi koleka na mboka",
+      "Kwa nini mtu anauza vyote alivyo navyo?|Kwa sababu hazina ina thamani kuliko vyote|Kwa sababu ana huzuni|Ili awe tajiri zaidi kijijini",
+      "لماذا يبيع الرجل كل ما يملك؟|لأن الكنز أثمن من كل شيء|لأنه حزين|ليصبح أغنى من في القرية"
+    ]
+  }
+};
+// Barnabé, « fils d'encouragement » (Ac 4:36) : ce qu'il dit aux moments clés
+const MENTOR_TXT = {
+  intro: ["Je suis Barnabé, « fils d'encouragement ». Je marche avec toi !", "I am Barnabas, “son of encouragement”. I am walking with you!", "Soy Bernabé, «hijo de consolación». ¡Camino contigo!", "Sono Barnaba, «figlio dell'incoraggiamento». Cammino con te!", "Eu sou Barnabé, «filho da consolação». Estou caminhando com você!", "Ngai Barnaba, « mwana ya kolendisa ». Natamboli elongo na yo!", "Mimi ni Barnaba, «mwana wa faraja». Ninatembea pamoja nawe!", "أنا برنابا، «ابن التشجيع». أنا أسير معك!", "Ac 4:36"],
+  guard: ["Un gardien ferme la sortie. N'aie pas peur : réponds avec la Parole (B) !", "A guardian blocks the exit. Do not be afraid: answer with the Word (B)!", "Un guardián cierra la salida. No tengas miedo: ¡responde con la Palabra (B)!", "Un guardiano chiude l'uscita. Non avere paura: rispondi con la Parola (B)!", "Um guardião fecha a saída. Não tenha medo: responda com a Palavra (B)!", "Mokengeli moko akangi nzela ya kobima. Kobanga te : yanola na Liloba (B)!", "Mlinzi amefunga njia ya kutoka. Usiogope: jibu kwa Neno (B)!", "حارس يغلق المخرج. لا تخف: أجب بالكلمة (B)!", "Ep 6:17"],
+  win: ["Bravo ! Dieu nous donne la victoire par Jésus-Christ.", "Well done! God gives us the victory through Jesus Christ.", "¡Bravo! Dios nos da la victoria por medio de Jesucristo.", "Bravo! Dio ci dà la vittoria per mezzo di Gesù Cristo.", "Muito bem! Deus nos dá a vitória por meio de Jesus Cristo.", "Malamu mingi! Nzambe apesi biso elonga na nzela ya Yesu Klisto.", "Hongera! Mungu hutupa ushindi kupitia Yesu Kristo.", "أحسنت! الله يعطينا الغلبة بيسوع المسيح.", "1 Co 15:57"],
+  dark: ["Il fait noir ? Allume les lampes : Jésus est la lumière du monde.", "Is it dark? Light the lamps: Jesus is the light of the world.", "¿Está oscuro? Enciende las lámparas: Jesús es la luz del mundo.", "È buio? Accendi le lampade: Gesù è la luce del mondo.", "Está escuro? Acenda as lâmpadas: Jesus é a luz do mundo.", "Molili? Pelisa minda : Yesu azali pole ya mokili.", "Ni giza? Washa taa: Yesu ni nuru ya ulimwengu.", "هل الظلام دامس؟ أضئ المصابيح: يسوع هو نور العالم.", "Jn 8:12"],
+  narrow: ["Deux chemins : le large est facile, l'étroit est dur mais plein de trésors.", "Two paths: the wide one is easy, the narrow one is hard but full of treasures.", "Dos caminos: el ancho es fácil, el estrecho es difícil pero lleno de tesoros.", "Due strade: quella larga è facile, quella stretta è dura ma piena di tesori.", "Dois caminhos: o largo é fácil, o estreito é difícil mas cheio de tesouros.", "Banzela mibale : ya monene ezali pete, ya moke ezali makasi kasi etondi na bomengo.", "Njia mbili: pana ni rahisi, nyembamba ni ngumu lakini imejaa hazina.", "طريقان: الواسع سهل، والضيق صعب لكنه مليء بالكنوز.", "Mt 7:14"]
+};
+// 14. Relève-toi : jamais de reproche, toujours un mot qui remet debout
+const RELEVE = [
+  ["Tu es tombé ? Pas de reproche : Jésus te relève.", "Did you fall? No blame: Jesus lifts you up.", "¿Te caíste? Sin reproches: Jesús te levanta.", "Sei caduto? Nessun rimprovero: Gesù ti rialza.", "Você caiu? Sem culpa: Jesus te levanta.", "Okweyi? Pamela te : Yesu atelemisi yo.", "Umeanguka? Hakuna lawama: Yesu anakuinua.", "هل سقطت؟ لا لوم: يسوع يُقيمك.", "Rm 8:1"],
+  ["Je peux tout par celui qui me fortifie. Essaie encore !", "I can do all things through Him who strengthens me. Try again!", "Todo lo puedo en aquel que me fortalece. ¡Inténtalo otra vez!", "Tutto posso in colui che mi dà forza. Riprova!", "Tudo posso naquele que me fortalece. Tente de novo!", "Nakoki nyonso na nzela ya ye oyo apesaka ngai makasi. Meka lisusu!", "Nayaweza mambo yote katika yeye anitiaye nguvu. Jaribu tena!", "أستطيع كل شيء في الذي يقويني. حاول من جديد!", "Ph 4:13"],
+  ["La force de Dieu se montre dans ta faiblesse.", "God's power shows itself in your weakness.", "El poder de Dios se muestra en tu debilidad.", "La forza di Dio si mostra nella tua debolezza.", "O poder de Deus se mostra na sua fraqueza.", "Nguya ya Nzambe emonanaka na botau na yo.", "Nguvu ya Mungu hudhihirika katika udhaifu wako.", "قوة الله تظهر في ضعفك.", "2 Co 12:9"],
+  ["Courage ! Jésus a vaincu le monde.", "Take heart! Jesus has overcome the world.", "¡Ánimo! Jesús ha vencido al mundo.", "Coraggio! Gesù ha vinto il mondo.", "Coragem! Jesus venceu o mundo.", "Mpiko! Yesu alongi mokili.", "Jipe moyo! Yesu ameushinda ulimwengu.", "تشجّع! يسوع قد غلب العالم.", "Jn 16:33"],
+  ["Dieu termine toujours ce qu'il a commencé en toi.", "God always finishes what He began in you.", "Dios siempre termina lo que empezó en ti.", "Dio porta sempre a termine ciò che ha iniziato in te.", "Deus sempre termina o que começou em você.", "Nzambe asilisaka ntango nyonso oyo abandaki kati na yo.", "Mungu humaliza daima alichokianza ndani yako.", "الله يُكمل دائمًا ما بدأه فيك.", "Ph 1:6"],
+  ["Oublie ce qui est derrière toi, et cours vers le but !", "Forget what is behind you, and run toward the goal!", "¡Olvida lo que queda atrás y corre hacia la meta!", "Dimentica ciò che è alle spalle e corri verso la meta!", "Esqueça o que ficou para trás e corra para o alvo!", "Bosana oyo ezali sima na yo, mpe kima epai ya mokano!", "Sahau yaliyo nyuma yako, ukaze mbio kuelekea lengo!", "انسَ ما هو وراءك، واركض نحو الهدف!", "Ph 3:13-14"],
+  ["Approche-toi de Dieu avec confiance : il t'aide au bon moment.", "Come to God with confidence: He helps you at the right time.", "Acércate a Dios con confianza: te ayuda en el momento oportuno.", "Avvicinati a Dio con fiducia: ti aiuta al momento giusto.", "Aproxime-se de Deus com confiança: ele ajuda você na hora certa.", "Pusana epai ya Nzambe na elikya : asalisaka yo na ntango ebongi.", "Mkaribie Mungu kwa ujasiri: anakusaidia wakati unaofaa.", "تقدّم إلى الله بثقة: إنه يعينك في الوقت المناسب.", "Hé 4:16"],
+  ["Rien ne peut te séparer de l'amour de Dieu.", "Nothing can separate you from the love of God.", "Nada puede separarte del amor de Dios.", "Niente può separarti dall'amore di Dio.", "Nada pode separar você do amor de Deus.", "Eloko moko te ekoki kokabola yo na bolingo ya Nzambe.", "Hakuna kinachoweza kukutenga na upendo wa Mungu.", "لا شيء يستطيع أن يفصلك عن محبة الله.", "Rm 8:39"]
+];
+// 10. les versets rares, au bout du chemin étroit (dernière colonne : le thème du carnet)
+const RARE_VERSES = [
+  ["Entrez par la porte étroite : elle mène à la vie.", "Enter through the narrow gate: it leads to life.", "Entrad por la puerta estrecha: lleva a la vida.", "Entrate per la porta stretta: conduce alla vita.", "Entrem pela porta estreita: ela leva à vida.", "Bokota na ekuke ya moke : ememaka na bomoi.", "Ingieni kwa mlango mwembamba: unaongoza kwenye uzima.", "ادخلوا من الباب الضيق: إنه يؤدي إلى الحياة.", "Mt 7:13-14", "foi"],
+  ["Je suis le chemin, la vérité et la vie.", "I am the way, the truth and the life.", "Yo soy el camino, la verdad y la vida.", "Io sono la via, la verità e la vita.", "Eu sou o caminho, a verdade e a vida.", "Ngai nazali nzela, solo mpe bomoi.", "Mimi ndimi njia, na kweli, na uzima.", "أنا هو الطريق والحق والحياة.", "Jn 14:6", "jesus"],
+  ["Ta parole est la vérité.", "Your word is truth.", "Tu palabra es la verdad.", "La tua parola è verità.", "A tua palavra é a verdade.", "Liloba na yo ezali solo.", "Neno lako ndilo kweli.", "كلامك هو الحق.", "Jn 17:17", "bible"],
+  ["Si quelqu'un est en Christ, il est une nouvelle création.", "If anyone is in Christ, he is a new creation.", "Si alguno está en Cristo, es una nueva creación.", "Se uno è in Cristo, è una nuova creatura.", "Se alguém está em Cristo, é nova criação.", "Soki moto azali kati na Klisto, azali ekelamu ya sika.", "Mtu akiwa ndani ya Kristo, amekuwa kiumbe kipya.", "إن كان أحد في المسيح فهو خليقة جديدة.", "2 Co 5:17", "identite"],
+  ["Nous marchons par la foi, et non par la vue.", "We walk by faith, not by sight.", "Caminamos por fe, no por vista.", "Camminiamo per fede e non per visione.", "Andamos por fé, e não pelo que vemos.", "Totambolaka na kondima, na komona te.", "Tunaenenda kwa imani, si kwa kuona.", "نسلك بالإيمان لا بالعيان.", "2 Co 5:7", "ombre"],
+  ["Dieu a tant aimé le monde qu'il a donné son Fils.", "God so loved the world that He gave His Son.", "Tanto amó Dios al mundo que dio a su Hijo.", "Dio ha tanto amato il mondo da dare il suo Figlio.", "Deus amou tanto o mundo que deu o seu Filho.", "Nzambe alingaki mokili mingi boye ete apesaki Mwana na ye.", "Mungu aliupenda ulimwengu hata akamtoa Mwanawe.", "هكذا أحب الله العالم حتى بذل ابنه.", "Jn 3:16", "croix"],
+  ["Vous serez mes témoins jusqu'aux extrémités de la terre.", "You will be my witnesses to the ends of the earth.", "Seréis mis testigos hasta los confines de la tierra.", "Mi sarete testimoni fino ai confini della terra.", "Vocês serão minhas testemunhas até os confins da terra.", "Bokozala batatoli na ngai tii na nsuka ya mabele.", "Mtakuwa mashahidi wangu hadi miisho ya dunia.", "تكونون لي شهودًا إلى أقصى الأرض.", "Ac 1:8", "mission"],
+  ["Mettez la Parole en pratique, ne vous contentez pas de l'écouter.", "Do what the Word says; do not merely listen to it.", "Poned en práctica la Palabra, no os limitéis a oírla.", "Mettete in pratica la Parola, non limitatevi ad ascoltarla.", "Pratiquem a Palavra, não se limitem a ouvi-la.", "Bósala oyo Liloba elobi, bóyoka yango kaka te.", "Litendeni Neno, msiwe wasikiaji tu.", "كونوا عاملين بالكلمة لا سامعين فقط.", "Jc 1:22", "pratique"]
+];
+const UI11_ROWS = [
+  // parabole : les dix vierges
+  ["Les dix vierges", "The ten virgins", "Las diez vírgenes", "Le dieci vergini", "As dez virgens", "Bangondo zomi", "Wanawali kumi", "العذارى العشر"],
+  ["Huile", "Oil", "Aceite", "Olio", "Óleo", "Mafuta", "Mafuta", "زيت"],
+  ["Le vent souffle : arrête-toi pour protéger ta lampe !", "The wind is blowing: stop to shield your lamp!", "Sopla el viento: ¡detente para proteger tu lámpara!", "Soffia il vento: fermati per proteggere la lampada!", "O vento está soprando: pare para proteger sua lâmpada!", "Mopepe ebeti : telema mpo na kobatela mwinda na yo!", "Upepo unavuma: simama ulinde taa yako!", "الريح تهبّ: توقّف لتحمي مصباحك!"],
+  ["Ta lampe s'est éteinte… trouve de l'huile !", "Your lamp went out… find some oil!", "Tu lámpara se apagó… ¡busca aceite!", "La lampada si è spenta… trova dell'olio!", "Sua lâmpada apagou… encontre óleo!", "Mwinda na yo ekufi… luka mafuta!", "Taa yako imezimika… tafuta mafuta!", "انطفأ مصباحك… ابحث عن زيت!"],
+  ["Réveillée !", "Awake!", "¡Despierta!", "Sveglia!", "Acordada!", "Alamuki!", "Ameamka!", "استيقظت!"],
+  ["Voici l'époux ! Sortez à sa rencontre !", "Here is the bridegroom! Come out to meet him!", "¡Aquí está el novio! ¡Salid a recibirlo!", "Ecco lo sposo! Andategli incontro!", "Eis o noivo! Saiam ao seu encontro!", "Tala mobali ya libala! Bóbima mpo na kokutana na ye!", "Tazama, bwana arusi! Tokeni mkamlaki!", "هوذا العريس! اخرجوا للقائه!"],
+  ["L'époux arrive bientôt…", "The bridegroom is coming soon…", "El novio llega pronto…", "Lo sposo arriva presto…", "O noivo chega logo…", "Mobali ya libala akoya noki…", "Bwana arusi anakuja hivi karibuni…", "العريس آتٍ قريبًا…"],
+  ["Entre aux noces !", "Go in to the wedding!", "¡Entra a la boda!", "Entra alle nozze!", "Entre no casamento!", "Kota na libala!", "Ingia arusini!", "ادخل إلى العرس!"],
+  ["Lampe allumée", "Lamp burning", "Lámpara encendida", "Lampada accesa", "Lâmpada acesa", "Mwinda ezali kopela", "Taa inawaka", "المصباح مضاء"],
+  ["Les 4 réveillées", "All 4 awake", "Las 4 despiertas", "Tutte e 4 sveglie", "As 4 acordadas", "Bango 4 balamuki", "Wote 4 wameamka", "الأربع مستيقظات"],
+  ["Jamais éteinte", "Never went out", "Nunca se apagó", "Mai spenta", "Nunca apagou", "Ekufaki te ata mokolo moko", "Haikuzimika kamwe", "لم ينطفئ أبدًا"],
+  // parabole : le trésor et la perle
+  ["Le trésor et la perle", "The treasure and the pearl", "El tesoro y la perla", "Il tesoro e la perla", "O tesouro e a pérola", "Bomengo mpe mpɛ́lɛ", "Hazina na lulu", "الكنز واللؤلؤة"],
+  ["Brûlant !", "Burning hot!", "¡Quema!", "Bollente!", "Pelando!", "Moto makasi!", "Moto sana!", "ساخن جدًا!"],
+  ["Chaud", "Hot", "Caliente", "Caldo", "Quente", "Moto", "Moto", "ساخن"],
+  ["Tiède", "Warm", "Tibio", "Tiepido", "Morno", "Moto moke", "Vuguvugu", "دافئ"],
+  ["Froid", "Cold", "Frío", "Freddo", "Frio", "Malili", "Baridi", "بارد"],
+  ["Un trésor !", "A treasure!", "¡Un tesoro!", "Un tesoro!", "Um tesouro!", "Bomengo!", "Hazina!", "كنز!"],
+  ["Vends tout pour acheter le champ", "Sell everything to buy the field", "Vende todo para comprar el campo", "Vendi tutto per comprare il campo", "Venda tudo para comprar o campo", "Teká nyonso mpo na kosomba elanga", "Uza vyote ununue shamba", "بِع كل شيء لتشتري الحقل"],
+  ["Le champ est à toi !", "The field is yours!", "¡El campo es tuyo!", "Il campo è tuo!", "O campo é seu!", "Elanga ezali ya yo!", "Shamba ni lako!", "الحقل لك!"],
+  ["Trouve la perle de grand prix", "Find the pearl of great price", "Encuentra la perla de gran valor", "Trova la perla di grande valore", "Encontre a pérola de grande valor", "Luka mpɛ́lɛ ya motuya monene", "Tafuta lulu ya thamani kubwa", "ابحث عن اللؤلؤة الثمينة"],
+  ["Belle, mais pas celle-là", "Pretty, but not that one", "Bonita, pero no esa", "Bella, ma non quella", "Bonita, mas não essa", "Kitoko, kasi ezali yango te", "Nzuri, lakini si hiyo", "جميلة، لكن ليست هذه"],
+  ["La perle de grand prix !", "The pearl of great price!", "¡La perla de gran valor!", "La perla di grande valore!", "A pérola de grande valor!", "Mpɛ́lɛ ya motuya monene!", "Lulu ya thamani kubwa!", "اللؤلؤة الثمينة!"],
+  ["Coups de pioche", "Digs", "Golpes de pico", "Colpi di piccone", "Golpes de picareta", "Mbala ya kotimola", "Mapigo ya sururu", "ضربات المعول"],
+  ["Vendu !", "Sold!", "¡Vendido!", "Venduto!", "Vendido!", "Etekami!", "Imeuzwa!", "بيع!"],
+  ["Trésor trouvé", "Treasure found", "Tesoro encontrado", "Tesoro trovato", "Tesouro encontrado", "Bomengo emonani", "Hazina imepatikana", "وُجد الكنز"],
+  ["5 coups de pioche ou moins", "5 digs or fewer", "5 golpes de pico o menos", "5 colpi di piccone o meno", "5 golpes ou menos", "Mbala 5 to moke", "Mapigo 5 au chini", "5 ضربات أو أقل"],
+  ["La perle du premier coup", "The pearl on the first try", "La perla a la primera", "La perla al primo colpo", "A pérola de primeira", "Mpɛ́lɛ na mbala ya liboso", "Lulu kwa jaribio la kwanza", "اللؤلؤة من أول محاولة"],
+  ["Chèvre", "Goat", "Cabra", "Capra", "Cabra", "Ntaba", "Mbuzi", "ماعز"],
+  ["Manteau", "Cloak", "Manto", "Mantello", "Manto", "Kazaka", "Joho", "رداء"],
+  ["Sandales", "Sandals", "Sandalias", "Sandali", "Sandálias", "Sapato", "Viatu", "صنادل"],
+  ["Cruche", "Jar", "Cántaro", "Brocca", "Jarro", "Mbeki", "Mtungi", "جرّة"],
+  ["Bijoux", "Jewels", "Joyas", "Gioielli", "Joias", "Biloko ya kitoko", "Vito", "حُليّ"],
+  ["Tapis", "Rug", "Alfombra", "Tappeto", "Tapete", "Tapi", "Zulia", "سجّادة"],
+  // pièges
+  ["Planche fragile : ne traîne pas !", "Fragile plank: don't linger!", "Tabla frágil: ¡no te quedes!", "Asse fragile: non restare lì!", "Tábua frágil: não fique parado!", "Libaya ya pete : kowumela te!", "Ubao dhaifu: usikawie!", "لوح هشّ: لا تتأخّر!"],
+  ["Ces ronces bougent : attends le bon moment !", "These thorns move: wait for the right moment!", "Estas zarzas se mueven: ¡espera el momento justo!", "Questi rovi si muovono: aspetta il momento giusto!", "Esses espinhos se mexem: espere a hora certa!", "Banzube oyo eningana : zela ntango ebongi!", "Miiba hii inasonga: subiri wakati sahihi!", "هذه الأشواك تتحرك: انتظر اللحظة المناسبة!"],
+  ["Une rafale arrive !", "A gust is coming!", "¡Llega una ráfaga!", "Arriva una raffica!", "Lá vem uma rajada!", "Mopepe makasi ezali koya!", "Upepo mkali unakuja!", "عاصفة قادمة!"],
+  ["Il fait noir : allume les lampes !", "It is dark: light the lamps!", "Está oscuro: ¡enciende las lámparas!", "È buio: accendi le lampade!", "Está escuro: acenda as lâmpadas!", "Molili : pelisa minda!", "Ni giza: washa taa!", "الظلام دامس: أضئ المصابيح!"],
+  ["Toutes les lampes brillent !", "All the lamps are shining!", "¡Todas las lámparas brillan!", "Tutte le lampade brillano!", "Todas as lâmpadas brilham!", "Minda nyonso ezali kongenga!", "Taa zote zinang'aa!", "كل المصابيح تضيء!"],
+  // chemins
+  ["Chemin large", "Wide road", "Camino ancho", "Via larga", "Caminho largo", "Nzela monene", "Njia pana", "الطريق الواسع"],
+  ["Porte étroite", "Narrow gate", "Puerta estrecha", "Porta stretta", "Porta estreita", "Ekuke ya moke", "Mlango mwembamba", "الباب الضيق"],
+  ["Verset rare !", "Rare verse!", "¡Versículo raro!", "Versetto raro!", "Versículo raro!", "Vɛrsɛ ya talo!", "Mstari adimu!", "آية نادرة!"],
+  ["Tu as grimpé jusqu'en haut !", "You climbed all the way up!", "¡Has subido hasta arriba!", "Sei salito fino in cima!", "Você subiu até o topo!", "Omati tii likoló!", "Umepanda hadi juu!", "لقد صعدت حتى القمة!"],
+  ["Sur le toit, comme les amis du paralysé ! (Mc 2:4)", "On the roof, like the paralyzed man's friends! (Mk 2:4)", "¡En el techo, como los amigos del paralítico! (Mc 2:4)", "Sul tetto, come gli amici del paralitico! (Mc 2:4)", "No telhado, como os amigos do paralítico! (Mc 2:4)", "Likoló ya ndako, lokola baninga ya moto ya ekoko! (Mk 2:4)", "Juu ya paa, kama marafiki wa yule aliyepooza! (Mk 2:4)", "على السطح، مثل أصدقاء المفلوج! (مر 2:4)"],
+  ["Au sommet du mont des Oliviers (Lc 22:39)", "At the top of the Mount of Olives (Lk 22:39)", "En la cima del monte de los Olivos (Lc 22:39)", "In cima al monte degli Ulivi (Lc 22:39)", "No alto do monte das Oliveiras (Lc 22:39)", "Na nsonge ya ngomba ya Olive (Lk 22:39)", "Kileleni mwa mlima wa Mizeituni (Lk 22:39)", "على قمة جبل الزيتون (لو 22:39)"],
+  ["Une salle secrète !", "A secret room!", "¡Una sala secreta!", "Una stanza segreta!", "Uma sala secreta!", "Shambre ya kobombama!", "Chumba cha siri!", "غرفة سرّية!"],
+  ["Cherchez, et vous trouverez (Mt 7:7)", "Seek, and you will find (Mt 7:7)", "Buscad, y hallaréis (Mt 7:7)", "Cercate e troverete (Mt 7:7)", "Busquem, e encontrarão (Mt 7:7)", "Bóluka, mpe bokozwa (Mt 7:7)", "Tafuteni, nanyi mtaona (Mt 7:7)", "اطلبوا تجدوا (مت 7:7)"],
+  // gardiens
+  ["Le Grand Découragement", "The Great Discouragement", "El Gran Desánimo", "Il Grande Scoraggiamento", "O Grande Desânimo", "Kolɛmba Monene", "Kuvunjika Moyo Kukuu", "الإحباط الأكبر"],
+  ["Le Grand Doute", "The Great Doubt", "La Gran Duda", "Il Grande Dubbio", "A Grande Dúvida", "Ntembe Monene", "Shaka Kuu", "الشك الأكبر"],
+  ["Le Grand Orgueil", "The Great Pride", "El Gran Orgullo", "Il Grande Orgoglio", "O Grande Orgulho", "Lolendo Monene", "Kiburi Kikuu", "الكبرياء الأكبر"],
+  ["La Grande Peur", "The Great Fear", "El Gran Miedo", "La Grande Paura", "O Grande Medo", "Bobangi Monene", "Hofu Kuu", "الخوف الأكبر"],
+  ["Gardien", "Guardian", "Guardián", "Guardiano", "Guardião", "Mokengeli", "Mlinzi", "حارس"],
+  ["Gardien vaincu !", "Guardian defeated!", "¡Guardián vencido!", "Guardiano sconfitto!", "Guardião vencido!", "Mokengeli alongami!", "Mlinzi ameshindwa!", "هُزم الحارس!"],
+  ["Je garde cette porte !", "I guard this gate!", "¡Yo guardo esta puerta!", "Io custodisco questa porta!", "Eu guardo esta porta!", "Ngai nabatelaka ekuke oyo!", "Mimi ninalinda mlango huu!", "أنا أحرس هذا الباب!"],
+  ["Personne ne passe ici !", "No one gets through here!", "¡Aquí no pasa nadie!", "Qui non passa nessuno!", "Ninguém passa aqui!", "Moto moko te akoleka awa!", "Hakuna anayepita hapa!", "لا أحد يمرّ من هنا!"],
+  ["Tu n'y arriveras jamais !", "You will never make it!", "¡Nunca lo lograrás!", "Non ce la farai mai!", "Você nunca vai conseguir!", "Okokoka yango ata moke te!", "Hutaweza kamwe!", "لن تنجح أبدًا!"],
+  // couronnes et tenues
+  ["Sans être touché", "Without getting hit", "Sin ser tocado", "Senza essere colpito", "Sem ser atingido", "Kozanga kozwa likama", "Bila kuguswa", "دون أن تُصاب"],
+  ["En moins de 2 min", "In under 2 min", "En menos de 2 min", "In meno di 2 min", "Em menos de 2 min", "Na se ya miniti 2", "Chini ya dakika 2", "في أقل من دقيقتين"],
+  ["Tous les malades guéris", "All the sick healed", "Todos los enfermos sanados", "Tutti i malati guariti", "Todos os doentes curados", "Bato nyonso ya maladi babiki", "Wagonjwa wote wameponywa", "شُفي كل المرضى"],
+  ["Tous les démons chassés", "All the demons cast out", "Todos los demonios expulsados", "Tutti i demoni scacciati", "Todos os demônios expulsos", "Milimo mabe nyonso ebengani", "Pepo wote wamefukuzwa", "طُرد كل الشياطين"],
+  ["Couronnes", "Crowns", "Coronas", "Corone", "Coroas", "Bakolone", "Taji", "التيجان"],
+  ["Couronnes de ce niveau", "Crowns for this level", "Coronas de este nivel", "Corone di questo livello", "Coroas desta fase", "Bakolone ya niveau oyo", "Taji za kiwango hiki", "تيجان هذه المرحلة"],
+  ["Tenues", "Outfits", "Trajes", "Abiti", "Roupas", "Bilamba", "Mavazi", "الأزياء"],
+  ["Couronne d'or", "Golden crown", "Corona de oro", "Corona d'oro", "Coroa de ouro", "Kolone ya wolo", "Taji ya dhahabu", "تاج ذهبي"],
+  ["Manteau royal", "Royal cloak", "Manto real", "Mantello regale", "Manto real", "Kazaka ya mokonzi", "Joho la kifalme", "رداء ملكي"],
+  ["Tenue de gloire", "Robe of glory", "Traje de gloria", "Veste di gloria", "Veste de glória", "Elamba ya nkembo", "Vazi la utukufu", "ثوب المجد"],
+  ["Nouvelle tenue !", "New outfit!", "¡Nuevo traje!", "Nuovo abito!", "Nova roupa!", "Elamba ya sika!", "Vazi jipya!", "زيّ جديد!"],
+  ["Porter les tenues : Oui", "Wear outfits: Yes", "Llevar trajes: Sí", "Indossare gli abiti: Sì", "Usar roupas: Sim", "Kolata bilamba : Ɛɛ", "Kuvaa mavazi: Ndiyo", "ارتداء الأزياء: نعم"],
+  ["Porter les tenues : Non", "Wear outfits: No", "Llevar trajes: No", "Indossare gli abiti: No", "Usar roupas: Não", "Kolata bilamba : Te", "Kuvaa mavazi: Hapana", "ارتداء الأزياء: لا"],
+  ["Gagne des couronnes dans les niveaux pour débloquer des tenues.", "Win crowns in the levels to unlock outfits.", "Gana coronas en los niveles para desbloquear trajes.", "Vinci corone nei livelli per sbloccare abiti.", "Ganhe coroas nas fases para desbloquear roupas.", "Zwa bakolone na ba-niveau mpo na kofungola bilamba.", "Shinda taji katika viwango ili kufungua mavazi.", "اربح تيجانًا في المراحل لتفتح الأزياء."],
+  ["Barnabé", "Barnabas", "Bernabé", "Barnaba", "Barnabé", "Barnaba", "Barnaba", "برنابا"],
+  ["Relève-toi !", "Get back up!", "¡Levántate!", "Rialzati!", "Levante-se!", "Telema lisusu!", "Inuka!", "انهض!"]
+];
+
+// textes du lot 11
+for (const r of UI11_ROWS) { if (!TR_ROWS.some(q => q[0] === r[0])) { TR_ROWS.push(r.slice(0, 6)); TR_SW[r[0]] = r[6]; TR_AR[r[0]] = r[7]; } }
+{ const r4 = TR_ROWS.find(q => q[0] === '4 mini-jeux tirés des paraboles'), k6 = '6 mini-jeux tirés des paraboles';
+  if (r4) { TR_ROWS.push(r4.map(x => x.replace('4', '6'))); TR_SW[k6] = (TR_SW[r4[0]] || '').replace('4', '6'); TR_AR[k6] = (TR_AR[r4[0]] || '').replace('4', '6').replace('٤', '٦'); } }
+
 // la grande phrase de victoire, sans accord compliqué : {X} = le nom traduit
 const VICTORY = {
   en:['{X} has been defeated!', '{X} has no more power!', '{X} is cast out!', '{X} has lost!'],
@@ -5810,7 +6016,7 @@ function drawRaceEnd() {
 }
 
 // ----- l'écran des modes : 4 cartes et une rangée de réglages -----
-const MODES = [['Plateforme', '23 niveaux : cours, saute, vole'], ['Vue de haut', '23 niveaux et un monde ouvert'], ['Course', 'Bats ton record sur chaque niveau'], ['Paraboles', '4 mini-jeux tirés des paraboles']];
+const MODES = [['Plateforme', '23 niveaux : cours, saute, vole'], ['Vue de haut', '23 niveaux et un monde ouvert'], ['Course', 'Bats ton record sur chaque niveau'], ['Paraboles', '6 mini-jeux tirés des paraboles']];
 function modeStrips() { const L = ['diff', 'book', '2p', 'voice']; if (ngCount > 0) L.push('ng'); return L; }
 function stripInfo(s) {
   if (s === 'diff') return ['◀  Difficulté : ' + DIFF_NAMES[diff] + '  ▶', ['#8fe08a', '#ffd84a', '#ff7a6a'][diff]];
@@ -6048,6 +6254,8 @@ function paraStart(i) {
     Object.assign(P, { hx:400, seeds:20, flying:[], plants:[], birds:[], good:0, cd:0, throwT:0, pend:null });
     P.zones = shuffle(['path', 'rock', 'thorn', 'good', 'good', 'good', 'path', 'rock', 'thorn', 'good']).map((k, i) => ({ k, x:i * 80, w:80 }));
   } else if (P.k === 'samar') samarInit(P);
+  else if (P.k === 'vierges') viergesInit(P);
+  else if (P.k === 'tresor') tresorInit(P);
   else {
     Object.assign(P, { hx:690, face:-1, son:-30, hug:0, stars:1 });
     P.items = [{ k:'robe', x:560 + rnd() * 50 }, { k:'ring', x:330 + rnd() * 90 }, { k:'shoes', x:110 + rnd() * 120 }];
@@ -6098,7 +6306,7 @@ function paraUpdate() {
   const act = !!(keys[' '] || keys.x || keys.X || keys.Enter), edge = act && !P.prevAct; P.prevAct = act;
   for (const m of P.msgs) m.life--; P.msgs = P.msgs.filter(m => m.life > 0);
   if (P.done) { if (++P.winT > 110) go('paraend'); }
-  else if (P.k === 'sheep') sheepUpdate(P, ix, iy, edge); else if (P.k === 'sower') sowerUpdate(P, ix, edge); else if (P.k === 'samar') samarUpdate(P, ix, edge); else sonUpdate(P, ix);
+  else if (P.k === 'sheep') sheepUpdate(P, ix, iy, edge); else if (P.k === 'sower') sowerUpdate(P, ix, edge); else if (P.k === 'samar') samarUpdate(P, ix, edge); else if (P.k === 'vierges') viergesUpdate(P, ix, edge); else if (P.k === 'tresor') tresorUpdate(P, ix, iy, edge); else sonUpdate(P, ix);
   if (P.k === 'sower' && P.done) sowerTick(P);
 }
 function sheepUpdate(P, ix, iy, edge) {
@@ -6146,7 +6354,7 @@ function sonUpdate(P, ix) {
 }
 function paraDraw() {
   const P = para; if (!P) return; const oc = cam; cam = 0; ctx.save();
-  if (P.k === 'sheep') sheepDraw(P); else if (P.k === 'sower') sowerDraw(P); else if (P.k === 'samar') samarDraw(P); else sonDraw(P);
+  if (P.k === 'sheep') sheepDraw(P); else if (P.k === 'sower') sowerDraw(P); else if (P.k === 'samar') samarDraw(P); else if (P.k === 'vierges') viergesDraw(P); else if (P.k === 'tresor') tresorDraw(P); else sonDraw(P);
   for (const m of P.msgs) { ctx.globalAlpha = Math.min(1, m.life / 20); label(m.t, m.x, m.y - (90 - m.life) * .25, 16, m.col); } ctx.globalAlpha = 1;
   label(PARAS.find(q => q.k === P.k).name, 400, 24, 20, '#ffc83d');
   ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = '11px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Flèches ou touche l\'écran pour bouger · Espace ou ✋ pour agir', 400, 42, 560);
@@ -6821,7 +7029,7 @@ function drawCarnet() {
     const th = CARNET_KEYS[carnetPage], it = carnetItems(th), lh = Math.min(24, Math.floor(214 / Math.max(1, it.length)));
     label(TH_ICON[th] + '  ' + L8(CARNET_THEMES[th]), 400, 38, 22, '#ffc83d');
     it.forEach((q, i) => {
-      const y = 74 + i * lh; ctx.textAlign = 'left'; ctx.font = '15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(q.adv ? '🌅' : '💭', 26, y);
+      const y = 74 + i * lh; ctx.textAlign = 'left'; ctx.font = '15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(q.rare ? '📜' : q.adv ? '🌅' : '💭', 26, y);
       if (q.got) {
         ctx.font = (q.adv ? 'bold ' : '') + '13px Trebuchet MS, sans-serif'; ctx.fillStyle = q.adv ? '#ffe9a8' : '#f4ecdc'; ctx.fillText(L8(q.row), 50, y, 640);
         ctx.textAlign = 'right'; ctx.fillStyle = '#c89a3a'; ctx.font = 'italic bold 11px Trebuchet MS, sans-serif'; ctx.fillText(q.row[8], 776, y);
@@ -6866,6 +7074,542 @@ function samarCard(px, py, pw, ph, t) {
   ctx.save(); ctx.translate(px + 58, py + 126); ctx.scale(.8, .8); drawDonkey(0, 0, 0); ctx.save(); ctx.translate(30, -38); drawLying(SAM_MAN, 0, 0); ctx.restore(); ctx.restore();
   heroAt(hero(), px + 128, py + 126, .82, -1, { k:-1, v:0 }, false);
 }
+
+// ================== Lot 11 : vierges, trésor, gardiens, pièges, couronnes, chemins, salles secrètes, Barnabé ==================
+let barnSeen = loadJ('sj-barn', {});
+function sShuf(a, R) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const barnMark = k => { barnSeen[k] = 1; saveJ('sj-barn', barnSeen); };
+const BARNABE = Object.assign({}, SON0, { robe:'#4e6e46', top:'#e8dcc0', belt:'#8a5a2a', hair:'#3a2a1a', beard:'short', skin:'#b07a50', sash:null, trim:null });
+
+// ----- 16. Barnabé, le compagnon qui encourage (et les messages du même cadre) -----
+let mentor = null, lastReleve = null;
+function mentorSay(row, who, life) { mentor = { row, who:who || 'Barnabé', t:0, life:life || 330 }; speak(L8(row)); }
+function drawMentor() {
+  const m = mentor; if (!m) return;
+  if (state === 'play') m.t++; if (m.t > m.life) { mentor = null; return; }
+  const a = Math.min(1, m.t / 14, (m.life - m.t) / 24), x = 186, y = 314, w = 428, h = 74;
+  ctx.save(); ctx.globalAlpha = a;
+  rrPath(ctx, x, y, w, h, 14); ctx.fillStyle = 'rgba(18,10,34,.86)'; ctx.fill(); ctx.strokeStyle = '#d4a52a'; ctx.lineWidth = 2; ctx.stroke();
+  if (m.who === 'Barnabé') { ctx.save(); ctx.beginPath(); ctx.rect(x + 4, y + 4, 62, h - 8); ctx.clip(); gEll(ctx, x + 36, y + 40, 30, 30, 'rgba(255,220,140,.18)'); heroAt(BARNABE, x + 38, y + 106, 1.55, 1, { k:-1, v:0 }, false); ctx.restore(); }
+  else { ctx.font = '30px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(m.who === 'rare' ? '📜' : '💭', x + 36, y + 48); }
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ffc83d'; ctx.font = 'bold 12px Trebuchet MS, sans-serif';
+  ctx.fillText(m.who === 'rare' ? tr('Verset rare !') : m.who === 'thought' ? tr('Une salle secrète !') : tr('Barnabé'), x + 74, y + 18);
+  ctx.fillStyle = '#fff6dc'; ctx.font = 'bold 14px Trebuchet MS, sans-serif';
+  wrapText(L8(m.row), w - 90).slice(0, 3).forEach((l, i) => ctx.fillText(l, x + 74, y + 37 + i * 16));
+  ctx.textAlign = 'right'; ctx.fillStyle = '#d4a52a'; ctx.font = 'italic bold 11px Trebuchet MS, sans-serif'; ctx.fillText(m.row[8] || '', x + w - 10, y + h - 6);
+  ctx.restore();
+}
+
+// ----- 6. un gardien tous les 5 niveaux -----
+const GUARD = { 4:{ name:'Le Grand Découragement', look:'Paresse', pows:['slow', 'summon'] }, 9:{ name:'Le Grand Doute', look:'Bêtise', pows:['shake', 'dark'] },
+  14:{ name:'Le Grand Orgueil', look:'Colère', pows:['grow', 'charge'] }, 19:{ name:'La Grande Peur', look:'Hypocrisie', pows:['dark', 'rain', 'summon'] } };
+function setupGuard(n) {
+  const G0 = GUARD[n], f = foes.find(q => q.giant); if (!G0 || !f) return;
+  Object.assign(f, { name:G0.name, look:G0.look, guard:true, pows:G0.pows, pi:0, w:108, h:122, y:FLOOR - 122, hp:Math.round(f.hpMax * 1.5), hpMax:Math.round(f.hpMax * 1.5), spd:1,
+    taunt:['Je garde cette porte !', 'Personne ne passe ici !', "Tu n'y arriveras jamais !"] });
+}
+{ const g0 = updateGiantPow; updateGiantPow = function (boss) {
+  if (!boss || !boss.guard || boss.dead) return g0.apply(this, arguments);
+  if (!gfx) { GPOW[boss.name] = boss.pows[boss.pi % boss.pows.length]; boss.pw = (boss.pw || 0) + 1; }
+  const had = gfx; const r = g0.apply(this, arguments); if (!had && gfx) boss.pi++; return r;
+}; }
+{ const d0 = drawGiant; drawGiant = function (f) {
+  if (f.guard && !f.dead) { const X = f.x - cam + f.w / 2, t = Date.now(); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = RG(X, f.y + f.h * .5, 10, f.w, [[0, 'rgba(255,120,40,.35)'], [1, 'rgba(255,60,20,0)']]); ctx.fillRect(X - f.w, f.y - f.h * .4, f.w * 2, f.h * 1.8); ctx.restore();
+    const r = d0.apply(this, arguments);
+    ctx.fillStyle = '#ffd23a'; ctx.beginPath(); const cy = f.y + f.h * .1 + Math.sin(t / 300) * 2, cx = X - f.d * 6; ctx.moveTo(cx - 18, cy); for (let i = 0; i <= 4; i++) ctx.lineTo(cx - 18 + i * 9, cy - (i % 2 ? 6 : 14)); ctx.lineTo(cx + 18, cy); ctx.closePath(); ctx.fill(); return r; }
+  return d0.apply(this, arguments);
+}; }
+
+// ----- 7. des pièges qui montent en force : planches, rafales, ronces mobiles, passages sombres -----
+let gust = 0, darkZones = [], DK = null, trapSaid = {};
+function trapHint(k, x, y, txt) { if (trapSaid[k] || traitSeen['t_' + k]) return; trapSaid[k] = 1; traitSeen['t_' + k] = 1; saveJ('sj-traits', traitSeen); say(x, y, txt, '#fff3a0', true); }
+function lampAt(x, y, lit, s) { // une lampe à huile sur son pied
+  s = s || 1; ctx.fillStyle = '#3a2a1a'; ctx.fillRect(x - 2 * s, y - 44 * s, 4 * s, 44 * s); gEll(ctx, x, y - 2, 10 * s, 3 * s, '#3a2a1a');
+  gEll(ctx, x, y - 46 * s, 11 * s, 5 * s, '#b07a3a'); gEll(ctx, x - 3 * s, y - 48 * s, 5 * s, 2 * s, '#d8a060');
+  if (lit) { const t = Date.now(), fl = 1 + Math.sin(t / 70 + x) * .12; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = RG(x + 7 * s, y - 56 * s, 1, 44 * s, [[0, 'rgba(255,220,130,.55)'], [1, 'rgba(255,160,60,0)']]); ctx.fillRect(x - 40 * s, y - 100 * s, 94 * s, 90 * s); ctx.restore();
+    gEll(ctx, x + 7 * s, y - 55 * s, 3.4 * s * fl, 7 * s * fl, '#ffb43a'); gEll(ctx, x + 7 * s, y - 53 * s, 1.8 * s, 3.5 * s, '#fff6c8'); }
+}
+function darkBuild(n, R, L, used) {
+  gust = 0; darkZones = []; trapSaid = {}; if (n < 10 || L.sea) return; // passages sombres : il faut allumer les lampes
+  const k = n >= 16 ? 2 : 1, C = sShuf(blocks.filter(b => !b.rock && !b.cliff && b.w >= 560 && b.x >= 760 && b.x + b.w < arenaX - 150), R);
+  for (const b of C.slice(0, k)) { b.darkB = true; darkZones.push({ x0:b.x - 70, x1:b.x + b.w + 70, lamps:[.18, .5, .82].map(u => ({ x:b.x + b.w * u, y:b.y, lit:false })), done:false }); }
+}
+function trapsBuild(n, R, L, used) {
+  if (n >= 2) { // planches qui s'effondrent
+    const C = sShuf(plats.filter(q => !q.range && !q.kind && !q.narrow && !q.hid && !q.stair && q.x > 700 && q.x < arenaX - 200), R), k = Math.min(6, 1 + Math.floor((n - 2) / 3));
+    for (const q of C.slice(0, k)) Object.assign(q, { crumble:true, trig:0, fallen:false, y0:q.y });
+  }
+  const free = blocks.filter(b => !b.rock && !b.cliff && b.w >= 560 && b.x > 700 && b.x + b.w < arenaX - 150);
+  if (n >= 5) { // ronces qui bougent
+    const k = Math.min(4, 1 + Math.floor((n - 5) / 4)), C = free.filter(b => !used.has(b)).concat(free.filter(b => used.has(b) && !b.climbB));
+    for (const b of C.slice(0, k)) { const x0 = b.x + b.w * (.32 + R() * .3); if (thorns.some(t => Math.abs(t.x - x0) < 120) || jets.some(j => Math.abs(j.x - x0) < 120)) continue;
+      thorns.push({ x:x0, y:b.y - 10, w:36, h:10, mv:true, x0, amp:55 + R() * 25, sp:.018 + R() * .012, ph:R() * 6 }); }
+  }
+}
+function trapsUpdate(L) {
+  const hx = p.x + p.w / 2;
+  for (const q of plats) if (q.crumble) {
+    if (!q.fallen) {
+      if (p.on === q && !q.trig) { q.trig = 1; trapHint('crumble', q.x + q.w / 2, q.y - 30, 'Planche fragile : ne traîne pas !'); }
+      if (q.trig && ++q.trig > 42) { q.fallen = true; q.fy = q.y0; q.fv = 0; q.y = 9999; q.back = 300; dust(q.x + q.w / 2, q.y0 + 8, 8); sfx('poof'); }
+    } else {
+      q.fv += .45; q.fy += q.fv;
+      if (--q.back <= 0 && !hit(p, { x:q.x - 10, y:q.y0 - 10, w:q.w + 20, h:q.h + 20 })) { q.fallen = false; q.trig = 0; q.y = q.y0; }
+    }
+  }
+  for (const t of thorns) if (t.mv) { t.x = t.x0 + Math.sin(levelT * t.sp + t.ph) * t.amp; if (Math.abs(t.x - hx) < 260) trapHint('thorns', t.x + 18, t.y - 50, 'Ces ronces bougent : attends le bon moment !'); }
+  if (level >= 7 && !L.wind && !race && p.x < arenaX - 120) { // des rafales de plus en plus fortes
+    const k = levelT % 540, dir = Math.floor(levelT / 540) % 2 ? -1 : 1, f = 1 + Math.min(.8, (level - 7) * .06);
+    if (k === 330 && levelT > 400) { say(p.x + p.w / 2, p.y - 40, 'Une rafale arrive !', '#e8f4ff', true); }
+    gust = k >= 390 && levelT > 400 ? dir : 0;
+    if (gust) { windNow = gust; if (!p.ride) { p.x += gust * 1.2 * f; for (const b of blocks) if (hit(p, b)) p.x -= gust * 1.2 * f; } if (k === 390) noise(1, .1, 600); }
+  } else gust = 0;
+  for (const z of darkZones) {
+    if (hx > z.x0 && hx < z.x1 && !z.told) { z.told = true; if (!barnSeen.dark) { barnMark('dark'); mentorSay(MENTOR_TXT.dark); } else say(hx, p.y - 40, 'Il fait noir : allume les lampes !', '#fff3a0', true); }
+    for (const l of z.lamps) if (!l.lit && Math.abs(hx - l.x) < 26 && Math.abs(p.y + p.h - l.y) < 70) { l.lit = true; sfx('torch'); score += 30; spawnFire(l.x + 7, l.y - 55, 10, true); }
+    if (!z.done && z.lamps.every(l => l.lit)) { z.done = true; score += 100; sfx('bless'); say(hx, p.y - 60, 'Toutes les lampes brillent !', '#ffe27a', true); for (let i = 0; i < 3 && angels.length < MAX_ANGELS; i++) angels.push({ x:p.x, y:p.y }); }
+  }
+}
+function drawDarkZones() {
+  if (state !== 'play' && state !== 'talk') return; const hx = p.x + p.w / 2;
+  for (const z of darkZones) {
+    const f = hx < z.x0 ? 1 - (z.x0 - hx) / 220 : hx > z.x1 ? 1 - (hx - z.x1) / 220 : 1; if (f <= 0) continue;
+    if (!DK) { DK = document.createElement('canvas'); DK.width = 400; DK.height = 200; }
+    const g = DK.getContext('2d'); g.setTransform(.5, 0, 0, .5, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 800, 400);
+    g.fillStyle = 'rgba(3,2,12,' + (.94 * f).toFixed(2) + ')'; g.fillRect(0, 0, 800, 400); g.globalCompositeOperation = 'destination-out';
+    const fl = 1 + Math.sin(Date.now() / 90) * .04, hole = (x, y, r) => { if (x < -r || x > 800 + r) return; const gr = g.createRadialGradient(x, y, r * .25, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    hole(hx - cam, p.y + 30, (105 + flameLvl * 22) * fl); if (p.ride > 0) hole(hx + p.face * 50 - cam, p.y + 30, 150);
+    for (const l of z.lamps) hole(l.x + 7 - cam, l.y - 55, l.lit ? 175 * fl : 30);
+    ctx.drawImage(DK, 0, 0, 800, 400);
+  }
+}
+{ const d0 = drawPlat; drawPlat = function (q, T) {
+  if (q.hid && !q.hid.seen) { const X = q.x + q.w / 2 - cam, t = Date.now(); if (q.hid.first === q && Math.floor(t / 1400) % 2 === 0) { const a = Math.sin((t % 1400) / 1400 * Math.PI); ctx.save(); ctx.globalCompositeOperation = 'lighter'; gEll(ctx, X + Math.sin(t / 200) * 12, q.y - 4, 3, 3, 'rgba(255,240,170,' + (a * .9).toFixed(2) + ')'); gEll(ctx, X - 10, q.y + 2, 2, 2, 'rgba(255,240,170,' + (a * .6).toFixed(2) + ')'); ctx.restore(); } return; }
+  if (q.crumble) {
+    if (q.fallen) { if (q.fy < 470) { const oy = q.y; q.y = q.fy; ctx.globalAlpha = Math.max(0, 1 - (q.fy - q.y0) / 200); d0.call(this, q, T); ctx.globalAlpha = 1; q.y = oy; } return; }
+    const oc = cam; if (q.trig > 14) cam += (rnd() - .5) * 2.4; d0.call(this, q, T); cam = oc;
+    const X = q.x - cam; ctx.strokeStyle = 'rgba(30,15,5,.8)'; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (let i = 1; i < 4; i++) { const cx = X + q.w * i / 4; ctx.moveTo(cx - 3, q.y); ctx.lineTo(cx + 2, q.y + q.h * .5); ctx.lineTo(cx - 1, q.y + q.h); } ctx.stroke(); return;
+  }
+  if (q.hid) { d0.call(this, q, T); ctx.fillStyle = 'rgba(255,220,120,.18)'; ctx.fillRect(q.x - cam, q.y, q.w, q.h); return; }
+  return d0.apply(this, arguments);
+}; }
+
+// ----- 10. la porte étroite, 11. les passages qui grimpent, 12. les salles secrètes -----
+let narrow = null, climb = null, room = null;
+function clearAbove(x0, x1, top, keepGround) {
+  plats = plats.filter(q => q.range || q.kind || q.x + q.w < x0 || q.x > x1 || q.y >= top);
+  encs = encs.filter(e => e.x < x0 || e.x > x1);
+  coins = coins.filter(c => c.drop || c.x < x0 || c.x > x1 || (keepGround && c.y > top - 60));
+}
+function buildNarrow(b, R) {
+  const top = b.y, y1 = Math.max(92, top - 140), x0 = b.x + 150, x1 = b.x + b.w - 70; clearAbove(x0 - 30, x1 + 40, top, true);
+  let gc = 0; coins = coins.filter(c => c.drop || c.x < x0 || c.x > x1 || c.y < top - 60 || gc++ < 1); // le chemin large : presque rien
+  plats.push({ x:x0, y:Math.max(150, top - 72), w:46, h:12, narrow:true }, { x:x0 + 84, y:y1, w:46, h:12, narrow:true });
+  let xx = x0 + 186, k = 0, last = null;
+  for (; xx < x1 - 46; xx += 100, k++) { const y = Math.max(90, y1 - (k % 2 ? 18 : 0)); last = { x:xx, y, w:46, h:12, narrow:true }; plats.push(last); coins.push({ x:xx + 23, y:y - 26, got:false, kind:pickKind([10, 36, 28, 16, 7, 3], R()) }); }
+  if (!last) return null;
+  return { b, x:b.x + 60, y:top, rare:{ x:last.x + 23, y:last.y - 34, got:false }, told:false };
+}
+function buildClimb(b, n, R) {
+  const top = b.y, hgt = top - 200 >= 100 ? 200 : 150, cx = b.x + b.w - 230, ct = top - hgt;
+  if (blocks.some(q => q.rock && q.secret && q.x + q.w > cx - 260 && q.x < b.x + b.w)) return null;
+  blocks = blocks.filter(q => !(q.rock && q.x + q.w > cx - 260 && q.x < b.x + b.w));
+  thorns = thorns.filter(t => t.x + t.w < cx - 260 || t.x > b.x + b.w); jets = jets.filter(j => j.x < cx - 260 || j.x > b.x + b.w);
+  clearAbove(cx - 260, b.x + b.w, top, false); coins = coins.filter(c => c.drop || c.x < cx - 10 || c.x > b.x + b.w);
+  const cliff = { x:cx, y:ct, w:230, h:460 - ct, cliff:true }; blocks.push(cliff); b.climbB = true;
+  const steps = hgt === 200 ? [[cx - 210, top - 50], [cx - 120, top - 100], [cx - 210, top - 150]] : [[cx - 190, top - 50], [cx - 100, top - 100]];
+  for (const [sx, sy] of steps) { plats.push({ x:sx, y:sy, w:64, h:13, stair:true }); coins.push({ x:sx + 32, y:sy - 26, got:false, kind:'gold' }); }
+  for (let i = 0; i < 3; i++) coins.push({ x:cx + 60 + i * 50, y:ct - 30, got:false, kind:pickKind(W_LEVEL, R()) });
+  for (const f of foes) if (!f.fly && !f.boss && f.min < cx && f.max > cx - 270 && Math.abs(f.y + f.h - top) < 4) { f.max = Math.min(f.max, cx - 270); if (f.min > f.max - f.w - 20) f.min = f.max - f.w - 60; f.x = Math.max(f.min, Math.min(f.max - f.w - 1, f.x)); }
+  if (typeof passers !== 'undefined') for (const P of passers) if (P.x > cx - 220 && P.x < b.x + b.w + 10) { P.x = P.x0 = cx - 290; }
+  return { cliff, n, done:false };
+}
+function buildRoom(b) {
+  const top = b.y, X0 = b.x + 110, ry = Math.max(96, top - 185), y1 = top - 66, y2 = Math.round((y1 + ry) / 2);
+  clearAbove(X0 - 70, X0 + 420, top, true);
+  const R0 = { seen:false, open:false, x:X0 + 170, y:ry, w:170, cx:X0 + 290 };
+  const s1 = { x:X0, y:y1, w:56, h:12, hid:R0 }, s2 = { x:X0 + 88, y:y2, w:56, h:12, hid:R0 }, s3 = { x:X0 + 170, y:ry, w:170, h:14, hid:R0 };
+  R0.first = s1; plats.push(s1, s2, s3); return R0;
+}
+function pathsBuild(n, R, L, used) {
+  narrow = climb = room = null; if (race) return;
+  const C = sShuf(blocks.filter(b => !b.rock && !b.cliff && b.w >= 560 && b.x >= 760 && b.x + b.w < arenaX - 150), R);
+  const want = []; if (n >= 3) want.push('climb'); if (n >= 1) want.push('narrow', 'room');
+  for (const k of want) {
+    const b = C.find(q => !used.has(q) && (k !== 'climb' || !q.darkB)); if (!b) continue;
+    const r = k === 'climb' ? buildClimb(b, n, R) : k === 'narrow' ? buildNarrow(b, R) : buildRoom(b);
+    if (!r) continue; used.add(b); if (k === 'climb') climb = r; else if (k === 'narrow') narrow = r; else room = r;
+  }
+}
+function pathsUpdate() {
+  const hx = p.x + p.w / 2, feet = p.y + p.h;
+  if (narrow) {
+    if (!narrow.told && hx > narrow.x - 120 && hx < narrow.x + 200) { narrow.told = true; if (!barnSeen.narrow) { barnMark('narrow'); mentorSay(MENTOR_TXT.narrow); } }
+    const r = narrow.rare; if (!r.got && Math.abs(hx - r.x) < 24 && Math.abs(p.y + 20 - r.y) < 40) {
+      r.got = true; score += 500; sfx('bless'); flash = .3; spawnFire(r.x, r.y, 20, true);
+      const seen = loadJ('sj-rare', []), un = RARE_VERSES.map((_, i) => i).filter(i => !seen.includes(i)), i = un.length ? un[Math.floor(rnd() * un.length)] : Math.floor(rnd() * RARE_VERSES.length);
+      if (!seen.includes(i)) { seen.push(i); saveJ('sj-rare', seen); } mentorSay(RARE_VERSES[i], 'rare', 400);
+      for (let k = 0; k < 6 && angels.length < MAX_ANGELS; k++) angels.push({ x:r.x, y:r.y });
+    }
+  }
+  if (climb && !climb.done && !p.air && feet <= climb.cliff.y + 2 && hx > climb.cliff.x && hx < climb.cliff.x + climb.cliff.w) {
+    climb.done = true; score += 150; sfx('heal'); const th = LEVELS[level].theme;
+    say(hx, p.y - 50, th === 'capharnaum' ? 'Sur le toit, comme les amis du paralysé ! (Mc 2:4)' : th === 'oliviers' ? 'Au sommet du mont des Oliviers (Lc 22:39)' : "Tu as grimpé jusqu'en haut !", '#ffe27a', true);
+  }
+  if (room) {
+    if (!room.seen && p.on && p.on.hid === room) { room.seen = true; sfx('bless'); flash = .25; say(hx, p.y - 50, 'Une salle secrète !', '#ffe27a', true); }
+    if (room.seen && !room.open && Math.abs(hx - room.cx) < 26 && Math.abs(feet - room.y) < 12) {
+      room.open = true; score += 300; sfx('win'); for (let i = 0; i < 6; i++) dropGem(room.cx, room.y - 20, false, (rnd() - .5) * 5, true);
+      const un = THOUGHTS.map((_, i) => i).filter(i => !heardTh.has(i));
+      const i = un.length ? un[Math.floor(rnd() * un.length)] : Math.floor(rnd() * THOUGHTS.length); if (!heardTh.has(i)) { heardTh.add(i); try { localStorage.setItem('sj-th', JSON.stringify([...heardTh])); } catch (e) {} } if (THOUGHTS[i]) mentorSay(THOUGHTS[i], 'thought', 420);
+      say(room.cx, room.y - 70, 'Cherchez, et vous trouverez (Mt 7:7)', '#fff3a0', true);
+    }
+  }
+}
+function drawPaths() {
+  const t = Date.now();
+  if (narrow && narrow.x - cam > -120 && narrow.x - cam < 900) { // le panneau du carrefour et la petite porte
+    const X = narrow.x - cam, y = narrow.y; ctx.fillStyle = '#5a3a1a'; ctx.fillRect(X - 2, y - 74, 5, 74);
+    ctx.fillStyle = '#c89a5a'; ctx.beginPath(); ctx.moveTo(X - 4, y - 74); ctx.lineTo(X + 84, y - 74); ctx.lineTo(X + 94, y - 66); ctx.lineTo(X + 84, y - 58); ctx.lineTo(X - 4, y - 58); ctx.fill();
+    ctx.fillStyle = '#c89a5a'; ctx.beginPath(); ctx.moveTo(X - 4, y - 52); ctx.lineTo(X + 84, y - 52); ctx.lineTo(X + 94, y - 44); ctx.lineTo(X + 84, y - 36); ctx.lineTo(X - 4, y - 36); ctx.fill();
+    ctx.fillStyle = '#3a2408'; ctx.font = 'bold 10px Trebuchet MS, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('↑ ' + tr('Porte étroite'), X, y - 62, 84); ctx.fillText('→ ' + tr('Chemin large'), X, y - 40, 84);
+    const q = plats.find(z => z.narrow); if (q) { const gx = q.x - cam + 23, gy = q.y; ctx.strokeStyle = '#a89a80'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(gx - 20, gy); ctx.lineTo(gx - 20, gy - 40); ctx.arc(gx, gy - 40, 20, Math.PI, 0); ctx.lineTo(gx + 20, gy); ctx.stroke(); }
+    const r = narrow.rare; if (!r.got) { const by = r.y + Math.sin(t / 300) * 3, X2 = r.x - cam; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = RG(X2, by, 2, 34, [[0, 'rgba(255,230,140,.7)'], [1, 'rgba(255,200,80,0)']]); ctx.fillRect(X2 - 34, by - 34, 68, 68); ctx.restore(); ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('📜', X2, by + 8); }
+  }
+  if (room && room.seen && room.x - cam > -200 && room.x - cam < 900) { // la niche de pierre et le coffre
+    const X = room.x - cam, y = room.y; ctx.fillStyle = 'rgba(40,28,20,.85)'; ctx.beginPath(); ctx.moveTo(X, y); ctx.lineTo(X, y - 62); ctx.quadraticCurveTo(X + room.w / 2, y - 100, X + room.w, y - 62); ctx.lineTo(X + room.w, y); ctx.fill();
+    ctx.strokeStyle = '#a89a80'; ctx.lineWidth = 3; ctx.stroke();
+    const cx = room.cx - cam; ctx.fillStyle = room.open ? '#6a3a14' : '#8a5a24'; ctx.fillRect(cx - 16, y - 20, 32, 20); ctx.fillStyle = '#d4a52a'; ctx.fillRect(cx - 16, y - 12, 32, 3);
+    if (!room.open) { ctx.fillStyle = '#a06a2a'; ctx.beginPath(); ctx.ellipse(cx, y - 20, 16, 8, 0, Math.PI, 0); ctx.fill(); gEll(ctx, cx, y - 9, 3, 3, '#ffd23a'); }
+    else { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = RG(cx, y - 20, 2, 40, [[0, 'rgba(255,230,140,.6)'], [1, 'rgba(255,200,80,0)']]); ctx.fillRect(cx - 40, y - 60, 80, 60); ctx.restore(); }
+  }
+  for (const z of darkZones) for (const l of z.lamps) if (l.x - cam > -60 && l.x - cam < 860) lampAt(l.x - cam, l.y, l.lit, 1);
+}
+
+// ----- 8. les défis à couronnes, et les tenues qu'ils débloquent -----
+let crowns = loadJ('sj-crowns', {}), lvlHits = 0, outfitOn = loadJ('sj-outfit', true), crownShow = null;
+const OUTFITS = [{ need:5, name:"Couronne d'or", add:{ crown:true } }, { need:15, name:'Manteau royal', add:{ cloak:'#6a1a7a' } }, { need:30, name:'Tenue de gloire', add:{ halo:true, trim:'#e8c040', sash:'#e8c040' } }];
+const crownTotal = () => Object.values(crowns).reduce((a, c) => a + c.filter(Boolean).length, 0);
+const crownLabels = () => ['Sans être touché', 'En moins de 2 min', (LEVELS[level] || {}).kind === 'mal' ? 'Tous les malades guéris' : 'Tous les démons chassés'];
+function crownIcon(x, y, s, col, line) {
+  ctx.beginPath(); ctx.moveTo(x - 9 * s, y + 5 * s); ctx.lineTo(x - 10 * s, y - 5 * s); ctx.lineTo(x - 5 * s, y); ctx.lineTo(x, y - 8 * s); ctx.lineTo(x + 5 * s, y); ctx.lineTo(x + 10 * s, y - 5 * s); ctx.lineTo(x + 9 * s, y + 5 * s); ctx.closePath();
+  ctx.fillStyle = col; ctx.fill(); if (line) { ctx.strokeStyle = line; ctx.lineWidth = 1.2; ctx.stroke(); }
+}
+let outCache = {};
+function withOutfit(c) {
+  if (!outfitOn || c !== CHARS[sel]) return c; const tot = crownTotal(), k = OUTFITS.filter(o => tot >= o.need).length; if (!k) return c;
+  const key = sel + ':' + k; if (!outCache[key]) { const o = Object.assign({}, c); for (let i = 0; i < k; i++) Object.assign(o, OUTFITS[i].add); outCache[key] = o; } return outCache[key];
+}
+{ const h0 = drawHeroP; drawHeroP = function (c) { arguments[0] = withOutfit(c); return h0.apply(this, arguments); }; }
+if (typeof drawHeroFB === 'function') { const h0 = drawHeroFB; drawHeroFB = function (c) { arguments[0] = withOutfit(c); return h0.apply(this, arguments); }; }
+function crownsAward() {
+  if (race) return; const got = [lvlHits === 0, levelT < 7200, total > 0 ? done >= total : true], old = crowns[level] || [false, false, false], t0 = crownTotal();
+  crowns[level] = old.map((v, i) => v || got[i]); saveJ('sj-crowns', crowns);
+  const t1 = crownTotal(), nw = OUTFITS.find(o => t0 < o.need && t1 >= o.need);
+  crownShow = { lv:level, got, fresh:got.map((g, i) => g && !old[i]), outfit:nw ? nw.name : null };
+}
+
+// ----- 2. la parabole des dix vierges -----
+const VIRG = ['#e8e0f0', '#f0e0c8', '#d8e8f0', '#f0d8d8'].map((v, i) => Object.assign({}, SON0, { fem:true, beard:false, veil:v, robe:['#f0ece4', '#e8dcc8', '#dce8f0', '#f0e0e0'][i], top:'#efe6d6', hair:'#2a1a10', hairStyle:'longW', belt:'#b0904a' }));
+const GROOM = Object.assign({}, SON1, { beard:'short', hair:'#2a1a10' });
+function viergesInit(P) {
+  Object.assign(P, { hx:70, face:1, oil:100, lit:true, outs:0, blow:0, jars:[], friends:[200, 330, 460, 590].map((x, i) => ({ x, awake:false, i })), arrive:2700, arrived:false, gx:880, woke:0, auto:-1, gustOn:false });
+}
+function viergesUpdate(P, ix, edge) {
+  let mx = ix; if (ix) { P.tx = null; P.auto = -1; } else if (P.tx !== null) { const d = P.tx - P.hx; if (Math.abs(d) > 4) mx = Math.sign(d); else P.tx = null; }
+  P.hx = Math.max(16, Math.min(P.arrived ? 760 : 676, P.hx + mx * 2.6)); if (mx) P.face = mx; P.moving = !!mx;
+  const k = P.t % 420; P.gustOn = !P.arrived && P.t > 300 && k >= 300 && k < 400;
+  if (!P.arrived && P.t > 300 && k === 270) { P.msgs.push({ t:'Le vent souffle : arrête-toi pour protéger ta lampe !', x:400, y:130, col:'#e8f4ff', life:120 }); speak(tr('Le vent souffle : arrête-toi pour protéger ta lampe !')); }
+  if (P.lit) {
+    P.oil = Math.max(0, P.oil - .045 * (P.gustOn && P.moving ? 3 : 1));
+    if (P.gustOn && P.moving) P.blow++; else P.blow = Math.max(0, P.blow - 2);
+    if (P.oil <= 0 || P.blow > 40) { P.lit = false; P.outs++; P.blow = 0; P.oil = Math.max(0, P.oil - 10); sfx('poof'); P.msgs.push({ t:"Ta lampe s'est éteinte… trouve de l'huile !", x:400, y:150, col:'#ffb0a0', life:120 }); }
+  }
+  if (P.t % 250 === 120 && P.jars.length < 2) { for (let a = 0; a < 20; a++) { const x = 40 + rnd() * 640; if (Math.abs(x - P.hx) > 110 && !P.jars.some(j => Math.abs(j.x - x) < 80)) { P.jars.push({ x, t:0 }); break; } } }
+  for (const j of P.jars) { j.t++; if (Math.abs(j.x - P.hx) < 20) { j.got = true; P.oil = Math.min(100, P.oil + 40); if (!P.lit) { P.lit = true; spawnFire(P.hx, 280, 6, true); } sfx('coin'); P.msgs.push({ t:'+ ' + tr('Huile'), x:j.x, y:270, col:'#ffe27a', life:60 }); } }
+  P.jars = P.jars.filter(j => !j.got);
+  for (const f of P.friends) if (!f.awake && Math.abs(f.x - P.hx) < 28 && (edge || P.auto === f.i)) { f.awake = true; P.auto = -1; P.woke++; sfx('heal'); P.msgs.push({ t:'Réveillée !', x:f.x, y:250, col:'#9dff9a', life:70 }); }
+  if (P.t === P.arrive - 600) P.msgs.push({ t:"L'époux arrive bientôt…", x:400, y:130, col:'#ffe9a8', life:140 });
+  if (!P.arrived && P.t >= P.arrive) { P.arrived = true; P.wokeAtArr = P.woke; sfx('thunder'); P.msgs.push({ t:"Voici l'époux ! Sortez à sa rencontre !", x:400, y:120, col:'#ffe27a', life:180 }); speak(tr("Voici l'époux ! Sortez à sa rencontre !")); }
+  if (P.arrived) { P.gx = Math.max(740, P.gx - 1.6); if (P.hx > 690) { if (P.lit) paraWin(P, 0); else { P.hx = 690; if (P.t % 90 === 0) P.msgs.push({ t:"Ta lampe s'est éteinte… trouve de l'huile !", x:400, y:150, col:'#ffb0a0', life:80 }); } } }
+}
+function viergesDraw(P) {
+  const t = Date.now(), u = Math.min(1, P.t / P.arrive);
+  ctx.fillStyle = LG(0, 0, 0, 330, [[0, '#060818'], [.7, '#16183a'], [1, '#2a2240']]); ctx.fillRect(0, 0, 800, 330);
+  for (let i = 0; i < 70; i++) gEll(ctx, hsh(i) * 800, hsh(i + 9) * 220, .8 + hsh(i + 3), .8 + hsh(i + 3), 'rgba(255,255,255,' + (.35 + .4 * Math.abs(Math.sin(t / 900 + i))).toFixed(2) + ')');
+  const mx = 80 + u * 560, my = 90 - Math.sin(u * Math.PI) * 40; gEll(ctx, mx, my, 22, 22, '#f4f0dc'); gEll(ctx, mx + 7, my - 4, 18, 18, '#0c0e24');
+  cineHills(250, '#14162a', 16, 110, 1); cineHills(292, '#1a1c30', 10, 80, 4);
+  ctx.fillStyle = '#2a2436'; ctx.fillRect(0, 322, 800, 78); ctx.fillStyle = '#3a3248'; ctx.fillRect(0, 316, 800, 8);
+  // la maison des noces
+  ctx.fillStyle = '#4a3a48'; ctx.fillRect(696, 196, 104, 126); ctx.fillStyle = '#5a4858'; ctx.fillRect(690, 188, 110, 10);
+  for (const wx of [716, 772]) { ctx.fillStyle = '#ffcf70'; ctx.fillRect(wx - 9, 220, 18, 20); }
+  ctx.fillStyle = P.arrived ? '#ffdf90' : '#2a1a14'; ctx.fillRect(722, 262, 34, 60);
+  if (P.arrived) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = RG(739, 300, 4, 120, [[0, 'rgba(255,220,130,.6)'], [1, 'rgba(255,200,80,0)']]); ctx.fillRect(620, 180, 180, 160); ctx.restore(); }
+  // les jarres d'huile
+  for (const j of P.jars) { const by = 322 - Math.abs(Math.sin(j.t / 20)) * 3; gEll(ctx, j.x, by - 9, 8, 9, '#a0622a'); ctx.fillStyle = '#8a5222'; ctx.fillRect(j.x - 3, by - 22, 6, 6); ctx.save(); ctx.globalCompositeOperation = 'lighter'; gEll(ctx, j.x, by - 12, 18, 18, 'rgba(255,220,120,.15)'); ctx.restore(); }
+  // les amies : endormies, puis debout avec leur lampe
+  for (const f of P.friends) {
+    if (f.awake) { heroAt(VIRG[f.i], f.x, 322, .82, f.x < P.hx ? 1 : -1, { k:-1, v:0 }, false); lampAt(f.x + 10, 300, true, .5); }
+    else { ctx.save(); ctx.translate(f.x, 322); ctx.rotate(-.35); heroAt(VIRG[f.i], 0, 0, .74, 1, { k:-1, v:0 }, false); ctx.restore(); lampAt(f.x + 22, 322, false, .45);
+      ctx.fillStyle = 'rgba(200,210,255,.8)'; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; const z = (t / 600 + f.i) % 1; ctx.fillText('z', f.x + 10 + z * 10, 262 - z * 20); }
+  }
+  // l'époux et son cortège
+  if (P.arrived) { for (let i = 2; i >= 0; i--) { const x = P.gx + i * 34; heroAt(i ? SON0 : GROOM, x, 322, .9, -1, { k:P.gx > 740 ? 0 : -1, v:2 }, false); if (i) lampAt(x - 10, 300, true, .5); } }
+  // le héros et sa lampe (la flamme se couche avec le vent)
+  heroAt(hero(), P.hx, 322, .95, P.face, P.moving ? { k:0, v:3 } : { k:-1, v:0 }, false);
+  { const lx = P.hx + P.face * 15, ly = 296; gEll(ctx, lx, ly, 7, 3.4, '#b07a3a');
+    if (P.lit) { const s = .6 + P.oil / 160, lean = P.gustOn ? (P.moving ? 6 : 2) * Math.sin(t / 60) : 0; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = RG(lx, ly - 8, 2, 90 * s, [[0, 'rgba(255,220,130,.55)'], [1, 'rgba(255,160,60,0)']]); ctx.fillRect(lx - 100, ly - 100, 200, 200); ctx.restore();
+      gEll(ctx, lx + 3 + lean * .5, ly - 7, 3 * s, 6 * s, '#ffb43a', lean * .06); gEll(ctx, lx + 3 + lean * .3, ly - 5, 1.6 * s, 3 * s, '#fff6c8'); } }
+  if (P.gustOn) { ctx.strokeStyle = 'rgba(200,210,255,.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i < 22; i++) { const y = 100 + hsh(i) * 220, x = ((hsh(i + 4) * 900 - t * .9) % 900 + 900) % 900 - 50; ctx.moveTo(x, y); ctx.lineTo(x + 30 + hsh(i + 2) * 30, y); } ctx.stroke(); }
+  // la jauge d'huile
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ffe9a8'; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.fillText('🪔 ' + tr('Huile'), 14, 44);
+  ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(78, 35, 124, 10); ctx.fillStyle = P.oil > 40 ? '#ffc83d' : P.oil > 15 ? '#ff9a3a' : '#ff5a4a'; ctx.fillRect(80, 37, 120 * P.oil / 100, 6);
+  for (let i = 0; i < 4; i++) gEll(ctx, 224 + i * 16, 40, 5, 5, P.friends[i].awake ? '#9dff9a' : 'rgba(255,255,255,.25)');
+}
+function viergesCard(px, py, pw, ph, t) {
+  ctx.fillStyle = LG(0, py, 0, py + ph, [[0, '#060818'], [1, '#2a2240']]); ctx.fillRect(px, py, pw, ph);
+  for (let i = 0; i < 18; i++) gEll(ctx, px + hsh(i) * pw, py + hsh(i + 5) * 80, .9, .9, 'rgba(255,255,255,.7)');
+  ctx.fillStyle = '#2a2436'; ctx.fillRect(px, py + 122, pw, 28);
+  ctx.save(); ctx.translate(px + 40, py + 126); ctx.rotate(-.35); heroAt(VIRG[0], 0, 0, .62, 1, { k:-1, v:0 }, false); ctx.restore();
+  heroAt(hero(), px + 104, py + 126, .82, -1, { k:-1, v:0 }, false); lampAt(px + 92, py + 104, true, .55);
+}
+{ const pp0 = paraPointer; paraPointer = function (X, Y) {
+  const P = para; if (!P || P.done) return pp0.apply(this, arguments);
+  if (P.k === 'vierges') { const f = P.friends.find(q => !q.awake && Math.abs(q.x - X) < 34 && Y > 240); P.tx = f ? f.x : X; P.auto = f ? f.i : -1; return; }
+  if (P.k === 'tresor') { tresorPointer(P, X, Y); return; }
+  return pp0.apply(this, arguments);
+}; }
+
+// ----- 3. le trésor caché et la perle de grand prix -----
+const TRE_ITEMS = [['🐐', 'Chèvre'], ['🧥', 'Manteau'], ['👡', 'Sandales'], ['🏺', 'Cruche'], ['💍', 'Bijoux'], ['🧶', 'Tapis']];
+const treCell = (c, r) => ({ x:170 + c * 66 + r * 14, y:262 + r * 40 });
+function tresorInit(P) { Object.assign(P, { ph:0, hx:80, hy:300, digs:0, dug:{}, tc:Math.floor(rnd() * 8), tr:Math.floor(rnd() * 3), cc:0, cr:1, dig:0, tgt:null, sold:0, fly:[], pearls:shuffle([0, 1, 2, 3, 4, 5, 6]), sp:Math.floor(rnd() * 7), psel:3, pf:0, wrong:{}, wait:0, pix:0, piy:0 }); }
+function tresorAct(P) {
+  if (P.ph === 0 && !P.dig && !P.tgt) { if (P.dug[P.cc + ',' + P.cr] === undefined) P.tgt = [P.cc, P.cr]; }
+  else if (P.ph === 1 && P.sold < 6 && !P.wait) { const i = P.sold++; P.fly.push({ i, u:0 }); sfx('coin'); P.msgs.push({ t:'Vendu !', x:130 + i * 92, y:170, col:'#ffe27a', life:50 }); if (P.sold === 6) { P.wait = 1; } }
+  else if (P.ph === 2 && !P.wait) { const i = P.psel; if (P.wrong[i]) return; if (i === P.sp) { P.wait = 1; sfx('win'); P.msgs.push({ t:'La perle de grand prix !', x:400, y:150, col:'#ffe27a', life:140 }); speak(tr('La perle de grand prix !')); } else { P.wrong[i] = 1; P.pf++; sfx('touch'); P.msgs.push({ t:'Belle, mais pas celle-là', x:pearlX(i), y:250, col:'#cfd8ff', life:70 }); } }
+}
+const pearlX = i => 196 + i * 68;
+function tresorPointer(P, X, Y) {
+  if (P.ph === 0) { let best = null, bd = 40; for (let c = 0; c < 8; c++) for (let r = 0; r < 3; r++) { const q = treCell(c, r), d = Math.hypot(q.x - X, q.y - Y); if (d < bd) { bd = d; best = [c, r]; } } if (best) { [P.cc, P.cr] = best; tresorAct(P); } else { P.tx = X; } }
+  else if (P.ph === 1) tresorAct(P);
+  else if (P.ph === 2) { const i = Math.round((X - 196) / 68); if (i >= 0 && i < 7 && Y > 200 && Y < 340) { P.psel = i; tresorAct(P); } }
+}
+function tresorUpdate(P, ix, iy, edge) {
+  const ex = ix && ix !== P.pix ? ix : 0, ey = iy && iy !== P.piy ? iy : 0; P.pix = ix; P.piy = iy;
+  if (P.ph === 0) {
+    if (ex) P.cc = Math.max(0, Math.min(7, P.cc + ex)); if (ey) P.cr = Math.max(0, Math.min(2, P.cr + ey)); if (edge) tresorAct(P);
+    if (P.tgt && !P.dig) { const q = treCell(P.tgt[0], P.tgt[1]), tx = q.x - 24, ty = q.y + 10, dx = tx - P.hx, dy = ty - P.hy, d = Math.hypot(dx, dy);
+      if (d > 4) { P.hx += dx / d * 4; P.hy += dy / d * 4; P.face = dx > 0 ? 1 : -1; P.moving = true; } else { P.moving = false; P.face = 1; P.dig = 1; } }
+    if (P.dig && ++P.dig > 34) {
+      const [c, r] = P.tgt, d = Math.abs(c - P.tc) + Math.abs(r - P.tr), q = treCell(c, r); P.dig = 0; P.tgt = null; P.digs++; P.dug[c + ',' + r] = d; dust(q.x, q.y, 6);
+      if (d === 0) { P.ph = 0.5; P.wait = 1; sfx('win'); P.msgs.push({ t:'Un trésor !', x:q.x, y:q.y - 50, col:'#ffe27a', life:120 }); }
+      else { const h = d === 1 ? 'Brûlant !' : d === 2 ? 'Chaud' : d <= 4 ? 'Tiède' : 'Froid'; sfx(d <= 2 ? 'blip' : 'touch'); P.msgs.push({ t:h, x:q.x, y:q.y - 40, col:d === 1 ? '#ff6a4a' : d === 2 ? '#ffa04a' : d <= 4 ? '#ffe27a' : '#9fd4ff', life:70 }); }
+    }
+  } else if (P.ph === .5) { if (++P.wait > 110) { P.ph = 1; P.wait = 0; P.msgs.push({ t:'Vends tout pour acheter le champ', x:400, y:120, col:'#fff', life:150 }); speak(tr('Vends tout pour acheter le champ')); } }
+  else if (P.ph === 1) {
+    if (edge) tresorAct(P); for (const f of P.fly) f.u = Math.min(1, f.u + .04);
+    if (P.wait && ++P.wait > 70) { P.ph = 1.5; P.wait = 0; sfx('heal'); P.msgs.push({ t:'Le champ est à toi !', x:400, y:120, col:'#ffe27a', life:120 }); }
+  } else if (P.ph === 1.5) { if (++P.wait > 120) { P.ph = 2; P.wait = 0; P.msgs.push({ t:'Trouve la perle de grand prix', x:400, y:120, col:'#fff', life:150 }); speak(tr('Trouve la perle de grand prix')); } }
+  else if (P.ph === 2) {
+    if (ex) { do { P.psel = (P.psel + ex + 7) % 7; } while (P.wrong[P.psel]); sfx('blip'); } if (edge) tresorAct(P);
+    if (P.wait && ++P.wait > 130) paraWin(P, 0);
+  }
+}
+function tresorDraw(P) {
+  const t = Date.now();
+  if (P.ph < 1 || P.ph === 1.5) { // le champ
+    ctx.fillStyle = LG(0, 0, 0, 230, [[0, '#7ac0f0'], [1, '#e8f4ff']]); ctx.fillRect(0, 0, 800, 230); gEll(ctx, 680, 70, 26, 26, '#fff6c0');
+    cineHills(200, '#9ab878', 14, 120, 2); ctx.fillStyle = '#7a9a4a'; ctx.fillRect(0, 226, 800, 174); ctx.fillStyle = '#8a6a3a'; ctx.fillRect(130, 236, 640, 150);
+    for (let i = 0; i < 40; i++) gEll(ctx, 140 + hsh(i) * 620, 240 + hsh(i + 3) * 140, 4, 2, 'rgba(60,40,20,.3)');
+    for (let c = 0; c < 8; c++) for (let r = 0; r < 3; r++) {
+      const q = treCell(c, r), d = P.dug[c + ',' + r];
+      if (d === undefined) { gEll(ctx, q.x, q.y, 14, 5, 'rgba(70,45,20,.55)'); if (P.ph === 0 && c === P.cc && r === P.cr) { ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(q.x, q.y, 20, 8, 0, 0, 7); ctx.stroke(); } }
+      else { gEll(ctx, q.x, q.y, 15, 6, '#3a2410'); gEll(ctx, q.x, q.y + 1, 10, 3.5, d === 0 ? '#ffd23a' : d === 1 ? '#ff6a4a' : d === 2 ? '#ffa04a' : d <= 4 ? '#ffe27a' : '#7ab4ff');
+        if (d === 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = RG(q.x, q.y - 10, 2, 60, [[0, 'rgba(255,230,120,.8)'], [1, 'rgba(255,200,60,0)']]); ctx.fillRect(q.x - 60, q.y - 70, 120, 100); ctx.restore(); ctx.fillStyle = '#8a5a24'; ctx.fillRect(q.x - 14, q.y - 16, 28, 16); ctx.fillStyle = '#ffd23a'; ctx.fillRect(q.x - 14, q.y - 10, 28, 3); } }
+    }
+    const dg = P.dig ? Math.sin(P.dig / 3) > 0 : false; heroAt(hero(), P.hx, P.hy, .9, P.face, P.moving ? { k:0, v:3 } : { k:-1, v:0 }, dg);
+    if (P.dig) { ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = 3; ctx.beginPath(); const a = dg ? .4 : -.6; ctx.moveTo(P.hx + 10, P.hy - 34); ctx.lineTo(P.hx + 10 + Math.cos(a) * 26, P.hy - 34 + Math.sin(a) * 26 + 20); ctx.stroke(); }
+    ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.fillText('⛏ ' + tr('Coups de pioche') + ' : ' + P.digs, 14, 44);
+  } else if (P.ph === 1) { // vendre tout ce qu'on a
+    ctx.fillStyle = LG(0, 0, 0, 400, [[0, '#e8b070'], [1, '#f8e0b0']]); ctx.fillRect(0, 0, 800, 400);
+    ctx.fillStyle = '#c89a5a'; ctx.fillRect(0, 300, 800, 100); ctx.fillStyle = '#8a5a2a'; ctx.fillRect(80, 196, 560, 14); ctx.fillStyle = '#b3122e'; for (let i = 0; i < 7; i++) ctx.fillRect(80 + i * 80, 120, 40, 22);
+    ctx.fillStyle = '#d8b484'; ctx.fillRect(80, 142, 560, 6);
+    TRE_ITEMS.forEach(([e, n], i) => { const f = P.fly.find(q => q.i === i), x0 = 130 + i * 92, y0 = 186; const x = f ? x0 + (690 - x0) * f.u : x0, y = f ? y0 - Math.sin(f.u * Math.PI) * 80 + f.u * 80 : y0;
+      if (f && f.u >= 1) return; ctx.font = '34px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText(e, x, y); if (!f) { ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.fillStyle = '#3a2408'; ctx.fillText(tr(n), x, y + 40); } });
+    heroAt(hero(), 60, 330, .95, 1, { k:-1, v:0 }, false); heroAt(SAM_INN, 720, 330, .95, -1, { k:-1, v:0 }, false);
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(250, 352, 300, 14); ctx.fillStyle = '#ffd23a'; ctx.fillRect(252, 354, 296 * P.sold / 6, 10);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#3a2408'; ctx.font = 'bold 13px Trebuchet MS, sans-serif'; ctx.fillText('🪙 ' + P.sold + ' / 6', 400, 386);
+    if (P.t % 60 < 45 || P.sold) label(tr('Vends tout pour acheter le champ'), 400, 104, 18, '#fff3c0');
+  } else { // la perle de grand prix
+    ctx.fillStyle = LG(0, 0, 0, 400, [[0, '#2a1a3a'], [1, '#4a2a4a']]); ctx.fillRect(0, 0, 800, 400);
+    ctx.fillStyle = '#6a1a3a'; ctx.beginPath(); ctx.ellipse(400, 300, 300, 60, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#d4a52a'; ctx.lineWidth = 2; ctx.stroke();
+    heroAt(SAM_INN, 100, 330, .95, 1, { k:-1, v:0 }, false); heroAt(hero(), 720, 330, .95, -1, { k:-1, v:0 }, false); label(tr('Trouve la perle de grand prix'), 400, 104, 18, '#fff3c0');
+    for (let i = 0; i < 7; i++) {
+      const x = pearlX(i), y = 296, sp = i === P.sp, r = sp ? 17.5 : 16, tint = ['#f4f0ea', '#eee8f4', '#f6efe4', '#ecf0f4', '#f4ecec', '#f0f4ec', '#f2eef6'][P.pearls[i]];
+      ctx.globalAlpha = P.wrong[i] ? .35 : 1; gEll(ctx, x, y + 8, r, 4, 'rgba(0,0,0,.35)');
+      ctx.fillStyle = RG(x - 4, y - 4, 1, r, [[0, '#ffffff'], [.6, tint], [1, sp ? '#c8b8e8' : '#b8b0a8']]); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      if (sp && (t % 1500) < 500) { const a = Math.sin((t % 1500) / 500 * Math.PI); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = RG(x, y, 1, 26, [[0, 'rgba(255,220,250,' + (.7 * a).toFixed(2) + ')'], [.5, 'rgba(160,220,255,' + (.3 * a).toFixed(2) + ')'], [1, 'rgba(160,220,255,0)']]); ctx.fillRect(x - 26, y - 26, 52, 52); ctx.restore(); }
+      ctx.globalAlpha = 1; if (P.ph === 2 && i === P.psel && !P.wait) { ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 7); ctx.stroke(); }
+    }
+  }
+}
+function tresorCard(px, py, pw, ph, t) {
+  ctx.fillStyle = LG(0, py, 0, py + ph, [[0, '#7ac0f0'], [1, '#e8f4ff']]); ctx.fillRect(px, py, pw, ph);
+  ctx.fillStyle = '#8a6a3a'; ctx.fillRect(px, py + 110, pw, 40); gEll(ctx, px + 110, py + 124, 18, 7, '#3a2410');
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = RG(px + 110, py + 112, 2, 50, [[0, 'rgba(255,230,120,.8)'], [1, 'rgba(255,200,60,0)']]); ctx.fillRect(px + 60, py + 62, 100, 80); ctx.restore();
+  ctx.fillStyle = '#8a5a24'; ctx.fillRect(px + 96, py + 104, 28, 16); ctx.fillStyle = '#ffd23a'; ctx.fillRect(px + 96, py + 110, 28, 3);
+  heroAt(hero(), px + 60, py + 128, .82, 1, { k:-1, v:0 }, Math.sin(t / 250) > .3);
+  ctx.fillStyle = RG(px + 132, py + 36, 1, 12, [[0, '#ffffff'], [1, '#c8b8e8']]); ctx.beginPath(); ctx.arc(px + 132, py + 40, 10, 0, 7); ctx.fill();
+}
+
+// ----- les 6 paraboles : nouvel écran de choix (2 rangées de 3) -----
+PARA_TXT.vierges = VIERGES_TXT; PARA_TXT.tresor = TRESOR_TXT; Object.assign(PARA_LESSON, LESSON11);
+PARAS.push({ k:'vierges', name:'Les dix vierges', bk:'Mt', ref:'25:13' }, { k:'tresor', name:'Le trésor et la perle', bk:'Mt', ref:'13:44' });
+PARA_CRIT.vierges = ['Lampe allumée', 'Les 4 réveillées', 'Jamais éteinte']; PARA_CRIT.tresor = ['Trésor trouvé', '5 coups de pioche ou moins', 'La perle du premier coup'];
+{ const w0 = paraWin; paraWin = function (P) {
+  if (P.done || (P.k !== 'vierges' && P.k !== 'tresor')) return w0.apply(this, arguments);
+  const c = P.k === 'vierges' ? [true, P.wokeAtArr === 4, P.outs === 0] : [true, P.digs <= 5, P.pf === 0], o = paraStars[P.k] || 0, s = c.filter(Boolean).length;
+  w0.call(this, P, s); P.crit = c; P.stars = s; paraStars[P.k] = Math.max(o, s); saveJ('sj-para', paraStars);
+}; }
+function paraArt(k, px, py, pw, ph, t) { // les images des cartes, dessinées dans un cadre de 158 × 150
+  if (k === 'sheep') { ctx.fillStyle = LG(0, py, 0, py + ph, [[0, '#0e1630'], [1, '#1e3a24']]); ctx.fillRect(px, py, pw, ph); gEll(ctx, px + pw - 30, py + 26, 12, 12, '#e8ecff'); for (const [bx, by] of [[px + 40, py + 100], [px + 150, py + 80], [px + 180, py + 130]]) { gEll(ctx, bx, by, 26, 20, '#2a5a2a'); gEll(ctx, bx - 8, by - 8, 16, 12, '#3a7a34'); } ctx.save(); ctx.translate(px + 108, py + 136); ctx.scale(1.5, 1.5); drawSheep(0, 0, -1, t / 16, false); ctx.restore(); }
+  else if (k === 'sower') { ctx.fillStyle = LG(0, py, 0, py + ph, [[0, '#7ac0f0'], [1, '#d8f0ff']]); ctx.fillRect(px, py, pw, ph); ctx.fillStyle = '#4a2e18'; ctx.fillRect(px, py + 104, pw, 46); for (let i = 0; i < 10; i++) { const wx = px + 14 + i * 14, sw = Math.sin(t / 500 + i) * 2; ctx.strokeStyle = '#c8a030'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(wx, py + 140); ctx.lineTo(wx + sw, py + 100); ctx.stroke(); gEll(ctx, wx + sw, py + 97, 2.4, 6, '#e8c040'); } heroAt(hero(), px + 60, py + 100, .8, 1, { k:-1, v:0 }, Math.sin(t / 300) > .6); }
+  else if (k === 'samar') samarCard(px, py, pw, ph, t);
+  else if (k === 'vierges') viergesCard(px, py, pw, ph, t);
+  else if (k === 'tresor') tresorCard(px, py, pw, ph, t);
+  else { ctx.fillStyle = LG(0, py, 0, py + ph, [[0, '#f0a060'], [1, '#fbe8c0']]); ctx.fillRect(px, py, pw, ph); ctx.fillStyle = '#c8a870'; ctx.fillRect(px, py + 120, pw, 30); ctx.fillStyle = '#e8d8b0'; ctx.fillRect(px + pw - 54, py + 66, 50, 56); ctx.fillStyle = '#6a4a2a'; ctx.fillRect(px + pw - 36, py + 92, 14, 30); heroAt(SON0, px + 70, py + 124, .85, 1, { k:0, v:1 }, false); heroAt(hero(), px + 104, py + 124, .9, -1, { k:0, v:3 }, false); }
+}
+const PICK = i => ({ x:16 + (i % 3) * 258, y:60 + Math.floor(i / 3) * 146, w:250, h:138 });
+drawParaPick = function () {
+  const t = Date.now(), oc = cam; cam = 0;
+  ctx.fillStyle = LG(0, 0, 0, 400, [[0, '#3a2412'], [1, '#160c04']]); ctx.fillRect(0, 0, 800, 400);
+  label('LES PARABOLES DE JÉSUS', 400, 40, 26, '#ffc83d');
+  ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = 'bold 14px Trebuchet MS, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('◀', 18, 40);
+  PARAS.forEach((P, i) => {
+    const { x, y, w, h } = PICK(i), on = paraSel === i;
+    rrPath(ctx, x, y, w, h, 14); ctx.fillStyle = on ? 'rgba(150,100,40,.85)' : 'rgba(255,255,255,.07)'; ctx.fill(); if (on) { ctx.strokeStyle = '#ffc83d'; ctx.lineWidth = 4; ctx.stroke(); }
+    const px = x + 9, py = y + 9, pw = 124, ph = 118;
+    ctx.save(); rrPath(ctx, px, py, pw, ph, 10); ctx.clip(); ctx.translate(px, py); ctx.scale(pw / 158, ph / 150); paraArt(P.k, 0, 0, 158, 150, t); ctx.restore();
+    ctx.textAlign = 'center'; ctx.fillStyle = on ? '#fff' : '#f0e0c0'; ctx.font = 'bold 15px Trebuchet MS, sans-serif';
+    const nl = wrapText(tr(P.name), 104).slice(0, 2); nl.forEach((l, k) => ctx.fillText(l, x + 190, y + 40 + k * 18 - (nl.length - 1) * 9, 108));
+    ctx.fillStyle = on ? '#ffe27a' : '#c8b090'; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.fillText(BOOKS[P.bk][LIX()] + ' ' + P.ref.split(':')[0], x + 190, y + 80);
+    for (let s = 0; s < 3; s++) drawStar(x + 166 + s * 24, y + 108, 9, s < (paraStars[P.k] || 0) ? '#ffd23a' : 'rgba(255,255,255,.2)');
+  });
+  ctx.fillStyle = '#f0e8d8'; ctx.font = '13px Trebuchet MS, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Flèches pour choisir, Espace ou Entrée pour valider — ou touche une carte', 400, 384, 760);
+  cam = oc;
+};
+paraPickKey = function (k) {
+  const n = PARAS.length;
+  if (k === 'Escape') { go('mode'); return; }
+  if (['ArrowLeft', 'a'].includes(k)) paraSel = (paraSel + n - 1) % n; else if (['ArrowRight', 'd'].includes(k)) paraSel = (paraSel + 1) % n;
+  else if (['ArrowUp', 'w', 'W', 'ArrowDown', 's', 'S'].includes(k)) paraSel = (paraSel + 3) % n;
+  else if ([' ', 'Enter', 'x', 'z'].includes(k)) { paraStart(paraSel); return; } else return;
+  sfx('blip');
+};
+paraPickPointer = function (X, Y) {
+  if (Y < 56) { go('mode'); return; }
+  for (let i = 0; i < PARAS.length; i++) { const c = PICK(i); if (X > c.x && X < c.x + c.w && Y > c.y && Y < c.y + c.h) { if (i === paraSel) paraStart(i); else { paraSel = i; sfx('blip'); } return; } }
+};
+
+// ----- l'écran des couronnes et des tenues -----
+let crownsBack = 'select';
+function crownsOpen(back) { crownsBack = back; sfx('ok'); go('crowns'); }
+function crownsToggle() { outfitOn = !outfitOn; saveJ('sj-outfit', outfitOn); sfx('blip'); }
+function drawCrowns() {
+  const oc = cam, t = Date.now(), tot = crownTotal(); cam = 0;
+  ctx.fillStyle = LG(0, 0, 0, 400, [[0, '#2a1b4a'], [1, '#140c26']]); ctx.fillRect(0, 0, 800, 400);
+  ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = 'bold 14px Trebuchet MS, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('◀', 18, 38);
+  label('👑 ' + tr('Couronnes') + ' : ' + tot + ' / ' + LEVELS.length * 3, 400, 36, 24, '#ffc83d');
+  LEVELS.forEach((L, i) => {
+    const c = i % 6, r = Math.floor(i / 6), x = 14 + c * 130, y = 50 + r * 46, g = crowns[i] || [];
+    rrPath(ctx, x, y, 124, 40, 8); ctx.fillStyle = GUARD[i] ? 'rgba(200,80,40,.22)' : 'rgba(255,255,255,.07)'; ctx.fill();
+    ctx.textAlign = 'left'; ctx.fillStyle = '#e8dcff'; ctx.font = 'bold 11px Trebuchet MS, sans-serif'; ctx.fillText((i + 1) + '. ' + tr(L.name), x + 6, y + 15, 112);
+    for (let k = 0; k < 3; k++) crownIcon(x + 22 + k * 26, y + 29, .8, g[k] ? '#ffd23a' : 'rgba(255,255,255,.14)', g[k] ? '#8a5a10' : null);
+  });
+  label(tr('Tenues'), 400, 254, 16, '#ffe9a8');
+  OUTFITS.forEach((o, i) => {
+    const x = 40 + i * 250, y = 262, ok = tot >= o.need; rrPath(ctx, x, y, 220, 62, 10); ctx.fillStyle = ok ? 'rgba(255,200,61,.18)' : 'rgba(255,255,255,.06)'; ctx.fill();
+    ctx.save(); if (!ok) ctx.globalAlpha = .3; const c = Object.assign({}, CHARS[sel]); for (let k = 0; k <= i; k++) Object.assign(c, OUTFITS[k].add); heroAt(c, x + 30, y + 60, .85, 1, { k:-1, v:0 }, false); ctx.restore();
+    ctx.textAlign = 'left'; ctx.fillStyle = ok ? '#fff3c0' : '#9a8cc0'; ctx.font = 'bold 14px Trebuchet MS, sans-serif'; ctx.fillText(tr(o.name), x + 62, y + 26, 150);
+    ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.fillText(ok ? '✓' : '🔒 ' + o.need + ' 👑', x + 62, y + 46);
+  });
+  rrPath(ctx, 270, 334, 260, 28, 10); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); ctx.strokeStyle = outfitOn ? '#ffd23a' : '#b0a8c8'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillStyle = outfitOn ? '#ffd23a' : '#b0a8c8'; ctx.font = 'bold 13px Trebuchet MS, sans-serif'; ctx.fillText(outfitOn ? 'Porter les tenues : Oui' : 'Porter les tenues : Non', 400, 353, 250);
+  ctx.fillStyle = '#d8c8f0'; ctx.font = '12px Trebuchet MS, sans-serif'; ctx.fillText('Gagne des couronnes dans les niveaux pour débloquer des tenues.', 400, 380, 760);
+  ctx.fillText([tr('Sans être touché'), tr('En moins de 2 min'), tr('Tous les malades guéris')].join(' · '), 400, 395, 760);
+  cam = oc;
+}
+{ const s0 = drawSelect; drawSelect = function () { s0.apply(this, arguments); rrPath(ctx, 690, 10, 100, 28, 10); ctx.fillStyle = 'rgba(255,200,61,.16)'; ctx.fill(); ctx.strokeStyle = '#ffd23a'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.textAlign = 'center'; ctx.fillStyle = '#ffd23a'; ctx.font = 'bold 13px Trebuchet MS, sans-serif'; ctx.fillText('👑 ' + crownTotal() + ' (C)', 740, 29); }; }
+
+// ----- 14. relève-toi : le mot d'encouragement quand on tombe -----
+{ const d0 = die; die = function () {
+  const st = state; d0.apply(this, arguments); lvlHits++;
+  lastReleve = RELEVE[Math.floor(rnd() * RELEVE.length)];
+  if (st === 'play' && state === 'play') mentorSay(lastReleve, 'Barnabé', 300); else mentor = null;
+}; }
+if (typeof tdHurt === 'function') { const h0 = tdHurt; tdHurt = function () { const r = h0.apply(this, arguments); lastReleve = RELEVE[Math.floor(rnd() * RELEVE.length)]; return r; }; }
+{ const b0 = banner; banner = function (t, s, s2) {
+  const over = (state === 'over' || state === 'tdover') && t === 'PARTIE TERMINÉE' && !race;
+  b0.call(this, over ? 'Relève-toi !' : t, s, s2); if (!over) return;
+  const R0 = lastReleve || RELEVE[0]; rrPath(ctx, 130, 276, 540, 84, 14); ctx.fillStyle = 'rgba(255,248,230,.95)'; ctx.fill(); ctx.strokeStyle = '#d4a52a'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.save(); ctx.beginPath(); ctx.rect(134, 280, 70, 76); ctx.clip(); heroAt(BARNABE, 170, 380, 1.5, 1, { k:-1, v:0 }, false); ctx.restore();
+  ctx.textAlign = 'left'; ctx.fillStyle = '#9a6a1a'; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.fillText(tr('Barnabé'), 214, 296);
+  ctx.fillStyle = '#3a2408'; ctx.font = 'bold 16px Georgia, serif'; wrapText(L8(R0), 440).slice(0, 2).forEach((l, i) => ctx.fillText(l, 214, 318 + i * 20));
+  ctx.textAlign = 'right'; ctx.fillStyle = '#9a6a1a'; ctx.font = 'italic bold 12px Trebuchet MS, sans-serif'; ctx.fillText(R0[8], 660, 352);
+}; }
+
+// ----- branchements -----
+{ const b0 = buildLevel; buildLevel = function (n) {
+  const r = b0.apply(this, arguments); lvlHits = 0; mentor = null; crownShow = null;
+  const L = LEVELS[n], R = rng(n * 613 + 77 + LSALT), used = new Set();
+  if (!race) { darkBuild(n, R, L, used); pathsBuild(n, R, L, used); trapsBuild(n, R, L, used); setupGuard(n); } else { narrow = climb = room = null; darkZones = []; gust = 0; }
+  return r;
+}; }
+{ const u0 = update; update = function () {
+  u0(); if (state !== 'play') return; const L = LEVELS[level], boss = foes.find(f => f.boss);
+  trapsUpdate(L); pathsUpdate();
+  if (level === 0 && levelT === 90 && !barnSeen.intro) { barnMark('intro'); mentorSay(MENTOR_TXT.intro); }
+  if (boss && boss.guard && !boss.dead && !boss.warned && p.x > arenaX - 260) { boss.warned = true; mentorSay(MENTOR_TXT.guard); }
+  if (boss && boss.dead && !boss.cheered && (boss.guard || !barnSeen.win)) { boss.cheered = true; if (boss.guard) { lives = Math.min(9, lives + 1); bigSay('Gardien vaincu !', '+1 ❤'); } else barnMark('win'); mentorSay(MENTOR_TXT.win); }
+}; }
+{ const d0 = drawCritters; drawCritters = function () { d0(); drawPaths(); }; }
+{ const g0 = drawGiantDark; drawGiantDark = function () { drawDarkZones(); g0(); }; }
+{ const h0 = drawHUD; drawHUD = function (L, boss) {
+  h0.apply(this, arguments);
+  if (!race && state === 'play') { const ok = [lvlHits === 0, levelT < 7200, total > 0 ? done >= total : true]; for (let k = 0; k < 3; k++) crownIcon(744 + k * 22, 20, .75, k === 2 ? (ok[2] ? '#ffd23a' : 'rgba(255,210,58,.3)') : ok[k] ? '#ffd23a' : 'rgba(255,255,255,.14)', '#5a3a10'); }
+  drawMentor();
+}; }
+{ const l0 = levelDone; levelDone = function () { crownsAward(); return l0.apply(this, arguments); }; }
+{ const a0 = drawAdvice; drawAdvice = function () {
+  a0.apply(this, arguments); const C = crownShow; if (!C || C.lv !== advLv) return; const lb = crownLabels();
+  ctx.fillStyle = 'rgba(20,10,40,.6)'; ctx.fillRect(0, 320, 800, 32);
+  for (let k = 0; k < 3; k++) { const x = 140 + k * 260; crownIcon(x - 10, 340, .8, C.got[k] ? '#ffd23a' : 'rgba(255,255,255,.18)', C.got[k] ? '#5a3a10' : null);
+    ctx.textAlign = 'left'; ctx.fillStyle = C.got[k] ? (C.fresh[k] ? '#fff' : '#ffe9a8') : 'rgba(255,255,255,.45)'; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.fillText(tr(lb[k]) + (C.fresh[k] ? ' ✨' : ''), x + 6, 345, 220); }
+  if (C.outfit) label(tr('Nouvelle tenue !') + ' ' + tr(C.outfit), 400, 393, 14, '#ffd23a');
+}; }
+{ const c0 = carnetItems; carnetItems = function (th) {
+  const out = c0.apply(this, arguments), seen = loadJ('sj-rare', []);
+  RARE_VERSES.forEach((r, i) => { if (r[9] === th) out.push({ row:r, got:seen.includes(i), adv:true, rare:true }); }); return out;
+}; }
+{ const t0 = carnetTotals; carnetTotals = function () { const a = t0(); return [a[0] + loadJ('sj-rare', []).length, a[1] + RARE_VERSES.length]; }; }
+{ const m0 = newMenu; newMenu = function (k) {
+  if (state === 'crowns') { if (k === 't' || k === 'T' || k === 'Enter') crownsToggle(); else if (stT > 8) go(crownsBack); return true; }
+  if (state === 'select' && (k === 'c' || k === 'C')) { crownsOpen('select'); return true; }
+  return m0.apply(this, arguments);
+}; }
+{ const p0 = newPointer; newPointer = function (e) {
+  const r = cv.getBoundingClientRect(), X = (e.clientX - r.left) / r.width * 800, Y = (e.clientY - r.top) / r.height * 400;
+  if (state === 'crowns') { if (X > 270 && X < 530 && Y > 330 && Y < 366) crownsToggle(); else if (stT > 8) go(crownsBack); return true; }
+  if (state === 'select' && X > 690 && Y < 40) { crownsOpen('select'); return true; }
+  return p0.apply(this, arguments);
+}; }
+{ const d0 = drawNewStates; drawNewStates = function () { if (state === 'crowns') { drawCrowns(); return true; } return d0(); }; }
 
 function loop(ts) {
   if (ts) fpsWatch(ts);
