@@ -88,6 +88,24 @@
     #wrap { width:100vw; height:100vh; height:100dvh; }
     canvas { width:100%; height:100%; aspect-ratio:auto; }
   }
+  /* ----- Lot 13 : pause et quitter ----- */
+  #pauseb { display:none; }
+  .playing #pauseb, .paramode #pauseb { display:inline-block; }
+  #pausemenu { position:fixed; inset:0; z-index:60; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    background:rgba(8,4,20,.62); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); font-family:"Trebuchet MS", sans-serif; color:#fff;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:none; }
+  #pausemenu.on { display:flex; }
+  #pausemenu h2 { margin:0 0 6px; font-size:2.2rem; letter-spacing:2px; color:#ffc83d; text-shadow:3px 3px 0 #1a0e2e; }
+  #pausemenu p { margin:0 0 6px; max-width:80vw; text-align:center; font-size:.95rem; opacity:.85; font-style:italic; }
+  #pausemenu button { min-width:250px; padding:14px 26px; border-radius:30px; font:bold 1.15rem "Trebuchet MS", sans-serif; cursor:pointer;
+    border:2px solid rgba(255,255,255,.5); background:rgba(75,47,134,.9); color:#fff; box-shadow:0 4px 16px rgba(0,0,0,.35); }
+  #pausemenu button.go { background:#e08a3a; border-color:#ffd9a8; }
+  #pausemenu button:active { transform:scale(.96); }
+  @media (pointer:coarse) {
+    #pauseb { top:auto; left:calc(50% - 166px); width:44px; padding:0; text-align:center; font-size:1rem; border-color:rgba(255,230,150,.6); }
+    #pausemenu h2 { font-size:1.8rem; }
+    #pausemenu button { min-width:230px; padding:12px 22px; font-size:1.05rem; }
+  }
 </style>
 </head>
 <body>
@@ -102,6 +120,8 @@
   <button id="fs" class="ui">&#x26F6;<span class="lbl" data-i18n data-pre=" ">Plein écran</span></button>
   <button id="mute" class="ui">🔊 Son (M)</button>
   <button id="helpb" class="ui">?</button>
+  <button id="pauseb" class="ui">&#9208;</button>
+  <div id="pausemenu"><h2>Pause</h2><p></p><button class="go">Reprendre</button><button class="quit">Quitter le jeu</button></div>
   <button id="lang" class="ui">🌐 FR</button>
 </div>
 <div id="rotate"><div style="font-size:3rem">📱↻</div><p data-i18n>Tourne ton téléphone<br>en mode paysage pour jouer</p></div>
@@ -7839,6 +7859,61 @@ TDGRASS = null;
 
 // ----- branchements -----
 { const l0 = loop; loop = function (ts) { syncPlaying(); return l0.apply(this, arguments); }; }
+
+// ================== Lot 13 : pause et quitter ==================
+const UI13_ROWS = [
+  ["Pause", "Pause", "Pausa", "Pausa", "Pausa", "Kopema", "Pumzika", "استراحة"],
+  ["▶  Reprendre", "▶  Resume", "▶  Continuar", "▶  Riprendi", "▶  Continuar", "▶  Kokoba", "▶  Endelea", "▶  متابعة"],
+  ["🏠  Quitter le jeu", "🏠  Quit the game", "🏠  Salir del juego", "🏠  Esci dal gioco", "🏠  Sair do jogo", "🏠  Kobima na lisano", "🏠  Toka kwenye mchezo", "🏠  الخروج من اللعبة"],
+  ["« Venez à l'écart et reposez-vous un peu. » Marc 6.31", "“Come away and rest a while.” Mark 6:31", "«Venid aparte y descansad un poco.» Marcos 6:31", "«Venite in disparte e riposatevi un po'.» Marco 6,31", "“Venham comigo e descansem um pouco.” Marcos 6:31", "« Boya na esika ya nkimia, bopema moke. » Malako 6:31", "“Njooni faraghani mpumzike kidogo.” Marko 6:31", "«تعالوا إلى موضع خلاء واستريحوا قليلًا.» مرقس 6: 31"],
+];
+let PAUSED = false;
+const pauseBtn = document.getElementById('pauseb'), pauseMenu = document.getElementById('pausemenu');
+function canPause() { return !helpOn && (state === 'play' || state === 'tdplay' || state === 'para'); }
+function pauseTexts() {
+  const t = UI13_ROWS.map(L8);
+  pauseMenu.querySelector('h2').textContent = '⏸ ' + t[0];
+  pauseMenu.querySelector('.go').textContent = t[1];
+  pauseMenu.querySelector('.quit').textContent = t[2];
+  pauseMenu.querySelector('p').textContent = t[3];
+  pauseMenu.dir = LIX() === 7 ? 'rtl' : 'ltr';
+}
+function clearInputs() { for (const k in keys) keys[k] = false; if (typeof releasePad === 'function') releasePad(); if (typeof joyEnd === 'function') joyEnd(); }
+function pauseOn() {
+  if (PAUSED || !canPause()) return;
+  PAUSED = true; clearInputs(); pauseTexts(); pauseMenu.classList.add('on');
+  try { if (AC && AC.state === 'running') AC.suspend(); } catch (e) {}
+}
+function pauseOff() {
+  if (!PAUSED) return;
+  PAUSED = false; clearInputs(); pauseMenu.classList.remove('on');
+  try { if (AC && AC.state === 'suspended') AC.resume(); } catch (e) {}
+  sfx('ok');
+}
+function quitGame() { // garde la progression, puis retour au menu principal
+  if (state === 'play' && !race) saveProgress();
+  if (state === 'tdplay' && tdMode === 'levels') saveJ('sj-save-td', { level:tdLv, score, faith });
+  pauseOff(); race = false; mentor = null; go('mode');
+}
+pauseBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); pauseOn(); });
+pauseMenu.querySelector('.go').addEventListener('click', e => { e.stopPropagation(); pauseOff(); });
+pauseMenu.querySelector('.quit').addEventListener('click', e => { e.stopPropagation(); quitGame(); });
+for (const t of ['pointerdown', 'touchstart', 'touchend']) pauseMenu.addEventListener(t, e => e.stopPropagation());
+addEventListener('keydown', e => { // capture : pendant la pause, le jeu ne reçoit plus aucune touche
+  if (PAUSED) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (e.repeat) return;
+    if (['p', 'P', 'Escape', 'Enter', ' '].includes(e.key)) pauseOff();
+    else if (e.key === 'q' || e.key === 'Q') quitGame();
+    return;
+  }
+  if ((e.key === 'p' || e.key === 'P' || (e.key === 'Escape' && state !== 'para')) && !e.repeat && canPause()) { e.preventDefault(); e.stopImmediatePropagation(); pauseOn(); }
+}, true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseOn(); }); // l'appli passe en arrière-plan : on met en pause
+{ const l1 = loop; loop = function (ts) {
+  if (PAUSED) { if (!canPause() && !helpOn) pauseOff(); else { requestAnimationFrame(loop); return; } }
+  return l1.apply(this, arguments);
+}; }
 
 function loop(ts) {
   if (ts) fpsWatch(ts);
