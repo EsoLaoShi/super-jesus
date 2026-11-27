@@ -7860,6 +7860,70 @@ TDGRASS = null;
 // ----- branchements -----
 { const l0 = loop; loop = function (ts) { syncPlaying(); return l0.apply(this, arguments); }; }
 
+// ================== Lot 14 : une voix plus belle et plus naturelle ==================
+// Les navigateurs listent d'abord des voix robotiques ou « amusantes » (Eddy, Flo, Grandma…).
+// On classe toutes les voix et on prend la plus naturelle ; un appui sur « Voix » dans le menu en essaie une autre.
+const VOICE_BAD = /\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|wobble|fred|good news|jester|junior|organ|superstar|ralph|trinoids|whisper|zarvox|kathy|novelty|espeak|bonnes nouvelles|mauvaises nouvelles|bouffon|bulles|cloches|murmure|orgue|trinoïdes|trinoides|violoncelles|grand-mère|grand-père|buenas noticias|malas noticias|campanas|burbujas|susurro|órgano|violonchelos)/i;
+const VOICE_GOOD = /\b(audrey|thomas|jacques|amélie|amelie|marie|aurélie|aurelie|virginie|julie|denise|henri|eloise|samantha|ava|zoe|allison|susan|evan|nathan|daniel|serena|karen|moira|aria|jenny|guy|mónica|monica|marisol|paulina|jorge|elvira|alvaro|alice|federica|luca|paola|elsa|isabella|diego|luciana|joana|felipe|francisca|fernanda|antonio|majed|maged|laila|tarik|hamed|zariyah|rafiki|zuri)\b/i;
+let VOICES = [];
+function loadVoices() { try { VOICES = window.speechSynthesis ? speechSynthesis.getVoices() : []; } catch (e) { VOICES = []; } }
+if (window.speechSynthesis) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
+function voiceScore(v, lg) {
+  const n = v.name || '', l = (v.lang || '').replace('_', '-');
+  let s = 0;
+  if (l === lg) s += 30; else if (l.slice(0, 2) === lg.slice(0, 2)) s += 18; else return -999;
+  if (/premium|enhanced|amélior|ameli?or|natural|neural|online|siri/i.test(n)) s += 60;
+  if (/google/i.test(n)) s += 35;
+  if (/microsoft/i.test(n)) s += 25;
+  if (VOICE_GOOD.test(n)) s += 20;
+  if (VOICE_BAD.test(n)) s -= 80;
+  if (v.default) s += 3;
+  return s;
+}
+function voiceList() { // les meilleures voix pour la langue du jeu, les robotiques exclues s'il y a mieux
+  if (!VOICES.length) loadVoices();
+  const lg = VOICE_LANG[LANG] || 'fr-FR', seen = new Set();
+  const L = VOICES.map(v => ({ v, s:voiceScore(v, lg) })).filter(o => o.s > -999).sort((a, b) => b.s - a.s)
+    .filter(o => { const k = o.v.name.replace(/\s*\(.*\)$/, ''); if (seen.has(k)) return false; seen.add(k); return true; });
+  const known = L.filter(o => !VOICE_BAD.test(o.v.name) && (VOICE_GOOD.test(o.v.name) || /premium|enhanced|amélior|natural|neural|online|siri|google|microsoft/i.test(o.v.name)));
+  const ok = L.filter(o => !VOICE_BAD.test(o.v.name));
+  return (known.length ? known : ok.length ? ok : L).slice(0, 5).map(o => o.v);
+}
+let voiceName = loadJ('sj-voicename', {}); // une voix choisie par langue
+function pickVoice() { const L = voiceList(), want = voiceName[LANG]; return L.find(v => v.name === want) || L[0] || null; }
+function shortName(v) { return v ? v.name.replace(/\s*\(.*\)$/, '').replace(/^(Microsoft|Google)\s+/, '').replace(/\s+(Online|Natural).*$/, '').slice(0, 18) : ''; }
+function nextVoice() { // menu : voix 1 → voix 2 → … → sans voix → voix 1
+  const L = voiceList();
+  if (!voiceOn) { voiceOn = true; saveJ('sj-voice', true); voiceName[LANG] = L[0] ? L[0].name : ''; }
+  else { const cur = pickVoice(), i = L.indexOf(cur); if (i < 0 || i >= L.length - 1) { voiceOn = false; saveJ('sj-voice', false); hush(); } else voiceName[LANG] = L[i + 1].name; }
+  saveJ('sj-voicename', voiceName); sfx('blip');
+  if (voiceOn) speak(L8(VOICE_DEMO));
+}
+const VOICE_DEMO = ["Je suis la lumière du monde.", "I am the light of the world.", "Yo soy la luz del mundo.", "Io sono la luce del mondo.", "Eu sou a luz do mundo.", "Ngai nazali pole ya mokili.", "Mimi ni nuru ya ulimwengu.", "أنا هو نور العالم."];
+speak = function (txt) {
+  if (!voiceOn || muted || !txt || !window.speechSynthesis) return;
+  try {
+    speechSynthesis.cancel();
+    const lg = VOICE_LANG[LANG] || 'fr-FR', v = pickVoice();
+    const clean = String(txt).replace(/[«»“”"|]/g, ' ').replace(/…/g, '.').replace(/\s*\n\s*/g, '. ').replace(/\s{2,}/g, ' ').trim();
+    // phrase par phrase : la voix respire entre les phrases et les longs textes ne sont plus coupés
+    const parts = clean.match(/[^.!?؟]+[.!?؟]*\s*/g) || [clean];
+    const chunks = []; for (const s of parts) { const t = s.trim(); if (!t) continue; if (chunks.length && (chunks[chunks.length - 1] + ' ' + t).length < 90) chunks[chunks.length - 1] += ' ' + t; else chunks.push(t); }
+    for (const c of chunks) {
+      const u = new SpeechSynthesisUtterance(c);
+      u.lang = v ? v.lang : lg; if (v) u.voice = v;
+      u.rate = /premium|enhanced|amélior|natural|neural|online|google/i.test(v ? v.name : '') ? .95 : .9;
+      u.pitch = 1; u.volume = 1;
+      speechSynthesis.speak(u);
+    }
+  } catch (e) {}
+};
+setVoice = function () { nextVoice(); }; // chaque appui : voix suivante, puis « sans voix »
+{ const si0 = stripInfo; stripInfo = function (s) {
+  if (s === 'voice') { const v = voiceOn && pickVoice(); return [voiceOn ? '🗣 ' + (v ? shortName(v) : tr('Oui')) + '  ▶' : tr('🗣 Voix : Non'), voiceOn ? '#9ae8c0' : '#b0a8c8']; }
+  return si0(s);
+}; }
+
 // ================== Lot 13 : pause et quitter ==================
 const UI13_ROWS = [
   ["Pause", "Pause", "Pausa", "Pausa", "Pausa", "Kopema", "Pumzika", "استراحة"],
