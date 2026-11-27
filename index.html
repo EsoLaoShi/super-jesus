@@ -5867,7 +5867,7 @@ function quizSetup() {
 function quizAnswer(i) {
   const q = quiz; if (!q || q.done) return; q.sel = i; q.done = true; q.t = 0; q.right = q.order[i] === 1;
   if (q.right) { q.got++; score += 100; sfx('heal'); for (let k = 0; k < 5 && angels.length < MAX_ANGELS; k++) angels.push({ x:p.x + 18 + (rnd() - .5) * 60, y:p.y - 30 }); speak(tr('Bravo ! +5 anges')); }
-  else { sfx('hurt'); speak(q.parts[1]); }
+  else { sfx('hurt'); speak(L8(VO_RIGHT) + ' ' + q.parts[1] + '.'); }
 }
 function quizNext() {
   const q = quiz; if (!q || !q.done || q.t < 30) return;
@@ -7923,6 +7923,46 @@ setVoice = function () { nextVoice(); }; // chaque appui : voix suivante, puis �
   if (s === 'voice') { const v = voiceOn && pickVoice(); return [voiceOn ? '🗣 ' + (v ? shortName(v) : tr('Oui')) + '  ▶' : tr('🗣 Voix : Non'), voiceOn ? '#9ae8c0' : '#b0a8c8']; }
   return si0(s);
 }; }
+
+// ================== Lot 15 : des voix humaines enregistrées (français : Alexandre, anglais : George) ==================
+// Chaque phrase lue par le jeu a son fichier vo/<langue>/<empreinte>.mp3 ; sinon, on garde la voix du téléphone.
+const VO_HAVE = { fr:new Set(["107c5u5", "10ieyd6", "10pfw91", "10y8rul", "11n2txa", "11nsl2", "11ssu55", "1272hpp", "128svu2", "12l61a5", "139w7ut", "13hipnh", "142gwv", "1444bhx", "1460q11", "147t32", "15hnxy3", "163da45", "165ka9a", "16qqac7", "172w781", "17bbg9u", "187dac8", "18g0onf", "196jyfh", "198fqvj", "19f7191", "19ttfhg", "1ajqqwe", "1b07qoy", "1ba162a", "1ba1a7s", "1bcbybr", "1bebj6t", "1bha1bu", "1bj9q60", "1bk55l", "1bzc2vc", "1bzf6lo", "1c65uf4", "1ceuumc", "1czrvu5", "1ddg3la", "1dis6e1", "1dnsyqw", "1douem9", "1dsn3uh", "1e8tbks", "1eo1hbi", "1eo5d4m", "1esjgnq", "1ettr29", "1f3mdvx", "1f5yism", "1fkuih5", "1ftth5x", "1fwy8ss", "1h0mgqt", "1h2or8b", "1h7oftm", "1h8z4jl", "1hnpwnr", "1hyws3c", "1icalk4", "1ifor3e", "1iie5tm", "1iodsb4", "1izff8d", "1jb3tt", "1jdac9i", "1jnsxmi", "1k0a5lv", "1k1mx9p", "1kpl021", "1kq0gt9", "1kqque0", "1kv0z0l", "1l0fq10", "1l512jw", "1l94ls8", "1li3p6k", "1ludgdc", "1m6roq", "1mbk7vg", "1me3265", "1mjomdr", "1mr5jg0", "1ms3gpa", "1nw0u7l", "1o5v2vw", "1odbyug", "1p8u3ok", "1pm9hbj", "1ppz23b", "1ptx1us", "1q2hqxp", "1q63o9q", "1q7wl5k", "1qf0a41", "1qk80ms", "1qujvxr", "1r0kyim", "1r0kzkx", "1r1ijok", "1reiex3", "1ro34pe", "1rybzwz", "1salybl", "1sc3pz3", "1sl9add", "1sqo58m", "1ssgoyw", "1sxnyeo", "1tbzroq", "1teogw6", "1tmwzwl", "1ug5i35", "1uijshv", "1uuld9v", "1veffx2", "1vepjdc", "1voyaub", "1w1n6w", "1wir3e", "1wqr26t", "1wskh5x", "1x4njnc", "1x9zxox", "1xe5vnt", "1xeumxa", "1xf8jcr", "1xinoxr", "1xuc435", "1yrmh2m", "2f44cf", "2f6xce", "2lnp29", "2qtdtp", "3sur88", "3wnax3", "49dnln", "556mju", "5fspk1", "5mkru9", "5y1knu", "62hnea", "6g7hbq", "6hqxk4", "6nxxk3", "7524ib", "75dd03", "75qbww", "79ffyk", "7d9c6o", "7n7rny", "86n3ix", "8eumxa", "8h42ho", "8j9g2z", "8soxq2", "8uofva", "8zmid0", "93ghwg", "9bmmfc", "9y2f08", "9ypy0d", "a1b98l", "a2onlf", "a4s1px", "aotd3", "asxs3j", "avfdw1", "b5nlfd", "b73gos", "by7vwj", "ckbcil", "d3fxzx", "dd2m8h", "dvto1k", "e3moym", "eepgza", "etivrr", "fgrq93", "fivnbl", "fmz2wm", "fpikaz", "fryq57", "fyhhcg", "g4gqhu", "g4ysi3", "g7pycn", "g8wfee", "g9bpjn", "gwjf6m", "hbxl4e", "hs9mc8", "i31xk7", "i661lq", "iin62o", "j1rlxz", "j5ciof", "j62gdz", "jbdykq", "je9kap", "jgaz7x", "jgbhgt", "jyzibz", "k1acr8", "klj6e1", "l22cs4", "lsz4hh", "mptqaw", "myakg4", "n761my", "n9l2ib", "nafo4w", "njb0eq", "nlrmgy", "op1vri", "pa9ipn", "pfxno8", "pgb6jq", "pm3vd7", "pybop", "q3g0mi", "qgnd6d", "r034f6", "r66zei", "rbdl1s", "rd5zxw", "rtxpvd", "s0ftsd", "s51o3f", "s7q73r", "sar69b", "sed06g", "sll1xc", "sm337l", "snvwqb", "sotxhi", "sztyf7", "t0heis", "t1m9wq", "to5yp9", "uad4j0", "ud71fo", "uffbxw", "uki5f9", "umlt9n", "ur0siw", "v5ce53", "vnvrx0", "vqnzs5", "vrd927", "w171tk", "wihba7", "wmsgpq", "wqnpmr", "wxgwr5", "xfc61h", "xllyby", "yatjkj", "yc20tr", "ydhgos", "yes994", "yfm4pw", "ymaxb9", "ymdosg", "yn2bvz", "yt6iqm", "yxhffn", "yyi641", "z0au8k", "zsav5g"]), en:new Set(["10bj7zb", "10tuqk6", "118tzvn", "11kg1fe", "125q4qe", "12lzqtj", "12q459r", "12ulcyq", "1335arc", "134xarz", "13g00rz", "13lj8v7", "141sadg", "14jwvz5", "14lhnqg", "14lrlcw", "14sk77m", "14t6wx7", "15bdhuj", "15dls1g", "15yfizv", "16kw6if", "16u3rw4", "16z6ez3", "173fyo7", "17i6fzy", "17vs6d", "17xsn1q", "187pnbd", "18klm1w", "18si7qz", "19546dj", "198yhb8", "19bk2ke", "19q7zu0", "1ajyp71", "1al83mp", "1am3c6s", "1anmtcm", "1ascm1e", "1b88da6", "1b8yd2u", "1bjweh0", "1bmfuz5", "1bozn35", "1bsa8i8", "1bsjpmf", "1c4dmay", "1cg9wu4", "1cifjp6", "1co8no2", "1ct25fs", "1cwu61k", "1d2l9h7", "1d7dbel", "1dd4ved", "1dnh3n2", "1e1h9o7", "1e1p2pj", "1e2e8ww", "1edfxg6", "1etxi9n", "1fbju2v", "1fbufm8", "1fhp743", "1g5cv4z", "1gnb615", "1h5ldl5", "1h7xd4m", "1hj5ow2", "1hv9d8k", "1hxkqd7", "1hzkfz0", "1i15p89", "1i2tbfc", "1i4luu0", "1ia0tbs", "1ibpxk8", "1ild0rj", "1iv3kqc", "1iz5cw6", "1j2yaq7", "1j7t1j0", "1jk4c5p", "1jvxxiz", "1k3m8q6", "1kbmwsy", "1kn34jx", "1kngbsp", "1kob7h6", "1krpqhv", "1krpxxh", "1kt4jqz", "1l74h42", "1ld6k6e", "1mc23af", "1mdt946", "1mr403v", "1n0jds5", "1n7hlo0", "1ncrvjt", "1ntz7g3", "1nxezrx", "1o8ndlu", "1o97l9u", "1ob81vl", "1okqn92", "1ovs2dk", "1p2450h", "1pwqf3n", "1qdpfr6", "1qp6qly", "1qt7zvo", "1r2jsn6", "1rbvk7", "1rrq0jd", "1rtr7jp", "1rvsvmd", "1s300l4", "1th4ylh", "1tmfxqt", "1tondwd", "1tz2noq", "1tzio6e", "1ug542s", "1ui7uas", "1upyy4q", "1us3nga", "1v0sggq", "1vpxajk", "1vq82ue", "1vtcwrq", "1vz6jl7", "1w7smy0", "1w9gxtd", "1wuszdv", "1wy4eah", "1xfd2y5", "1xnas82", "1xrgf94", "1yckrtg", "1yrk5j", "2hflhz", "2lihhk", "2lqugf", "3hog67", "3l6cj6", "4qy3lq", "4xj5ud", "5hv42d", "5q7670", "5u45xc", "5u71jd", "5ymteo", "62eaaz", "6gr1wu", "6msxvu", "75e27q", "78e6x5", "79nbgd", "7e7bx9", "7ed913", "7nan5b", "7niicn", "7oild9", "7ojh14", "7q7lx", "87hzyr", "881fek", "88e8ok", "8g4x7b", "8jcygc", "8vkbhr", "8wgyu", "8x1a3q", "9oc6ud", "9os1f2", "9vwuhw", "a91hy1", "abmdfz", "ahlou1", "awmkjb", "b10ibl", "b1y7ef", "baoh4d", "boat1k", "bqfrye", "bsvb00", "bx5umu", "c2k524", "caj401", "cqygcl", "cy27rw", "d60mxh", "d6dzyy", "d8elqy", "ddodka", "dp5jdo", "dsiof3", "e29p8m", "e2ruxe", "ehdqyy", "ejm0lk", "et2djg", "f81pdw", "f8vu3b", "ghk24w", "gipn5", "gqod8i", "gt2f3v", "gystzz", "h08cs7", "h3i68k", "h8jqya", "h8n9ak", "hh0yrl", "htfl40", "i5sox7", "ih7w2", "iwaif2", "jk4ens", "jo3x3f", "jubph8", "k1g41w", "k67i9a", "kglhws", "kh3352", "kve858", "ljdi6r", "lkvq2z", "lmqf16", "medrhw", "mf185l", "mffv0d", "mlooq", "mn7i4j", "nfe5mr", "njxkij", "nv7gv", "nze2i1", "o4q4t8", "otx7g4", "p95ymt", "pg9mm9", "pj1nsu", "pji8k2", "pkpr5s", "pw1kwr", "qctjvl", "r3qx21", "rb1ixz", "rfrmao", "svd6ps", "t41okt", "tbxzih", "thk5ym", "u0moby", "ucwrth", "uyleuj", "v0dd22", "vhwall", "wds08q", "wnnk4o", "wo1f0o", "ws9ix8", "wxlszu", "xaeo39", "xhehqf", "yc0xgr", "ycbvqh", "ye4pkd", "ygte40", "z6k31h", "zz81pp"]) };
+const VO_NAME = { fr:'Alexandre', en:'George' };
+const VO_RIGHT = ["La bonne réponse :", "The right answer:", "La respuesta correcta:", "La risposta giusta:", "A resposta certa:", "Eyano ya malamu:", "Jibu sahihi:", "الإجابة الصحيحة:"];
+function voClean(t) { return String(t).replace(/[«»“”"|]/g, ' ').replace(/…/g, '.').replace(/\s*\n\s*/g, '. ').replace(/\s{2,}/g, ' ').trim(); }
+function voHash(t) { let h = 0x811c9dc5; const s = voClean(t); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
+const voAudio = new Audio(); voAudio.preload = 'auto';
+if (!loadJ('sj-vo1', false)) { voiceName = {}; saveJ('sj-voicename', voiceName); saveJ('sj-vo1', true); } // la nouvelle voix humaine devient le choix par défaut
+let voPausedByGame = false;
+function voReady() { const S = VO_HAVE[LANG]; return !!(S && S.size); }
+// la voix humaine passe en tête de la liste du menu
+{ const vl0 = voiceList; voiceList = function () { const L = vl0(); return voReady() ? [{ name:'★ ' + VO_NAME[LANG], lang:VOICE_LANG[LANG], vo:true }].concat(L) : L; }; }
+{ const sn0 = shortName; shortName = function (v) { return v && v.vo ? VO_NAME[LANG] : sn0(v); }; }
+{ const sp0 = speak; speak = function (txt) {
+  if (!voiceOn || muted || !txt) return;
+  const v = pickVoice(), h = voHash(txt);
+  if (v && v.vo && VO_HAVE[LANG] && VO_HAVE[LANG].has(h)) {
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+    try { voAudio.pause(); voAudio.src = 'vo/' + LANG + '/' + h + '.mp3'; voAudio.currentTime = 0; const pr = voAudio.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+    return;
+  }
+  try { voAudio.pause(); } catch (e) {}
+  sp0(txt);
+}; }
+{ const h0 = hush; hush = function () { h0(); try { voAudio.pause(); } catch (e) {} }; }
+{ const po0 = pauseOn, pf0 = pauseOff;
+  pauseOn = function () { const was = PAUSED; po0(); if (!was && PAUSED && !voAudio.paused) { voAudio.pause(); voPausedByGame = true; } };
+  pauseOff = function () { pf0(); if (voPausedByGame) { voPausedByGame = false; const pr = voAudio.play(); if (pr && pr.catch) pr.catch(() => {}); } };
+}
+{ const m0 = setMute; setMute = function (m) { m0(m); if (m) try { voAudio.pause(); } catch (e) {} }; }
+// quiz : les réponses ont un ordre fixe par question (varié d'une question à l'autre), pour que la voix enregistrée corresponde à l'écran
+const QZ_PERM = [[1, 2, 3], [2, 1, 3], [3, 1, 2], [2, 3, 1], [1, 3, 2], [3, 2, 1]];
+let quizLv = 0;
+{ const qg0 = quizGo; quizGo = function (lv, then) { quizLv = lv; return qg0(lv, then); }; }
+quizSetup = function () {
+  const q = quiz; q.order = QZ_PERM[(quizLv * 5 + q.qi * 2 + 1) % 6].slice(); q.sel = 0; q.done = false; q.t = 0; q.parts = L8(q.qs[q.qi]).split('|');
+  speak(q.parts[0] + ' ' + q.order.map((k, i) => (i + 1) + '. ' + q.parts[k] + '.').join(' '));
+};
 
 // ================== Lot 13 : pause et quitter ==================
 const UI13_ROWS = [
