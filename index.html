@@ -7966,6 +7966,50 @@ quizSetup = function () {
   speak(q.parts[0] + ' ' + q.order.map((k, i) => (i + 1) + '. ' + q.parts[k] + '.').join(' '));
 };
 
+// ================== Lot 16 : voix des combats finals (le géant accuse, le héros répond par des paroles de vie) ==================
+const VO_FIGHT = { fr:{ g:new Set(["fz3uny", "1mikcfl", "uzpp5n", "186vsc2", "1ge2kfw", "zxdzjv", "jls56i", "1azec89", "1kmbhs6", "1pbt7qz", "m0jx6f", "cv51sq", "nt58w7", "1ux1k9t", "p8eg86", "5b30tv", "4uex6j", "sx3nuj", "1rbplz5", "11x6zn0", "gshnvk", "1vcpd9h", "1hokilj", "rey7i1", "zehsxw", "17wdds1"]), v:new Set(["1c3uw8k", "1vaogxq", "1er49lh", "c7hk5w", "1wfjdxo", "xj80k4", "181d120", "178unua", "1n3a7tr", "16pi45o"]) }, en:{ g:new Set(["fz3uny", "1mikcfl", "uzpp5n", "186vsc2", "1ge2kfw", "zxdzjv", "jls56i", "1azec89", "1kmbhs6", "1pbt7qz", "m0jx6f", "cv51sq", "nt58w7", "1ux1k9t", "p8eg86", "5b30tv", "4uex6j", "sx3nuj", "1rbplz5", "11x6zn0", "gshnvk", "1vcpd9h", "1hokilj", "rey7i1", "zehsxw", "17wdds1"]), v:new Set(["1c3uw8k", "1vaogxq", "1er49lh", "c7hk5w", "1wfjdxo", "xj80k4", "181d120", "178unua", "1n3a7tr", "16pi45o"]) }, es:{ g:new Set(["fz3uny", "1mikcfl", "uzpp5n", "186vsc2", "1ge2kfw", "zxdzjv", "jls56i", "1azec89", "1kmbhs6", "1pbt7qz", "m0jx6f", "cv51sq", "nt58w7", "1ux1k9t", "p8eg86", "5b30tv", "4uex6j", "sx3nuj", "1rbplz5", "11x6zn0", "gshnvk", "1vcpd9h", "1hokilj", "rey7i1", "zehsxw", "17wdds1"]), v:new Set(["1c3uw8k", "1vaogxq", "1er49lh", "c7hk5w", "1wfjdxo", "xj80k4", "181d120", "178unua", "1n3a7tr", "16pi45o"]) } };
+const gAudio = new Audio(), hAudio = new Audio(); gAudio.preload = hAudio.preload = 'auto';
+let gQueue = [], gNext = 0, fightPaused = [];
+function fightOn() { return voiceOn && !muted && !!VO_FIGHT[LANG]; }
+function fightPlay(a, kind, txt) {
+  const S = VO_FIGHT[LANG], hh = voHash(txt);
+  if (!S || !S[kind].has(hh)) return false;
+  try { a.pause(); a.src = 'vo/' + LANG + '/' + kind + '/' + hh + '.mp3'; a.currentTime = 0; const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) { return false; }
+  return true;
+}
+function giantSay(txt) { // le géant ne parle pas par-dessus une parole de vie
+  if (!fightOn() || !hAudio.paused || !gAudio.paused || gQueue.length || Date.now() < gNext) return;
+  fightPlay(gAudio, 'g', txt);
+}
+function fightStop() { gQueue = []; fightPaused = []; try { gAudio.pause(); hAudio.pause(); } catch (e) {} }
+gAudio.addEventListener('ended', () => { gNext = Date.now() + 1200; if (gQueue.length && fightOn()) fightPlay(gAudio, 'g', gQueue.shift()); });
+function bossFight() { if (state !== 'play' && state !== 'talk') return null; const b = foes.find(f => f.boss); return b && !b.dead && b.talked && p && p.x > arenaX ? b : null; }
+{ const s0 = sfx; sfx = function (n) {
+  s0(n);
+  try {
+    if (n === 'lie' && bossFight() && lies.length) giantSay(lies[lies.length - 1].t);
+    else if (n === 'bless' && bossFight() && words.length && fightOn() && hAudio.paused) { // la parole de vie fait taire l'accusation
+      if (fightPlay(hAudio, 'v', words[words.length - 1].t)) { gQueue = []; try { gAudio.pause(); } catch (e) {} gNext = Date.now() + 1500; }
+    }
+  } catch (e) {}
+}; }
+{ const go0 = go; go = function (s) {
+  go0(s);
+  if (s === 'talk') {
+    fightStop(); const b = foes.find(f => f.boss); if (!b || !fightOn()) return;
+    const L = b.giant ? [b.taunt[0], b.taunt[1] + ' ' + b.taunt[2]] : [sel === 0 ? 'Si tu es le Fils de Dieu... ah ah ! Que viens-tu faire ici ? Je vais te détruire !' : 'Ah ah ! Un disciple de Jésus... Tu crois pouvoir me vaincre ? Je vais te détruire !'];
+    try { voAudio.pause(); } catch (e) {}
+    if (fightPlay(gAudio, 'g', L[0])) gQueue = L.slice(1);
+  } else if (s !== 'play') fightStop();
+}; }
+{ const dm0 = damageFoe; damageFoe = function (f, d) { const was = f && f.dead; dm0(f, d); if (f && f.boss && !was && f.dead) { gQueue = []; try { gAudio.pause(); } catch (e) {} } }; }
+{ const h0 = hush; hush = function () { h0(); fightStop(); }; }
+{ const m0 = setMute; setMute = function (m) { m0(m); if (m) fightStop(); }; }
+{ const po0 = pauseOn, pf0 = pauseOff;
+  pauseOn = function () { const was = PAUSED; po0(); if (!was && PAUSED) { fightPaused = [gAudio, hAudio].filter(a => !a.paused); fightPaused.forEach(a => a.pause()); } };
+  pauseOff = function () { pf0(); const L = fightPaused; fightPaused = []; L.forEach(a => { const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); }); };
+}
+
 // ================== Lot 13 : pause et quitter ==================
 const UI13_ROWS = [
   ["Pause", "Pause", "Pausa", "Pausa", "Pausa", "Kopema", "Pumzika", "استراحة"],
