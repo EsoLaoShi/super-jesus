@@ -376,7 +376,7 @@ const TR_TPL = [
   [/^Tous les démons sont chassés · \+(\d+) diamants !$/, ['All the demons are cast out · +{1} diamonds!', '¡Todos los demonios expulsados · +{1} diamantes!', 'Tutti i demoni sono scacciati · +{1} diamanti!', 'Todos os demônios foram expulsos · +{1} diamantes!', 'Milimo mabe nyonso ebenganami · diama +{1}!']],
   [/^(.+) : \+(\d+) anges$/, ['{t1}: +{2} angels', '{t1}: +{2} ángeles', '{t1}: +{2} angeli', '{t1}: +{2} anjos', '{t1}: banzelu +{2}']],
   [/^\+(\d+) anges$/, ['+{1} angels', '+{1} ángeles', '+{1} angeli', '+{1} anjos', '+{1} banzelu']],
-  [/^(\d+) niveaux : de la Galilée au Golgotha$/, ['{1} levels: from Galilee to Golgotha', '{1} niveles: de Galilea al Gólgota', '{1} livelli: dalla Galilea al Golgota', '{1} níveis: da Galileia ao Gólgota', 'Biteni {1}: uta Galilaya tii Golgota']],
+  [/^(\d+) niveaux : de la Galilée au tombeau vide$/, ['{1} levels: from Galilee to the empty tomb', '{1} niveles: de Galilea a la tumba vacía', '{1} livelli: dalla Galilea al sepolcro vuoto', '{1} níveis: da Galileia ao túmulo vazio', 'Biteni {1}: uta Galilaya tii lilita ya mpamba']],
   [/^Malades guéris : (\d+) \/ (\d+)  —  touche pour continuer$/, ['Sick healed: {1} / {2}  —  tap to continue', 'Enfermos sanados: {1} / {2}  —  toca para continuar', 'Malati guariti: {1} / {2}  —  tocca per continuare', 'Doentes curados: {1} / {2}  —  toque para continuar', 'Bato babiki: {1} / {2}  —  simba mpo na kokoba']],
   [/^Démons vaincus : (\d+) \/ (\d+)  —  touche pour continuer$/, ['Demons defeated: {1} / {2}  —  tap to continue', 'Demonios vencidos: {1} / {2}  —  toca para continuar', 'Demoni sconfitti: {1} / {2}  —  tocca per continuare', 'Demônios vencidos: {1} / {2}  —  toque para continuar', 'Milimo mabe elongami: {1} / {2}  —  simba mpo na kokoba']],
   [/^Prochain niveau : (.+)$/, ['Next level: {t1}', 'Próximo nivel: {t1}', 'Prossimo livello: {t1}', 'Próximo nível: {t1}', 'Eteni oyo ekolanda: {t1}']],
@@ -391,11 +391,11 @@ const TR_TPL = [
 ];
 // swahili : une table à part, même clé française
 const TR_SW = {"Jésus": "Yesu", "Moïse": "Musa", "Élie": "Eliya", "Ruth": "Ruthu", "Ève": "Hawa", "Halo divin · 6 vies": "Mwanga wa Mungu · maisha 6", "Saute très haut": "Anaruka juu sana", "Lumière puissante": "Nuru yenye nguvu", "Très rapide": "Mwepesi sana", "Double saut": "Kuruka mara mbili", "Costume 3 pièces : il plane": "Suti ya vipande 3: anaelea", "Bâton : frappe de loin": "Fimbo: anapiga kwa mbali", "Flamme dès le début": "Mwali tangu mwanzo", "Harpe : paroles rapides": "Kinubi: maneno ya haraka", "Chaque pierre : 2 anges": "Kila jiwe: malaika 2", "+1 vie à chaque niveau": "+1 maisha kila ngazi", "Rapide + double saut": "Mwepesi + kuruka mara mbili", "Cancer": "Saratani", "Grippe": "Mafua", "Tuberculose": "Kifua kikuu", "Surdité": "Uziwi", "Cécité": "Upofu", "Mutisme": "Ububu", "Asthme": "Pumu", "Diabète": "Kisukari", "Paludisme": "Malaria", "Parkinson": "Parkinson", "Alzheimer": "Alzheimer", "Rougeole": "Surua", "Varicelle": "Tetekuwanga", "Hépatite B": "Homa ya ini B", "Épilepsie": "Kifafa", "Psoriasis": "Psoriasis", "Choléra": "Kipindupindu", "Drépanocytose": "Selimundu", "Dépression": "Sonona", "Haine": "Chuki", "Colère": "Hasira", "Cupidité": "Uchoyo", "Mensonge": "Uongo", "Immoralité": "Uasherati", "Méchanceté": "Uovu", "Sorcellerie": "Uchawi", "Tristesse": "Huzuni", "Bêtise": "Upumbavu", "Excès": "Kupita kiasi", "Paresse": "Uvivu", "Rébellion": "Uasi", "Hypocrisie": "Unafiki", "Peur": "Hofu", "Doute": "Shaka", "Orgueil": "Kiburi", "Jalousie": "Wivu", "Honte": "Aibu", "Angoisse": "Wasiwasi", "Amertume": "Uchungu", "Convoitise": "Tamaa", "Médisance": "Masengenyo", "Vanité": "Majivuno", "Rancune": "Kinyongo", "Désespoir": "Kukata tamaa", "L'Accusateur": "Mshtaki", "Le Découragement": "Kuvunjika moyo", "La Condamnation": "Hukumu", "La Peur": "Hofu", "Le Chaos": "Vurugu", "L'Angoisse": "Wasiwasi", "Le Désespoir": "Kukata tamaa", "L'Orgueil": "Kiburi", "La Honte": "Aibu", "Le Doute": "Shaka", "La Convoitise": "Tamaa", "Père du mensonge": "Baba wa uongo", "Le Père du mensonge": "Baba wa uongo", "Lion": "Simba", "Lion calmé": "Simba ametulia", "La Galilée": "Galilaya", "Nazareth": "Nazareti", "Le Jourdain": "Mto Yordani", "Le désert de Judée": "Jangwa la Yudea", "Jéricho": "Yeriko", "Capharnaüm": "Kapernaumu", "Béthanie": "Bethania", "Jérusalem": "Yerusalemu", "La mer de Galilée": "Bahari ya Galilaya", "Marcher sur les eaux": "Kutembea juu ya maji", "La tempête": "Dhoruba", "La mer Rouge": "Bahari ya Shamu", "Le mont Carmel": "Mlima Karmeli", "Le mont Sinaï": "Mlima Sinai", "Le char de feu": "Gari la moto", "La fournaise ardente": "Tanuru la moto", "La fosse aux lions": "Tundu la simba", "Le jardin de Gethsémani": "Bustani ya Gethsemane", "Le mont des Oliviers": "Mlima wa Mizeituni", "La Pentecôte": "Pentekoste", "Le désert de la tentation": "Jangwa la majaribu", "La vallée des ténèbres": "Bonde la giza", "Le Golgotha": "Golgotha", "Guéris les malades !": "Waponye wagonjwa!", "Le village de Jésus : guéris les malades !": "Kijiji cha Yesu: waponye wagonjwa!", "Guéris les malades au bord du fleuve !": "Waponye wagonjwa kando ya mto!", "Monte sur le char de feu et guéris les malades !": "Panda gari la moto na uwaponye wagonjwa!", "Au bord du lac : le char de feu t'attend !": "Kando ya ziwa: gari la moto linakusubiri!", "Chez Lazare : guéris les malades !": "Nyumbani kwa Lazaro: waponye wagonjwa!", "Chasse les démons !": "Fukuza mapepo!", "Marche sur le lac, mais ne t'arrête pas : n'aie pas peur !": "Tembea juu ya ziwa, lakini usisimame: usiogope!", "Approche-toi : la mer s'ouvre devant toi !": "Sogea karibu: bahari inafunguka mbele yako!", "Le feu tombe du ciel : prends le char de feu !": "Moto unashuka kutoka mbinguni: panda gari la moto!", "Renverse les idoles : chasse les démons !": "Angusha sanamu: fukuza mapepo!", "Comme Élie, file vers le ciel sur le char de feu !": "Kama Eliya, paa mbinguni kwa gari la moto!", "Évite les jets de feu… sauf si ta flamme est grande !": "Epuka miali ya moto… isipokuwa mwali wako ni mkubwa!", "Les lions ne se battent pas : calme-les par une parole (B) !": "Simba hawapigani: watulize kwa neno (B)!", "Veille et prie : chasse les démons !": "Kesha na uombe: fukuza mapepo!", "Le vent souffle : attrape les langues de feu !": "Upepo unavuma: shika ndimi za moto!", "Résiste au mensonge : chasse les démons !": "Pinga uongo: fukuza mapepo!", "Les démons reviennent : le char de feu t'aide !": "Mapepo yanarudi: gari la moto linakusaidia!", "Triomphe du Père du mensonge !": "Mshinde baba wa uongo!", "CHOISIS TON SERVITEUR": "CHAGUA MTUMISHI WAKO", "Flèches pour choisir, Espace ou Entrée pour jouer — ou touche un serviteur, puis touche-le encore": "Mishale kuchagua, Space au Enter kucheza — au gusa mtumishi, kisha umguse tena", "Appuie sur une touche pour choisir ton serviteur": "Bonyeza kitufe kuchagua mtumishi wako", "Chaque pierre fait venir des anges :": "Kila jiwe linaleta malaika:", "Pierre d'or": "Jiwe la dhahabu", "Émeraude": "Zumaridi", "Diamant bleu": "Almasi ya buluu", "Améthyste": "Amethisto", "Diamant rouge": "Almasi nyekundu", "Diamant de gloire": "Almasi ya utukufu", "+1 ange": "+1 malaika", "Flamme": "Mwali", "Courage": "Ujasiri", "Char de feu": "Gari la moto", "NIVEAU TERMINÉ !": "NGAZI IMEKAMILIKA!", "PARTIE TERMINÉE": "MCHEZO UMEKWISHA", "Appuie sur une touche pour recommencer ce niveau": "Bonyeza kitufe kuanza ngazi hii upya", "VICTOIRE !": "USHINDI!", "Touche pour rejouer": "Gusa kucheza tena", "Si tu es le Fils de Dieu... ah ah !": "Kama wewe ni Mwana wa Mungu... ha ha!", "Ah ah ! Un disciple de Jésus...": "Ha ha! Mwanafunzi wa Yesu...", "Que viens-tu faire ici ?": "Umekuja kufanya nini hapa?", "Tu crois pouvoir me vaincre ?": "Unadhani unaweza kunishinda?", "Je vais te détruire !": "Nitakuangamiza!", "Tu ne passeras pas !": "Hutapita!", "Écoute ce que je dis de toi...": "Sikiliza ninachosema juu yako...", "Appuie sur une touche ou touche l’écran": "Bonyeza kitufe au gusa skrini", "Réponds avec des paroles de vie : touche B ou 💬": "Jibu kwa maneno ya uzima: bonyeza B au 💬", "B ou 💬 : paroles de vie": "B au 💬: maneno ya uzima", "Faux !": "Uongo!", "Tes anges s'envolent...": "Malaika wako wanaruka mbali...", "Il faut 100 anges pour une pluie de foudre": "Unahitaji malaika 100 kwa mvua ya radi", "Pluie de foudre et de feu !": "Mvua ya radi na moto!", "Le lion se couche": "Simba analala chini", "Guéri !": "Amepona!", "Vaincu !": "Ameshindwa!", "Le char de feu s'envole !": "Gari la moto linapaa!", "Le char remonte au ciel": "Gari linarudi mbinguni", "La mer s'ouvre !": "Bahari inafunguka!", "N'aie pas peur : avance !": "Usiogope: songa mbele!", "Le doute… tu coules !": "Shaka… unazama!", "Char de feu !": "Gari la moto!", "+1 vie": "+1 maisha", "Le feu ne te brûle pas !": "Moto haukuunguzi!", "Le vent souffle → !": "Upepo unavuma →!", "← Le vent souffle !": "← Upepo unavuma!", "Parle-lui : touche B": "Ongea naye: bonyeza B", "Langue de feu : la flamme grandit !": "Ulimi wa moto: mwali unakua!", "La flamme grandit !": "Mwali unakua!", "Flamme ardente !": "Mwali mkali!", "Pas d'ange : ramasse des pierres d'or": "Hakuna malaika: okota mawe ya dhahabu", "Dieu ne t'aime pas": "Mungu hakupendi", "Tu es seul": "Uko peke yako", "Tu n'y arriveras pas": "Hutaweza", "Personne ne te pardonnera": "Hakuna atakayekusamehe", "Tu ne vaux rien": "Huna thamani", "Abandonne !": "Kata tamaa!", "Tu es méchant": "Wewe ni mbaya", "Tu es nul": "Wewe si kitu", "Personne ne t'aime": "Hakuna anayekupenda", "Tu as échoué": "Umeshindwa", "Tu ne changeras jamais": "Hutabadilika kamwe", "Tu es coupable": "Una hatia", "Je suis aimé": "Ninapendwa", "Je marche avec Dieu": "Ninatembea na Mungu", "Je suis pardonné": "Nimesamehewa", "Je suis béni": "Nimebarikiwa", "Je crois que tout est possible": "Naamini yote yanawezekana", "Je suis enfant de Dieu": "Mimi ni mtoto wa Mungu", "Je ne suis pas seul": "Siko peke yangu", "Je peux tout par Christ": "Nayaweza yote katika Kristo", "J'ai la paix de Dieu": "Nina amani ya Mungu", "Je suis fortifié": "Nimetiwa nguvu", "Courage !": "Jipe moyo!", "Sois fort et courageux !": "Uwe hodari na moyo wa ushujaa!", "Ne crains rien": "Usiogope chochote", "Je suis avec toi": "Niko pamoja nawe", "Tu vas y arriver !": "Utaweza!", "Dieu combat pour toi": "Mungu anakupigania", "Lève-toi et brille !": "Inuka, uangaze!", "Tu es plus que vainqueur": "Wewe ni zaidi ya mshindi", "Va avec la force que tu as": "Enenda kwa nguvu ulizo nazo", "Rien ne t'est impossible": "Hakuna lisilowezekana kwako", "Amour": "Upendo", "Joie": "Furaha", "Paix": "Amani", "Patience": "Uvumilivu", "Bonté": "Wema", "Bienveillance": "Fadhili", "Fidélité": "Uaminifu", "Douceur": "Upole", "Maîtrise de soi": "Kiasi", "Plein écran": "Skrini nzima", "Son (M)": "Sauti (M)", "Son coupé (M)": "Sauti imezimwa (M)", "Tourne ton téléphone<br>en mode paysage pour jouer": "Geuza simu yako<br>ilale ili ucheze", "Flèches ou A/D : avancer · Espace ou Haut : sauter · X : main de lumière · B : parole de vie · C : lancer un ange · V : pluie de foudre (une par tranche de 100 anges). Attrape les paroles d'encouragement : anges dorés, boules de feu et paroles plus grosses ! Sur le char de feu, saute 2 fois pour voler. Ramasse les pierres précieuses : or +1 ange, émeraude +3, diamant bleu +5, améthyste +10, diamant rouge +25, diamant de gloire +50 ! Dans certains niveaux, touche le char de feu pour monter dessus.": "Mishale au A/D: songa · Space au Juu: ruka · X: mkono wa nuru · B: neno la uzima · C: rusha malaika · V: mvua ya radi (moja kwa kila malaika 100). Shika maneno ya kutia moyo: malaika wa dhahabu, mipira mikubwa ya moto na maneno makubwa zaidi! Ukiwa kwenye gari la moto, ruka mara 2 ili kupaa. Okota mawe ya thamani: dhahabu +1 malaika, zumaridi +3, almasi ya buluu +5, amethisto +10, almasi nyekundu +25, almasi ya utukufu +50! Katika ngazi fulani, gusa gari la moto ili kulipanda."};
-const TPL_SW = ["“{t1}”", "+5 malaika wa dhahabu · ujasiri {1}/5", "Malaika {1}: mvua ya radi iko tayari! (V ⚡)", "Malaika {1}: kiwango cha juu!", "Almasi +{1} · malaika +3!", "Almasi +{1}!", "Wagonjwa wote wamepona · almasi +{1}!", "Mapepo yote yamefukuzwa · almasi +{1}!", "{t1}: malaika +{2}", "Malaika +{1}", "Ngazi {1}: kutoka Galilaya hadi Golgotha", "Wagonjwa waliopona: {1} / {2}  —  gusa kuendelea", "Mapepo yaliyoshindwa: {1} / {2}  —  gusa kuendelea", "Ngazi inayofuata: {t1}", "Baba wa uongo ameshindwa! Pointi: {1}", "Pointi: {1}", "Waliopona: {1} / {2}", "Walioshindwa: {1} / {2}", "⚡ Radi × {1}{2}", "{1}. {t2}", "Mimi ni {t1}!", "{t1}!"];
+const TPL_SW = ["“{t1}”", "+5 malaika wa dhahabu · ujasiri {1}/5", "Malaika {1}: mvua ya radi iko tayari! (V ⚡)", "Malaika {1}: kiwango cha juu!", "Almasi +{1} · malaika +3!", "Almasi +{1}!", "Wagonjwa wote wamepona · almasi +{1}!", "Mapepo yote yamefukuzwa · almasi +{1}!", "{t1}: malaika +{2}", "Malaika +{1}", "Ngazi {1}: kutoka Galilaya hadi kaburi tupu", "Wagonjwa waliopona: {1} / {2}  —  gusa kuendelea", "Mapepo yaliyoshindwa: {1} / {2}  —  gusa kuendelea", "Ngazi inayofuata: {t1}", "Baba wa uongo ameshindwa! Pointi: {1}", "Pointi: {1}", "Waliopona: {1} / {2}", "Walioshindwa: {1} / {2}", "⚡ Radi × {1}{2}", "{1}. {t2}", "Mimi ni {t1}!", "{t1}!"];
 TR_TPL.forEach((t, i) => t[1].push(TPL_SW[i]));
 // arabe : une table à part, même clé française (s'écrit de droite à gauche)
 const TR_AR = {"Jésus": "يسوع", "Moïse": "موسى", "Élie": "إيليا", "Ruth": "راعوث", "Ève": "حواء", "David": "داود", "Halo divin · 6 vies": "هالة إلهية · 6 أرواح", "Saute très haut": "تقفز عاليًا جدًا", "Lumière puissante": "نور قوي", "Très rapide": "سريع جدًا", "Double saut": "قفزة مزدوجة", "Costume 3 pièces : il plane": "بدلة من 3 قطع: يحلّق", "Bâton : frappe de loin": "عصا: يضرب من بعيد", "Flamme dès le début": "لهب منذ البداية", "Harpe : paroles rapides": "قيثارة: كلمات سريعة", "Chaque pierre : 2 anges": "كل حجر: ملاكان", "+1 vie à chaque niveau": "+1 حياة في كل مرحلة", "Rapide + double saut": "سريعة + قفزة مزدوجة", "Cancer": "السرطان", "Grippe": "الإنفلونزا", "Tuberculose": "السل", "Surdité": "الصمم", "Cécité": "العمى", "Mutisme": "البكم", "Asthme": "الربو", "Diabète": "السكري", "Paludisme": "الملاريا", "Parkinson": "باركنسون", "Alzheimer": "ألزهايمر", "Rougeole": "الحصبة", "Varicelle": "جدري الماء", "Hépatite B": "التهاب الكبد B", "Épilepsie": "الصرع", "Psoriasis": "الصدفية", "Choléra": "الكوليرا", "Drépanocytose": "فقر الدم المنجلي", "Dépression": "الاكتئاب", "Haine": "الكراهية", "Colère": "الغضب", "Cupidité": "الجشع", "Mensonge": "الكذب", "Immoralité": "الفجور", "Méchanceté": "الشر", "Sorcellerie": "السحر", "Tristesse": "الحزن", "Bêtise": "الحماقة", "Excès": "الإفراط", "Paresse": "الكسل", "Rébellion": "التمرد", "Hypocrisie": "النفاق", "Peur": "الخوف", "Doute": "الشك", "Orgueil": "الكبرياء", "Jalousie": "الغيرة", "Honte": "العار", "Angoisse": "القلق", "Amertume": "المرارة", "Convoitise": "الطمع", "Médisance": "النميمة", "Vanité": "الغرور", "Rancune": "الحقد", "Désespoir": "اليأس", "L'Accusateur": "المشتكي", "Le Découragement": "الإحباط", "La Condamnation": "الدينونة", "La Peur": "الخوف", "Le Chaos": "الفوضى", "L'Angoisse": "القلق", "Le Désespoir": "اليأس", "L'Orgueil": "الكبرياء", "La Honte": "العار", "Le Doute": "الشك", "La Convoitise": "الطمع", "Père du mensonge": "أبو الكذب", "Le Père du mensonge": "أبو الكذب", "Lion": "أسد", "Lion calmé": "أسد هادئ", "La Galilée": "الجليل", "Nazareth": "الناصرة", "Le Jourdain": "نهر الأردن", "Le désert de Judée": "برية اليهودية", "Jéricho": "أريحا", "Capharnaüm": "كفرناحوم", "Béthanie": "بيت عنيا", "Jérusalem": "أورشليم", "La mer de Galilée": "بحر الجليل", "Marcher sur les eaux": "المشي على الماء", "La tempête": "العاصفة", "La mer Rouge": "البحر الأحمر", "Le mont Carmel": "جبل الكرمل", "Le mont Sinaï": "جبل سيناء", "Le char de feu": "مركبة النار", "La fournaise ardente": "أتون النار", "La fosse aux lions": "جب الأسود", "Le jardin de Gethsémani": "بستان جثسيماني", "Le mont des Oliviers": "جبل الزيتون", "La Pentecôte": "يوم الخمسين", "Le désert de la tentation": "برية التجربة", "La vallée des ténèbres": "وادي الظلمة", "Le Golgotha": "الجلجثة", "Guéris les malades !": "اشفِ المرضى!", "Le village de Jésus : guéris les malades !": "قرية يسوع: اشفِ المرضى!", "Guéris les malades au bord du fleuve !": "اشفِ المرضى عند ضفة النهر!", "Monte sur le char de feu et guéris les malades !": "اركب مركبة النار واشفِ المرضى!", "Au bord du lac : le char de feu t'attend !": "عند البحيرة: مركبة النار تنتظرك!", "Chez Lazare : guéris les malades !": "في بيت لعازر: اشفِ المرضى!", "Chasse les démons !": "اطرد الشياطين!", "Marche sur le lac, mais ne t'arrête pas : n'aie pas peur !": "امشِ على البحيرة، لكن لا تتوقف: لا تخف!", "Approche-toi : la mer s'ouvre devant toi !": "اقترب: البحر ينشق أمامك!", "Le feu tombe du ciel : prends le char de feu !": "النار تنزل من السماء: اركب مركبة النار!", "Renverse les idoles : chasse les démons !": "حطّم الأصنام: اطرد الشياطين!", "Comme Élie, file vers le ciel sur le char de feu !": "مثل إيليا، اصعد إلى السماء على مركبة النار!", "Évite les jets de feu… sauf si ta flamme est grande !": "تجنّب ألسنة النار… إلا إذا كان لهبك كبيرًا!", "Les lions ne se battent pas : calme-les par une parole (B) !": "الأسود لا تقاتل: هدّئها بكلمة (B)!", "Veille et prie : chasse les démons !": "اسهر وصلِّ: اطرد الشياطين!", "Le vent souffle : attrape les langues de feu !": "الريح تهب: التقط ألسنة النار!", "Résiste au mensonge : chasse les démons !": "قاوم الكذب: اطرد الشياطين!", "Les démons reviennent : le char de feu t'aide !": "الشياطين تعود: مركبة النار تساعدك!", "Triomphe du Père du mensonge !": "انتصر على أبي الكذب!", "CHOISIS TON SERVITEUR": "اختر خادمك", "Flèches pour choisir, Espace ou Entrée pour jouer — ou touche un serviteur, puis touche-le encore": "الأسهم للاختيار، المسافة أو Enter للعب — أو المس خادمًا ثم المسه مرة أخرى", "Appuie sur une touche pour choisir ton serviteur": "اضغط على أي زر لاختيار خادمك", "Chaque pierre fait venir des anges :": "كل حجر يجلب ملائكة:", "Pierre d'or": "حجر ذهبي", "Émeraude": "زمرد", "Diamant bleu": "ماسة زرقاء", "Améthyste": "جمشت", "Diamant rouge": "ماسة حمراء", "Diamant de gloire": "ماسة المجد", "+1 ange": "+1 ملاك", "Flamme": "اللهب", "Courage": "الشجاعة", "Char de feu": "مركبة النار", "NIVEAU TERMINÉ !": "اكتملت المرحلة!", "PARTIE TERMINÉE": "انتهت اللعبة", "Appuie sur une touche pour recommencer ce niveau": "اضغط على أي زر لإعادة هذه المرحلة", "VICTOIRE !": "النصر!", "Touche pour rejouer": "المس للعب من جديد", "Si tu es le Fils de Dieu... ah ah !": "إن كنت ابن الله... ها ها!", "Ah ah ! Un disciple de Jésus...": "ها ها! تلميذ ليسوع...", "Que viens-tu faire ici ?": "ماذا جئت تفعل هنا؟", "Tu crois pouvoir me vaincre ?": "أتظن أنك تستطيع هزيمتي؟", "Je vais te détruire !": "سأدمرك!", "Tu ne passeras pas !": "لن تعبر!", "Écoute ce que je dis de toi...": "اسمع ما أقوله عنك...", "Appuie sur une touche ou touche l’écran": "اضغط على زر أو المس الشاشة", "Réponds avec des paroles de vie : touche B ou 💬": "أجب بكلمات الحياة: اضغط B أو 💬", "B ou 💬 : paroles de vie": "B أو 💬: كلمات الحياة", "Faux !": "كذب!", "Tes anges s'envolent...": "ملائكتك تطير بعيدًا...", "Il faut 100 anges pour une pluie de foudre": "تحتاج إلى 100 ملاك لمطر البرق", "Pluie de foudre et de feu !": "مطر من البرق والنار!", "Le lion se couche": "الأسد يربض", "Guéri !": "شُفي!", "Vaincu !": "هُزم!", "Le char de feu s'envole !": "مركبة النار تطير!", "Le char remonte au ciel": "المركبة تعود إلى السماء", "La mer s'ouvre !": "البحر ينشق!", "N'aie pas peur : avance !": "لا تخف: تقدّم!", "Le doute… tu coules !": "الشك… أنت تغرق!", "Char de feu !": "مركبة النار!", "+1 vie": "+1 حياة", "Le feu ne te brûle pas !": "النار لا تحرقك!", "Le vent souffle → !": "الريح تهب →!", "← Le vent souffle !": "← الريح تهب!", "Parle-lui : touche B": "كلّمه: اضغط B", "Langue de feu : la flamme grandit !": "لسان من نار: اللهب يكبر!", "La flamme grandit !": "اللهب يكبر!", "Flamme ardente !": "لهب متقد!", "Pas d'ange : ramasse des pierres d'or": "لا ملائكة: اجمع الأحجار الذهبية", "Dieu ne t'aime pas": "الله لا يحبك", "Tu es seul": "أنت وحيد", "Tu n'y arriveras pas": "لن تنجح", "Personne ne te pardonnera": "لن يغفر لك أحد", "Tu ne vaux rien": "أنت لا تساوي شيئًا", "Abandonne !": "استسلم!", "Tu es méchant": "أنت شرير", "Tu es nul": "أنت فاشل", "Personne ne t'aime": "لا أحد يحبك", "Tu as échoué": "لقد فشلت", "Tu ne changeras jamais": "لن تتغير أبدًا", "Tu es coupable": "أنت مذنب", "Je suis aimé": "أنا محبوب", "Je marche avec Dieu": "أنا أسير مع الله", "Je suis pardonné": "خطاياي مغفورة", "Je suis béni": "أنا مبارك", "Je crois que tout est possible": "أؤمن أن كل شيء مستطاع", "Je suis enfant de Dieu": "أنا من أولاد الله", "Je ne suis pas seul": "لست وحدي", "Je peux tout par Christ": "أستطيع كل شيء في المسيح", "J'ai la paix de Dieu": "عندي سلام الله", "Je suis fortifié": "الرب يقوّيني", "Courage !": "تشجّع!", "Sois fort et courageux !": "تقوَّ وتشجّع!", "Ne crains rien": "لا تخف شيئًا", "Je suis avec toi": "أنا معك", "Tu vas y arriver !": "ستنجح!", "Dieu combat pour toi": "الله يحارب عنك", "Lève-toi et brille !": "قم واستنر!", "Tu es plus que vainqueur": "أنت أعظم من منتصر", "Va avec la force que tu as": "اذهب بقوتك هذه", "Rien ne t'est impossible": "لا شيء مستحيل عليك", "Amour": "محبة", "Joie": "فرح", "Paix": "سلام", "Patience": "طول أناة", "Bonté": "صلاح", "Bienveillance": "لطف", "Fidélité": "أمانة", "Douceur": "وداعة", "Maîtrise de soi": "ضبط النفس", "Plein écran": "ملء الشاشة", "Son (M)": "الصوت (M)", "Son coupé (M)": "الصوت مكتوم (M)", "Tourne ton téléphone<br>en mode paysage pour jouer": "أدر هاتفك<br>بشكل أفقي لتلعب", "Flèches ou A/D : avancer · Espace ou Haut : sauter · X : main de lumière · B : parole de vie · C : lancer un ange · V : pluie de foudre (une par tranche de 100 anges). Attrape les paroles d'encouragement : anges dorés, boules de feu et paroles plus grosses ! Sur le char de feu, saute 2 fois pour voler. Ramasse les pierres précieuses : or +1 ange, émeraude +3, diamant bleu +5, améthyste +10, diamant rouge +25, diamant de gloire +50 ! Dans certains niveaux, touche le char de feu pour monter dessus.": "الأسهم أو A/D: التقدم · المسافة أو الأعلى: القفز · X: يد النور · B: كلمة الحياة · C: إطلاق ملاك · V: مطر البرق (واحد لكل 100 ملاك). التقط كلمات التشجيع: ملائكة ذهبية، كرات نار أكبر وكلمات أكبر! على مركبة النار، اقفز مرتين لتطير. اجمع الأحجار الكريمة: الذهب +1 ملاك، الزمرد +3، الماسة الزرقاء +5، الجمشت +10، الماسة الحمراء +25، ماسة المجد +50! في بعض المراحل، المس مركبة النار لتركبها."};
-const TPL_AR = ["«{t1}»", "+5 ملائكة ذهبية · الشجاعة {1}/5", "{1} ملاك: مطر البرق جاهز! (V ⚡)", "{1} ملاك: الحد الأقصى!", "+{1} ماسة · +3 ملائكة!", "+{1} ماسة!", "شُفي كل المرضى · +{1} ماسة!", "طُرد كل الشياطين · +{1} ماسة!", "{t1}: +{2} ملاك", "+{1} ملاك", "{1} مرحلة: من الجليل إلى الجلجثة", "المرضى الذين شُفوا: {1} / {2}  —  المس للمتابعة", "الشياطين المهزومة: {1} / {2}  —  المس للمتابعة", "المرحلة التالية: {t1}", "هُزم أبو الكذب! النقاط: {1}", "النقاط: {1}", "شُفي: {1} / {2}", "هُزم: {1} / {2}", "⚡ البرق × {1}{2}", "{1}. {t2}", "أنا {t1}!", "{t1}!"];
+const TPL_AR = ["«{t1}»", "+5 ملائكة ذهبية · الشجاعة {1}/5", "{1} ملاك: مطر البرق جاهز! (V ⚡)", "{1} ملاك: الحد الأقصى!", "+{1} ماسة · +3 ملائكة!", "+{1} ماسة!", "شُفي كل المرضى · +{1} ماسة!", "طُرد كل الشياطين · +{1} ماسة!", "{t1}: +{2} ملاك", "+{1} ملاك", "{1} مرحلة: من الجليل إلى القبر الفارغ", "المرضى الذين شُفوا: {1} / {2}  —  المس للمتابعة", "الشياطين المهزومة: {1} / {2}  —  المس للمتابعة", "المرحلة التالية: {t1}", "هُزم أبو الكذب! النقاط: {1}", "النقاط: {1}", "شُفي: {1} / {2}", "هُزم: {1} / {2}", "⚡ البرق × {1}{2}", "{1}. {t2}", "أنا {t1}!", "{t1}!"];
 TR_TPL.forEach((t, i) => t[1].push(TPL_AR[i]));
 // messages de la bataille finale : [fr, en, es, it, pt, ln, sw, ar]
 for (const r of [
@@ -2125,6 +2125,82 @@ const VICTORY = {
   ar:["النصر على {X}!", "{X}: لا سلطان بعد الآن!", "يسوع انتصر على {X}!", "انطرد {X}!"],
   sw:["{X} ameshindwa!", "{X} hana nguvu tena!", "{X} amefukuzwa!", "Yesu amemshinda {X}!"]
 };
+// ---------- Lot 17 : textes des huit nouveaux niveaux (fr, en, es, it, pt, ln, sw, ar) ----------
+const TR17 = [
+  ["Les pains et les poissons", "The loaves and the fishes", "Los panes y los peces", "I pani e i pesci", "Os pães e os peixes", "Mampa mpe mbisi", "Mikate na samaki", "الخبز والسمك"],
+  ["Ramasse les pains et nourris la foule !", "Pick up the bread and feed the crowd!", "¡Recoge los panes y alimenta a la multitud!", "Raccogli i pani e sfama la folla!", "Pegue os pães e alimente a multidão!", "Lokota mampa mpe leisa ebele ya bato!", "Okota mikate na ulishe umati!", "اجمع الخبز وأطعم الجموع!"],
+  ["Le bon Samaritain", "The Good Samaritan", "El buen samaritano", "Il buon Samaritano", "O bom samaritano", "Mosamaria ya malamu", "Msamaria mwema", "السامري الصالح"],
+  ["Porte le blessé jusqu'à l'auberge !", "Carry the wounded man to the inn!", "¡Lleva al herido hasta la posada!", "Porta il ferito fino alla locanda!", "Leve o ferido até a hospedaria!", "Memá moto ya mpota tii na ndako ya bapaya!", "Mbebe aliyejeruhiwa hadi nyumba ya wageni!", "احمل الجريح إلى الفندق!"],
+  ["La brebis perdue", "The lost sheep", "La oveja perdida", "La pecora smarrita", "A ovelha perdida", "Mpata oyo ebungaki", "Kondoo aliyepotea", "الخروف الضال"],
+  ["Cherche la brebis perdue et ramène-la !", "Find the lost sheep and bring it back!", "¡Busca la oveja perdida y tráela de vuelta!", "Cerca la pecora smarrita e riportala!", "Procure a ovelha perdida e traga-a de volta!", "Luka mpata oyo ebungaki mpe zongisa yango!", "Mtafute kondoo aliyepotea umrudishe!", "ابحث عن الخروف الضال وأعده!"],
+  ["L'arche de Noé", "Noah's Ark", "El arca de Noé", "L'arca di Noè", "A arca de Noé", "Masuwa ya Noa", "Safina ya Nuhu", "سفينة نوح"],
+  ["Les eaux montent : reste en hauteur !", "The waters are rising: stay up high!", "Las aguas suben: ¡quédate en lo alto!", "Le acque salgono: resta in alto!", "As águas sobem: fique no alto!", "Mai ezali komata: vánda na likoló!", "Maji yanapanda: kaa juu!", "المياه ترتفع: ابقَ في الأعلى!"],
+  ["La tour de Babel", "The Tower of Babel", "La torre de Babel", "La torre di Babele", "A torre de Babel", "Ndako molai ya Babele", "Mnara wa Babeli", "برج بابل"],
+  ["Escalade les tours… et les langues se mélangent !", "Climb the towers... and the languages get mixed up!", "¡Escala las torres... y las lenguas se mezclan!", "Scala le torri... e le lingue si mescolano!", "Escale as torres... e as línguas se misturam!", "Matá na bandako milai... mpe minoko ekosangana!", "Panda minara... na lugha zinachanganyika!", "تسلّق الأبراج... فتختلط اللغات!"],
+  ["David et Goliath", "David and Goliath", "David y Goliat", "Davide e Golia", "Davi e Golias", "Davidi na Goliati", "Daudi na Goliathi", "داود وجليات"],
+  ["Ramasse 5 pierres et lance-les sur le géant (X) !", "Pick up 5 stones and throw them at the giant (X)!", "¡Recoge 5 piedras y lánzalas al gigante (X)!", "Raccogli 5 pietre e lanciale contro il gigante (X)!", "Pegue 5 pedras e atire-as no gigante (X)!", "Lokota mabanga 5 mpe bwákela yango moto monene (X)!", "Okota mawe 5 uyarushe kwa jitu (X)!", "اجمع 5 حجارة وارمها على العملاق (X)!"],
+  ["Jonas et la baleine", "Jonah and the whale", "Jonás y la ballena", "Giona e la balena", "Jonas e a baleia", "Yona na mbisi monene", "Yona na nyangumi", "يونان والحوت"],
+  ["Sous la mer : appuie sur Sauter pour nager !", "Under the sea: press Jump to swim!", "Bajo el mar: ¡pulsa Saltar para nadar!", "Sotto il mare: premi Salta per nuotare!", "Debaixo do mar: aperte Pular para nadar!", "Na nse ya mai: finá Pumbwa mpo na kobeta mai!", "Chini ya bahari: bonyeza Ruka ili kuogelea!", "تحت البحر: اضغط قفز لتسبح!"],
+  ["Le tombeau vide", "The empty tomb", "La tumba vacía", "Il sepolcro vuoto", "O túmulo vazio", "Lilita ya mpamba", "Kaburi tupu", "القبر الفارغ"],
+  ["Il est vivant ! Pousse la pierre du tombeau !", "He is alive! Push the stone of the tomb!", "¡Está vivo! ¡Empuja la piedra de la tumba!", "È vivo! Spingi la pietra del sepolcro!", "Ele está vivo! Empurre a pedra do túmulo!", "Azali na bomoi! Pusá libanga ya lilita!", "Yu hai! Sukuma jiwe la kaburi!", "إنه حيّ! ادفع حجر القبر!"],
+  ["Pains", "Bread", "Panes", "Pani", "Pães", "Mampa", "Mikate", "خبز"],
+  ["Nourris", "Fed", "Alimentados", "Sfamati", "Alimentados", "Baleísami", "Walioshiba", "شبعوا"],
+  ["Merci !", "Thank you!", "¡Gracias!", "Grazie!", "Obrigado!", "Matondo!", "Asante!", "شكرًا!"],
+  ["Tous ont mangé à leur faim ! (Mc 6:42)", "They all ate and were filled! (Mk 6:42)", "¡Todos comieron y se saciaron! (Mc 6:42)", "Tutti mangiarono a sazietà! (Mc 6:42)", "Todos comeram e ficaram satisfeitos! (Mc 6:42)", "Bato nyonso balyaki mpe batondaki! (Mk 6:42)", "Wote walikula wakashiba! (Mk 6:42)", "أكل الجميع وشبعوا! (مر 6:42)"],
+  ["Ramasse du pain d'abord !", "Pick up some bread first!", "¡Primero recoge pan!", "Prima raccogli del pane!", "Pegue pão primeiro!", "Lokota mampa liboso!", "Okota mkate kwanza!", "اجمع الخبز أولًا!"],
+  ["Le blessé", "The wounded man", "El herido", "Il ferito", "O ferido", "Moto ya mpota", "Aliyejeruhiwa", "الجريح"],
+  ["Tu portes le blessé : tu sautes moins haut", "You carry the wounded man: you jump lower", "Llevas al herido: saltas menos alto", "Porti il ferito: salti meno in alto", "Você leva o ferido: pula mais baixo", "Omemi moto ya mpota: opumbwaka mingi te", "Unambeba aliyejeruhiwa: unaruka chini zaidi", "تحمل الجريح: تقفز أقل ارتفاعًا"],
+  ["Prends soin de lui ! (Lc 10:35)", "Take care of him! (Lk 10:35)", "¡Cuida de él! (Lc 10:35)", "Prenditi cura di lui! (Lc 10:35)", "Cuide dele! (Lc 10:35)", "Sálisa ye malamu! (Lk 10:35)", "Mtunze! (Lk 10:35)", "اعتنِ به! (لو 10:35)"],
+  ["Tu as oublié le blessé !", "You forgot the wounded man!", "¡Olvidaste al herido!", "Hai dimenticato il ferito!", "Você esqueceu o ferido!", "Obosani moto ya mpota!", "Umemsahau aliyejeruhiwa!", "لقد نسيت الجريح!"],
+  ["Blessé : à porter", "Wounded man: carry him", "Herido: llévalo", "Ferito: portalo", "Ferido: leve-o", "Moto ya mpota: memá ye", "Aliyejeruhiwa: mbebe", "الجريح: احمله"],
+  ["Blessé : porté", "Wounded man: carried", "Herido: llevado", "Ferito: portato", "Ferido: carregado", "Moto ya mpota: amemami", "Aliyejeruhiwa: amebebwa", "الجريح: محمول"],
+  ["Blessé : soigné ✓", "Wounded man: cared for ✓", "Herido: atendido ✓", "Ferito: curato ✓", "Ferido: cuidado ✓", "Moto ya mpota: asalisami ✓", "Aliyejeruhiwa: ametunzwa ✓", "الجريح: تمت العناية به ✓"],
+  ["Auberge", "Inn", "Posada", "Locanda", "Hospedaria", "Ndako ya bapaya", "Nyumba ya wageni", "فندق"],
+  ["Bêê !", "Baa!", "¡Bee!", "Beee!", "Méé!", "Mee!", "Mee!", "ماء!"],
+  ["Tu l'as trouvée !", "You found it!", "¡La encontraste!", "L'hai trovata!", "Você a encontrou!", "Ozwi yango!", "Umempata!", "لقد وجدته!"],
+  ["Réjouissez-vous avec moi : j'ai retrouvé ma brebis ! (Lc 15:6)", "Rejoice with me: I have found my sheep! (Lk 15:6)", "¡Alegraos conmigo: he encontrado mi oveja! (Lc 15:6)", "Rallegratevi con me: ho ritrovato la mia pecora! (Lc 15:6)", "Alegrem-se comigo: encontrei minha ovelha! (Lc 15:6)", "Bósepela elongo na ngai: namoni mpata na ngai! (Lk 15:6)", "Furahini pamoja nami: nimempata kondoo wangu! (Lk 15:6)", "افرحوا معي: وجدت خروفي! (لو 15:6)"],
+  ["Tu as oublié la brebis perdue !", "You forgot the lost sheep!", "¡Olvidaste la oveja perdida!", "Hai dimenticato la pecora smarrita!", "Você esqueceu a ovelha perdida!", "Obosani mpata oyo ebungaki!", "Umemsahau kondoo aliyepotea!", "لقد نسيت الخروف الضال!"],
+  ["Brebis : perdue", "Sheep: lost", "Oveja: perdida", "Pecora: smarrita", "Ovelha: perdida", "Mpata: ebungi", "Kondoo: amepotea", "الخروف: ضائع"],
+  ["Brebis : retrouvée ✓", "Sheep: found ✓", "Oveja: encontrada ✓", "Pecora: ritrovata ✓", "Ovelha: encontrada ✓", "Mpata: emonani ✓", "Kondoo: amepatikana ✓", "الخروف: وُجد ✓"],
+  ["Les eaux montent ! Monte en hauteur !", "The waters are rising! Get up high!", "¡Las aguas suben! ¡Sube a lo alto!", "Le acque salgono! Sali in alto!", "As águas sobem! Suba para o alto!", "Mai ezali komata! Matá likoló!", "Maji yanapanda! Panda juu!", "المياه ترتفع! اصعد إلى الأعلى!"],
+  ["Les eaux baissent", "The waters go down", "Las aguas bajan", "Le acque scendono", "As águas baixam", "Mai ezali kokita", "Maji yanashuka", "المياه تنخفض"],
+  ["Tours", "Towers", "Torres", "Torri", "Torres", "Bandako milai", "Minara", "أبراج"],
+  ["Les langues se mélangent ! (Gn 11:9)", "The languages get mixed up! (Gen 11:9)", "¡Las lenguas se mezclan! (Gn 11:9)", "Le lingue si mescolano! (Gn 11:9)", "As línguas se misturam! (Gn 11:9)", "Minoko ezali kosangana! (Eba 11:9)", "Lugha zinachanganyika! (Mwa 11:9)", "اللغات تختلط! (تك 11:9)"],
+  ["Pierres", "Stones", "Piedras", "Pietre", "Pedras", "Mabanga", "Mawe", "حجارة"],
+  ["Pierre lisse !", "Smooth stone!", "¡Piedra lisa!", "Pietra liscia!", "Pedra lisa!", "Libanga ya petee!", "Jiwe laini!", "حجر أملس!"],
+  ["Touché !", "Hit!", "¡Tocado!", "Colpito!", "Acertou!", "Ebeti!", "Umepiga!", "أصبت!"],
+  ["Appuie sur X : lance une pierre !", "Press X: throw a stone!", "¡Pulsa X: lanza una piedra!", "Premi X: lancia una pietra!", "Aperte X: atire uma pedra!", "Finá X: bwaka libanga!", "Bonyeza X: rusha jiwe!", "اضغط X: ارمِ حجرًا!"],
+  ["Je viens au nom du Seigneur ! (1 S 17:45)", "I come in the name of the Lord! (1 Sam 17:45)", "¡Vengo en el nombre del Señor! (1 S 17:45)", "Vengo nel nome del Signore! (1 Sam 17:45)", "Venho em nome do Senhor! (1 Sm 17:45)", "Nayei na kombo ya Nkolo! (1 Sam 17:45)", "Ninakuja kwa jina la Bwana! (1 Sam 17:45)", "آتي باسم الرب! (1 صم 17:45)"],
+  ["Goliath", "Goliath", "Goliat", "Golia", "Golias", "Goliati", "Goliathi", "جليات"],
+  ["Je suis Goliath !", "I am Goliath!", "¡Soy Goliat!", "Sono Golia!", "Eu sou Golias!", "Ngai nazali Goliati!", "Mimi ni Goliathi!", "أنا جليات!"],
+  ["Viens vers moi, petit !", "Come here, little one!", "¡Ven aquí, pequeño!", "Vieni qui, piccoletto!", "Venha cá, pequeno!", "Yaka epai na ngai, mwana moke!", "Njoo kwangu, mdogo!", "تعالَ إليّ أيها الصغير!"],
+  ["Je suis bien trop grand pour toi !", "I am far too big for you!", "¡Soy demasiado grande para ti!", "Sono troppo grande per te!", "Sou grande demais para você!", "Naleki yo monene mingi!", "Mimi ni mkubwa mno kwako!", "أنا أكبر منك بكثير!"],
+  ["Nage : appuie sur Sauter !", "Swim: press Jump!", "Nada: ¡pulsa Saltar!", "Nuota: premi Salta!", "Nade: aperte Pular!", "Beta mai: finá Pumbwa!", "Ogelea: bonyeza Ruka!", "اسبح: اضغط قفز!"],
+  ["Avalé par le grand poisson !", "Swallowed by the great fish!", "¡Tragado por el gran pez!", "Inghiottito dal grande pesce!", "Engolido pelo grande peixe!", "Mbisi monene emeli ye!", "Amemezwa na samaki mkubwa!", "ابتلعه الحوت العظيم!"],
+  ["Le poisson rejette Jonas sur la terre ! (Jon 2:11)", "The fish spits Jonah out onto dry land! (Jon 2:10)", "¡El pez vomita a Jonás en tierra! (Jon 2:10)", "Il pesce rigetta Giona sulla terra! (Gio 2:11)", "O peixe vomita Jonas na terra! (Jn 2:10)", "Mbisi ebwaki Yona na mabele! (Yona 2:10)", "Samaki anamtapika Yona nchi kavu! (Yona 2:10)", "الحوت يقذف يونان إلى البر! (يون 2:10)"],
+  ["La Désobéissance", "Disobedience", "La Desobediencia", "La Disobbedienza", "A Desobediência", "Kozanga botosi", "Uasi", "العصيان"],
+  ["Je suis la Désobéissance !", "I am Disobedience!", "¡Soy la Desobediencia!", "Sono la Disobbedienza!", "Eu sou a Desobediência!", "Ngai nazali Kozanga botosi!", "Mimi ni Uasi!", "أنا العصيان!"],
+  ["Fuis loin de Dieu !", "Run far away from God!", "¡Huye lejos de Dios!", "Fuggi lontano da Dio!", "Fuja para longe de Deus!", "Kima mosika na Nzambe!", "Mkimbie Mungu mbali!", "اهرب بعيدًا عن الله!"],
+  ["Personne ne te voit ici !", "Nobody can see you here!", "¡Aquí nadie te ve!", "Qui nessuno ti vede!", "Ninguém te vê aqui!", "Moto moko te azali komona yo awa!", "Hakuna anayekuona hapa!", "لا أحد يراك هنا!"],
+  ["La Mort", "Death", "La Muerte", "La Morte", "A Morte", "Liwa", "Mauti", "الموت"],
+  ["Je suis la Mort !", "I am Death!", "¡Soy la Muerte!", "Sono la Morte!", "Eu sou a Morte!", "Ngai nazali Liwa!", "Mimi ni Mauti!", "أنا الموت!"],
+  ["Personne ne m'échappe !", "No one escapes me!", "¡Nadie se me escapa!", "Nessuno mi sfugge!", "Ninguém escapa de mim!", "Moto moko te akokima ngai!", "Hakuna anayeniepuka!", "لا أحد يفلت مني!"],
+  ["Le tombeau restera fermé !", "The tomb will stay shut!", "¡La tumba seguirá cerrada!", "Il sepolcro resterà chiuso!", "O túmulo ficará fechado!", "Lilita ekotikala ya kokangama!", "Kaburi litabaki limefungwa!", "سيبقى القبر مغلقًا!"],
+  ["Pousse la pierre →", "Push the stone →", "Empuja la piedra →", "Spingi la pietra →", "Empurre a pedra →", "Pusá libanga →", "Sukuma jiwe →", "ادفع الحجر →"],
+  ["Il n'est pas ici, il est ressuscité ! (Mt 28:6)", "He is not here: he is risen! (Mt 28:6)", "¡No está aquí, ha resucitado! (Mt 28:6)", "Non è qui, è risorto! (Mt 28:6)", "Ele não está aqui, ressuscitou! (Mt 28:6)", "Azali awa te, asekwi! (Mt 28:6)", "Hayupo hapa, amefufuka! (Mt 28:6)", "ليس هو هنا، لقد قام! (مت 28:6)"],
+  ["Il est vivant !", "He is alive!", "¡Está vivo!", "È vivo!", "Ele está vivo!", "Azali na bomoi!", "Yu hai!", "إنه حيّ!"],
+  ["Ô mort, où est ta victoire ? (1 Co 15:55)", "O death, where is thy victory? (1 Cor 15:55)", "¿Dónde está, oh muerte, tu victoria? (1 Co 15:55)", "O morte, dov'è la tua vittoria? (1 Cor 15:55)", "Ó morte, onde está a tua vitória? (1 Co 15:55)", "Liwa, elonga na yo ezali wapi? (1 Ko 15:55)", "Ewe mauti, ushindi wako uko wapi? (1 Kor 15:55)", "أين غلبتك يا موت؟ (1 كو 15:55)"]
+];
+for (const r of TR17) { TR_ROWS.push(r.slice(0, 6)); TR_SW[r[0]] = r[6]; TR_AR[r[0]] = r[7]; }
+// les sauvegardes : le Golgotha passe du niveau 23 au niveau 30 (7 niveaux ajoutés avant lui)
+try { if (!localStorage.getItem('sj-mig31')) {
+  const J = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, S = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const v = J('sj-verses'); if (Array.isArray(v)) S('sj-verses', v.map(i => i === 22 ? 29 : i === 23 ? 31 : i));
+  for (const k of ['sj-crowns', 'sj-times']) { const o = J(k); if (o && typeof o === 'object' && o[22] !== undefined) { o[29] = o[22]; delete o[22]; S(k, o); } }
+  for (const k of ['sj-save', 'sj-save-td']) { const o = J(k); if (o && o.level === 22) { o.level = 29; S(k, o); } }
+  const b = J('sj-best'); if (b && b.level >= 23) { b.level += 7; S('sj-best', b); }
+  localStorage.setItem('sj-mig31', '1');
+} } catch (e) {}
 const TR = {}, TRU = {};
 LANGS.slice(1).forEach((l, i) => { TR[l] = new Map(); TRU[l] = new Map(); for (const r of TR_ROWS) { const v = l === 'sw' ? TR_SW[r[0]] : l === 'ar' ? TR_AR[r[0]] : r[i + 1]; if (v === undefined) continue; TR[l].set(r[0], v); TRU[l].set(r[0].toUpperCase(), v.toUpperCase()); }
   const extra = l === 'sw' ? TR_SW : l === 'ar' ? TR_AR : {}; for (const k in extra) if (!TR[l].has(k)) TR[l].set(k, extra[k]); });
@@ -2429,7 +2505,15 @@ const LEVELS = [
   { name:'La Pentecôte', sub:'Le vent souffle : attrape les langues de feu !', kind:'mal', foes:['Covid-19', 'Grippe', 'Rougeole', 'Choléra', 'Varicelle', 'Paludisme'], theme:'pentecote', song:'city', dark:0, wind:true, tongues:true },
   { name:'Le désert de la tentation', sub:'Résiste au mensonge : chasse les démons !', kind:'dem', foes:['Mensonge', 'Méchanceté', 'Paresse', 'Hypocrisie', 'Haine'], strong:true, theme:'tentation', song:'garden', dark:.45, thorns:true },
   { name:'La vallée des ténèbres', sub:'Les démons reviennent : le char de feu t\'aide !', kind:'dem', foes:['Haine','Colère','Mensonge','Sorcellerie','Rébellion','Hypocrisie'], strong:true, theme:'valley', song:'l2', dark:.62, thorns:true, chariot:true },
-  { name:'Le Golgotha', sub:'Triomphe du Père du mensonge !', kind:'dem', foes:[], theme:'golgotha', song:'l2', dark:.4, rain:true, boss:true, segs:3, thorns:true }
+  { name:'Les pains et les poissons', sub:'Ramasse les pains et nourris la foule !', kind:'mal', foes:['Rougeole', 'Choléra', 'Paludisme', 'Diabète', 'Grippe', 'Asthme'], theme:'capharnaum', song:'lake', dark:0, x17:'pains' },
+  { name:'Le bon Samaritain', sub:"Porte le blessé jusqu'à l'auberge !", kind:'mal', foes:['Tuberculose', 'Hépatite B', 'Cécité', 'Varicelle', 'Épilepsie', 'Psoriasis'], theme:'jericho', song:'desert', dark:0, x17:'samar' },
+  { name:'La brebis perdue', sub:'Cherche la brebis perdue et ramène-la !', kind:'mal', foes:['Surdité', 'Mutisme', 'Drépanocytose', 'Covid-19', 'Alzheimer', 'Dépression'], theme:'galilee', song:'l1', dark:0, x17:'brebis' },
+  { name:"L'arche de Noé", sub:'Les eaux montent : reste en hauteur !', kind:'dem', foes:['Méchanceté', 'Immoralité', 'Haine', 'Rébellion', 'Excès'], strong:true, theme:'storm', song:'l2', dark:.32, rain:true, boats:true, x17:'deluge' },
+  { name:'La tour de Babel', sub:'Escalade les tours… et les langues se mélangent !', kind:'dem', foes:['Orgueil', 'Rébellion', 'Bêtise', 'Cupidité', 'Hypocrisie'], strong:true, theme:'babel', song:'city', dark:0, x17:'babel' },
+  { name:'David et Goliath', sub:'Ramasse 5 pierres et lance-les sur le géant (X) !', kind:'dem', foes:['Colère', 'Haine', 'Mensonge', 'Méchanceté', 'Orgueil'], strong:true, theme:'desert', song:'desert', dark:0, x17:'goliath' },
+  { name:'Jonas et la baleine', sub:'Sous la mer : appuie sur Sauter pour nager !', kind:'dem', foes:['Rébellion', 'Peur', 'Colère', 'Paresse', 'Tristesse'], strong:true, theme:'lake', song:'lake', dark:.12, x17:'jonas' },
+  { name:'Le Golgotha', sub:'Triomphe du Père du mensonge !', kind:'dem', foes:[], theme:'golgotha', song:'l2', dark:.4, rain:true, boss:true, segs:3, thorns:true },
+  { name:'Le tombeau vide', sub:'Il est vivant ! Pousse la pierre du tombeau !', kind:'dem', foes:['Peur', 'Tristesse', 'Doute', 'Angoisse', 'Colère'], strong:true, theme:'aube', song:'l1', dark:0, x17:'tombeau' }
 ];
 const THEMES = {
   eaux:     { sky:['#0a1430','#3a4a7a'], far:'#2a3456', mid:'#24304a', near:'#1e3040', top:'#4a6a4a', top2:'#6a8a5a', dirt:'#3a3028', dirt2:'#1a140f', plat:['#7a5228','#a0703a','#4e3218'], pit:'#0a1a28', liquid:'water', moon:true, stars:true, clouds:'#3a4a6a', grass:true, deco:['reed','rock','net','palm'] },
@@ -3702,7 +3786,7 @@ function draw() {
   ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; // repart toujours d'un état propre
   ctx.save(); if (shake > .3) ctx.translate((rnd() - .5) * shake, (rnd() - .5) * shake);
   drawBackground(L, T);
-  drawLiquid(T);
+  drawLiquid(T); lot17Back();
   if (T.liquid !== 'storm') drawMist(T, L);
   for (const b of blocks) drawBlock(b, T);
   for (const d of deco) drawDeco(d);
@@ -3745,19 +3829,19 @@ function draw() {
     }
     if (f.lion) drawLion(f); else if (f.giant) drawGiant(f); else if (f.boss) drawSatan(f); else if (f.kind === 'mal') drawSickness(f); else drawDemon(f);
   }
-  drawCritters();
+  drawCritters(); lot17Draw();
   drawQuest();
   drawLies();
   drawMounts();
   drawP2();
-  drawPlayerMounted();
+  drawPlayerMounted(); lot17Front();
   for (const q of fires) if (q.dust) { const a = q.life / q.max; ctx.globalAlpha = a * .8; rect(q.x, q.y, q.sz * (1 + (1 - a)), q.sz * (1 + (1 - a)), T.top2); ctx.globalAlpha = 1; }
   if (L.dark) drawDark(L.dark, boss);
   if (T.fireflies) drawFireflies();
   drawAngels(); drawBalls(); drawWords(); drawStorm();
   drawFireParticles();
   drawAmbient(T);
-  drawWeather(WEATHER[level]);
+  drawWeather(WEATHER[level]); lot17Over();
   drawForeground(T, L.theme);
   drawBloom(L);
   drawVignette();
@@ -3772,7 +3856,7 @@ function draw() {
   for (const x of texts) { ctx.globalAlpha = Math.min(1, x.life / 25); const pop = x.big ? 32 * Math.min(1, .5 + (90 - x.life) / 12) : 18; label(x.t, Math.max(90, Math.min(710, x.x - cam)), x.y, Math.round(pop), x.col); ctx.globalAlpha = 1; }
   ctx.restore(); shake *= .86;
   drawGiantDark();
-  drawHUD(L, boss);
+  drawHUD(L, boss); lot17Hud();
   drawVerseShow();
   drawBigMsg();
   if (levelT < 220 && state === 'play' && !bigMsg) { ctx.globalAlpha = Math.min(1, (220 - levelT) / 40); label(L.name, 400, 130, 34, '#ffc83d'); label(L.sub, 400, 162, 20, '#fff'); ctx.globalAlpha = 1; }
@@ -5390,7 +5474,7 @@ const STORIES = [
 const storyText = i => STORIES[i][Math.max(0, LANGS.indexOf(LANG))];
 
 // ----- la carte du monde, entre deux niveaux -----
-const MAPPTS = LEVELS.map((_, i) => { const row = Math.floor(i / 8), k = i % 8, x = row % 2 ? 715 - k * 90 : 85 + k * 90; return [x, 96 + row * 62 + Math.sin(k * 1.3) * 8]; });
+const MAPPTS = LEVELS.map((_, i) => { const row = Math.floor(i / 8), k = i % 8, x = row % 2 ? 715 - k * 90 : 85 + k * 90; return [x, 92 + row * 47 + Math.sin(k * 1.3) * 6]; });
 function drawWorldMap() {
   const t = Date.now(), L = LEVELS[level], nx = level + 1;
   ctx.fillStyle = LG(0, 0, 0, 400, [[0, '#3a2412'], [1, '#1a0e06']]); ctx.fillRect(0, 0, 800, 400);
@@ -6033,15 +6117,15 @@ function raceKey(k) {
   if (k === 'Escape') { race = false; go('mode'); return; }
   const n = LEVELS.length;
   if (k === 'ArrowLeft' || k === 'a') raceSel = (raceSel + n - 1) % n; else if (k === 'ArrowRight' || k === 'd') raceSel = (raceSel + 1) % n;
-  else if (k === 'ArrowUp' || k === 'w') raceSel = Math.max(0, raceSel - 6); else if (k === 'ArrowDown' || k === 's') raceSel = Math.min(n - 1, raceSel + 6);
+  else if (k === 'ArrowUp' || k === 'w') raceSel = Math.max(0, raceSel - 8); else if (k === 'ArrowDown' || k === 's') raceSel = Math.min(n - 1, raceSel + 8);
   else if ([' ', 'Enter', 'x', 'z'].includes(k)) { if (raceUnlocked(raceSel)) raceStart(raceSel); else sfx('hurt'); return; }
   else return;
   sfx('blip');
 }
 function racePointer(X, Y) {
   if (Y < 50) { race = false; go('mode'); return; }
-  const col = Math.floor((X - 16) / 130), row = Math.floor((Y - 56) / 76), i = row * 6 + col;
-  if (col < 0 || col > 5 || row < 0 || i >= LEVELS.length) return;
+  const col = Math.floor((X - 12) / 98), row = Math.floor((Y - 56) / 76), i = row * 8 + col;
+  if (col < 0 || col > 7 || row < 0 || i >= LEVELS.length) return;
   if (i === raceSel) { if (raceUnlocked(i)) raceStart(i); else sfx('hurt'); } else { raceSel = i; sfx('blip'); }
 }
 function drawRaceClock() {
@@ -6054,11 +6138,11 @@ function drawRacePick() {
   label('COURSE CONTRE LA MONTRE', 400, 36, 26, '#ffc83d');
   ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = 'bold 14px Trebuchet MS, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('◀', 18, 34);
   LEVELS.forEach((L, i) => {
-    const col = i % 6, row = Math.floor(i / 6), x = 16 + col * 130, y = 56 + row * 76, w = 122, h = 68, on = i === raceSel, ok = raceUnlocked(i);
+    const col = i % 8, row = Math.floor(i / 8), x = 12 + col * 98, y = 56 + row * 76, w = 92, h = 68, on = i === raceSel, ok = raceUnlocked(i);
     rrPath(ctx, x, y, w, h, 10); ctx.fillStyle = on ? 'rgba(90,120,200,.85)' : 'rgba(255,255,255,.07)'; ctx.fill(); if (on) { ctx.strokeStyle = '#ffc83d'; ctx.lineWidth = 3; ctx.stroke(); }
     ctx.globalAlpha = ok ? 1 : .38;
     label(String(i + 1), x + 18, y + 27, 19, '#ffe27a');
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Trebuchet MS, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(L.name, x + 34, y + 25, w - 40);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Trebuchet MS, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(L.name, x + 32, y + 25, w - 36);
     ctx.textAlign = 'center'; ctx.fillStyle = times[i] ? '#9ae89a' : '#a8a0c8'; ctx.font = 'bold 15px Trebuchet MS, sans-serif'; ctx.fillText(times[i] ? '★ ' + fmtT(times[i]) : ok ? '—' : '🔒', x + w / 2, y + 54);
     ctx.globalAlpha = 1;
   });
@@ -7585,9 +7669,9 @@ function drawCrowns() {
   ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = 'bold 14px Trebuchet MS, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('◀', 18, 38);
   label('👑 ' + tr('Couronnes') + ' : ' + tot + ' / ' + LEVELS.length * 3, 400, 36, 24, '#ffc83d');
   LEVELS.forEach((L, i) => {
-    const c = i % 6, r = Math.floor(i / 6), x = 14 + c * 130, y = 50 + r * 46, g = crowns[i] || [];
-    rrPath(ctx, x, y, 124, 40, 8); ctx.fillStyle = GUARD[i] ? 'rgba(200,80,40,.22)' : 'rgba(255,255,255,.07)'; ctx.fill();
-    ctx.textAlign = 'left'; ctx.fillStyle = '#e8dcff'; ctx.font = 'bold 11px Trebuchet MS, sans-serif'; ctx.fillText((i + 1) + '. ' + tr(L.name), x + 6, y + 15, 112);
+    const c = i % 8, r = Math.floor(i / 8), x = 10 + c * 98, y = 50 + r * 46, g = crowns[i] || [];
+    rrPath(ctx, x, y, 94, 40, 8); ctx.fillStyle = GUARD[i] ? 'rgba(200,80,40,.22)' : 'rgba(255,255,255,.07)'; ctx.fill();
+    ctx.textAlign = 'left'; ctx.fillStyle = '#e8dcff'; ctx.font = 'bold 11px Trebuchet MS, sans-serif'; ctx.fillText((i + 1) + '. ' + tr(L.name), x + 6, y + 15, 84);
     for (let k = 0; k < 3; k++) crownIcon(x + 22 + k * 26, y + 29, .8, g[k] ? '#ffd23a' : 'rgba(255,255,255,.14)', g[k] ? '#8a5a10' : null);
   });
   label(tr('Tenues'), 400, 254, 16, '#ffe9a8');
@@ -8010,6 +8094,330 @@ function bossFight() { if (state !== 'play' && state !== 'talk') return null; co
   pauseOff = function () { pf0(); const L = fightPaused; fightPaused = []; L.forEach(a => { const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); }); };
 }
 
+// ================== Lot 17 : huit nouveaux niveaux ==================
+// 22 pains · 23 samaritain · 24 brebis · 25 arche · 26 Babel · 27 Goliath · 28 Jonas · (29 Golgotha) · 30 tombeau vide
+Object.assign(BOOKS, {
+  Gn:['Genèse', 'Genesis', 'Génesis', 'Genesi', 'Gênesis', 'Ebandeli', 'Mwanzo', 'التكوين'],
+  Jc:['Jacques', 'James', 'Santiago', 'Giacomo', 'Tiago', 'Yakobo', 'Yakobo', 'يعقوب'],
+  S1:['1 Samuel', '1 Samuel', '1 Samuel', '1 Samuele', '1 Samuel', '1 Samwele', '1 Samweli', 'صموئيل الأول'],
+  Jon:['Jonas', 'Jonah', 'Jonás', 'Giona', 'Jonas', 'Yona', 'Yona', 'يونان']
+});
+const STORIES17 = [
+  ["Une grande foule a suivi Jésus. Avec cinq pains et deux poissons, il nourrit plus de cinq mille personnes.", "A great crowd followed Jesus. With five loaves and two fish, he fed more than five thousand people.", "Una gran multitud siguió a Jesús. Con cinco panes y dos peces, alimentó a más de cinco mil personas.", "Una grande folla seguiva Gesù. Con cinque pani e due pesci, sfamò più di cinquemila persone.", "Uma grande multidão seguiu Jesus. Com cinco pães e dois peixes, ele alimentou mais de cinco mil pessoas.", "Ebele ya bato balandaki Yesu. Na mampa mitano mpe mbisi mibale, aleisaki bato koleka nkoto mitano.", "Umati mkubwa ulimfuata Yesu. Kwa mikate mitano na samaki wawili, aliwalisha watu zaidi ya elfu tano.", "تبع يسوعَ جمعٌ كبير. بخمسة أرغفة وسمكتين أطعم أكثر من خمسة آلاف شخص."],
+  ["Sur la route de Jéricho, un homme est blessé. Un Samaritain s'arrête, le soigne et le porte jusqu'à l'auberge.", "On the road to Jericho, a man lies wounded. A Samaritan stops, cares for him and carries him to an inn.", "En el camino a Jericó, un hombre está herido. Un samaritano se detiene, lo cura y lo lleva a una posada.", "Sulla strada per Gerico, un uomo è ferito. Un Samaritano si ferma, lo cura e lo porta a una locanda.", "No caminho para Jericó, um homem está ferido. Um samaritano para, cuida dele e o leva a uma hospedaria.", "Na nzela ya Yeriko, moto moko azoki mpota. Mosamaria moko atelemi, asalisi ye mpe amemi ye na ndako ya bapaya.", "Njiani kwenda Yeriko, mtu amejeruhiwa. Msamaria anasimama, anamtunza na kumpeleka nyumba ya wageni.", "على طريق أريحا رجلٌ جريح. يتوقف سامريّ، يعتني به ويحمله إلى فندق."],
+  ["Le bon berger laisse ses quatre-vingt-dix-neuf brebis pour chercher celle qui est perdue, jusqu'à ce qu'il la trouve.", "The good shepherd leaves his ninety-nine sheep to look for the one that is lost, until he finds it.", "El buen pastor deja sus noventa y nueve ovejas para buscar la que se perdió, hasta encontrarla.", "Il buon pastore lascia le sue novantanove pecore per cercare quella smarrita, finché non la trova.", "O bom pastor deixa suas noventa e nove ovelhas para procurar a que se perdeu, até encontrá-la.", "Mobateli malamu atiki bampata na ye ntuku libwa na libwa mpo na koluka oyo ebungaki, tii akomona yango.", "Mchungaji mwema anawaacha kondoo wake tisini na tisa ili amtafute aliyepotea, mpaka ampate.", "يترك الراعي الصالح التسعة والتسعين خروفًا ليبحث عن الضال حتى يجده."],
+  ["Noé construit l'arche comme Dieu le lui a dit. La pluie tombe, les eaux montent, mais Dieu garde ceux qui sont dans l'arche.", "Noah builds the ark as God told him. The rain falls, the waters rise, but God keeps those who are in the ark.", "Noé construye el arca como Dios le dijo. Cae la lluvia, suben las aguas, pero Dios guarda a los que están en el arca.", "Noè costruisce l'arca come Dio gli ha detto. Cade la pioggia, salgono le acque, ma Dio custodisce chi è nell'arca.", "Noé constrói a arca como Deus lhe disse. A chuva cai, as águas sobem, mas Deus guarda os que estão na arca.", "Noa atongi masuwa ndenge Nzambe ayebisaki ye. Mbula ezali kobeta, mai ezali komata, kasi Nzambe abateli baoyo bazali na masuwa.", "Nuhu anajenga safina kama Mungu alivyomwambia. Mvua inanyesha, maji yanapanda, lakini Mungu anawalinda walio ndani ya safina.", "يبني نوح السفينة كما أمره الله. ينزل المطر وترتفع المياه، لكن الله يحفظ من في السفينة."],
+  ["Les hommes veulent bâtir une tour jusqu'au ciel pour se faire un nom. Dieu mélange leurs langues, et ils ne se comprennent plus.", "People want to build a tower up to heaven to make a name for themselves. God mixes up their languages, and they no longer understand each other.", "Los hombres quieren construir una torre hasta el cielo para hacerse un nombre. Dios mezcla sus lenguas y ya no se entienden.", "Gli uomini vogliono costruire una torre fino al cielo per farsi un nome. Dio mescola le loro lingue e non si capiscono più.", "Os homens querem construir uma torre até o céu para ficarem famosos. Deus mistura suas línguas, e eles não se entendem mais.", "Bato balingi kotonga ndako molai tii na likoló mpo na komipesa lokumu. Nzambe asangisi minoko na bango, mpe bayokani lisusu te.", "Watu wanataka kujenga mnara hadi mbinguni ili wajipatie jina. Mungu anachanganya lugha zao, nao hawaelewani tena.", "أراد الناس أن يبنوا برجًا يصل إلى السماء ليصنعوا لأنفسهم اسمًا. فبلبل الله ألسنتهم فلم يعودوا يفهمون بعضهم."],
+  ["Le géant Goliath se moque du peuple de Dieu. Le jeune berger David prend cinq pierres lisses et sa fronde, et il a confiance en Dieu.", "The giant Goliath mocks God's people. The young shepherd David takes five smooth stones and his sling, and he trusts in God.", "El gigante Goliat se burla del pueblo de Dios. El joven pastor David toma cinco piedras lisas y su honda, y confía en Dios.", "Il gigante Golia deride il popolo di Dio. Il giovane pastore Davide prende cinque pietre lisce e la sua fionda, e confida in Dio.", "O gigante Golias zomba do povo de Deus. O jovem pastor Davi pega cinco pedras lisas e sua funda, e confia em Deus.", "Moto monene Goliati azali kotyola bato ya Nzambe. Mobateli ya bampata Davidi azwi mabanga mitano ya petee na ebwakeli na ye, mpe atyeli Nzambe motema.", "Jitu Goliathi linawadhihaki watu wa Mungu. Mchungaji kijana Daudi anachukua mawe matano laini na kombeo lake, naye anamtumaini Mungu.", "العملاق جليات يسخر من شعب الله. يأخذ الراعي الشاب داود خمسة حجارة ملساء ومقلاعه، ويتّكل على الله."],
+  ["Jonas fuit loin de Dieu sur un bateau. Dans la tempête, il est jeté à la mer et un grand poisson l'avale. Dans le poisson, il prie.", "Jonah runs away from God on a boat. In the storm he is thrown into the sea, and a great fish swallows him. Inside the fish, he prays.", "Jonás huye lejos de Dios en un barco. En la tormenta lo echan al mar y un gran pez se lo traga. Dentro del pez, ora.", "Giona fugge lontano da Dio su una nave. Nella tempesta viene gettato in mare e un grande pesce lo inghiotte. Nel pesce, prega.", "Jonas foge para longe de Deus num barco. Na tempestade, é jogado ao mar e um grande peixe o engole. Dentro do peixe, ele ora.", "Yona akimi mosika na Nzambe na masuwa. Na mopepe makasi, babwaki ye na mai mpe mbisi monene emeli ye. Na kati ya mbisi, abondeli.", "Yona anamkimbia Mungu kwa meli. Katika dhoruba anatupwa baharini, na samaki mkubwa anammeza. Ndani ya samaki, anaomba.", "يهرب يونان بعيدًا عن الله في سفينة. في العاصفة يُلقى في البحر فيبتلعه حوت عظيم. وفي جوف الحوت يصلّي."]
+];
+const STORY_TOMB = ["Le troisième jour, de grand matin, les femmes vont au tombeau. La pierre est roulée : Jésus est ressuscité !", "On the third day, very early, the women go to the tomb. The stone is rolled away: Jesus is risen!", "Al tercer día, muy temprano, las mujeres van a la tumba. La piedra está removida: ¡Jesús ha resucitado!", "Il terzo giorno, di buon mattino, le donne vanno al sepolcro. La pietra è rotolata via: Gesù è risorto!", "No terceiro dia, bem cedo, as mulheres vão ao túmulo. A pedra foi removida: Jesus ressuscitou!", "Na mokolo ya misato, na ntongo mpenza, basi bakei na lilita. Libanga ebalusami: Yesu asekwi!", "Siku ya tatu, alfajiri sana, wanawake wanaenda kaburini. Jiwe limevingirishwa: Yesu amefufuka!", "في اليوم الثالث، باكرًا جدًا، ذهبت النساء إلى القبر. الحجر مدحرج: يسوع قام!"];
+const VERSES17 = [
+  ['Jn', '6:35', ["Je suis le pain de vie. Celui qui vient à moi n'aura jamais faim.", "I am the bread of life: he that cometh to me shall never hunger.", "Yo soy el pan de vida; el que a mí viene, nunca tendrá hambre.", "Io sono il pane della vita; chi viene a me non avrà fame.", "Eu sou o pão da vida; aquele que vem a mim não terá fome.", "Ngai nazali mampa ya bomoi. Moto oyo akoya epai na ngai akoyoka nzala soko moke te.", "Mimi ndimi mkate wa uzima; yeye ajaye kwangu hataona njaa kamwe.", "أنا هو خبز الحياة. من يُقبل إليّ فلا يجوع."]],
+  ['Lc', '10:27', ["Tu aimeras le Seigneur ton Dieu de tout ton cœur, et ton prochain comme toi-même.", "Thou shalt love the Lord thy God with all thy heart, and thy neighbour as thyself.", "Amarás al Señor tu Dios con todo tu corazón, y a tu prójimo como a ti mismo.", "Amerai il Signore tuo Dio con tutto il tuo cuore, e il tuo prossimo come te stesso.", "Amarás o Senhor teu Deus de todo o teu coração, e ao teu próximo como a ti mesmo.", "Okolinga Nkolo Nzambe na yo na motema na yo mobimba, mpe moninga na yo lokola yo moko.", "Mpende Bwana Mungu wako kwa moyo wako wote, na jirani yako kama nafsi yako.", "تحبّ الرب إلهك من كل قلبك، وقريبك مثل نفسك."]],
+  ['Jn', '10:11', ["Je suis le bon berger. Le bon berger donne sa vie pour ses brebis.", "I am the good shepherd: the good shepherd giveth his life for the sheep.", "Yo soy el buen pastor; el buen pastor su vida da por las ovejas.", "Io sono il buon pastore; il buon pastore dà la sua vita per le pecore.", "Eu sou o bom pastor; o bom pastor dá a sua vida pelas ovelhas.", "Ngai nazali mobateli malamu. Mobateli malamu apesaka bomoi na ye mpo na bampata.", "Mimi ndimi mchungaji mwema. Mchungaji mwema huutoa uhai wake kwa ajili ya kondoo.", "أنا هو الراعي الصالح، والراعي الصالح يبذل نفسه عن الخراف."]],
+  ['Gn', '9:13', ["J'ai placé mon arc dans la nuée, et il servira de signe d'alliance entre moi et la terre.", "I do set my bow in the cloud, and it shall be for a token of a covenant between me and the earth.", "Mi arco he puesto en las nubes, el cual será por señal del pacto entre mí y la tierra.", "Io pongo il mio arco nelle nubi, e sarà un segno del patto fra me e la terra.", "Porei o meu arco nas nuvens, e ele será o sinal da aliança entre mim e a terra.", "Natie monama na ngai na kati ya mapata, mpe ekozala elembo ya boyokani kati na ngai mpe mabele.", "Nimeuweka upinde wangu winguni, nao utakuwa ishara ya agano kati yangu na dunia.", "وضعت قوسي في السحاب فتكون علامة ميثاق بيني وبين الأرض."]],
+  ['Jc', '4:6', ["Dieu résiste aux orgueilleux, mais il fait grâce aux humbles.", "God resisteth the proud, but giveth grace unto the humble.", "Dios resiste a los soberbios, y da gracia a los humildes.", "Dio resiste ai superbi e dà grazia agli umili.", "Deus resiste aos soberbos, mas dá graça aos humildes.", "Nzambe atelemelaka bato ya lolendo, kasi apesaka ngolu na bato ya komikitisa.", "Mungu huwapinga wenye kiburi, bali huwapa neema wanyenyekevu.", "يقاوم الله المستكبرين، وأما المتواضعون فيعطيهم نعمة."]],
+  ['S1', '17:45', ["Tu marches contre moi avec l'épée et la lance ; et moi, je marche contre toi au nom de l'Éternel.", "Thou comest to me with a sword, and with a spear: but I come to thee in the name of the LORD.", "Tú vienes a mí con espada y lanza; mas yo vengo a ti en el nombre de Jehová.", "Tu vieni contro di me con la spada e la lancia; io vengo contro di te nel nome del Signore.", "Tu vens a mim com espada e lança; eu, porém, vou a ti em nome do Senhor.", "Oyei epai na ngai na mopanga mpe likonga; kasi ngai nayei epai na yo na kombo ya Yawe.", "Wewe unanijia na upanga na mkuki; bali mimi ninakujia kwa jina la BWANA.", "أنت تأتي إليّ بسيف ورمح، وأنا آتي إليك باسم رب الجنود."]],
+  ['Jon', '2:3', ["Dans ma détresse, j'ai invoqué l'Éternel, et il m'a exaucé.", "I cried by reason of mine affliction unto the LORD, and he heard me.", "Invoqué en mi angustia a Jehová, y él me oyó.", "Nella mia angoscia ho invocato il Signore ed egli mi ha risposto.", "Na minha angústia clamei ao Senhor, e ele me respondeu.", "Na mpasi na ngai, nabelelaki Yawe, mpe ayanolaki ngai.", "Nilimwita BWANA katika shida yangu, naye akanijibu.", "دعوت من ضيقي الرب فاستجابني."]]
+];
+const VERSE_TOMB = ['Mt', '28:6', ["Il n'est point ici ; il est ressuscité, comme il l'avait dit.", "He is not here: for he is risen, as he said.", "No está aquí, pues ha resucitado, como dijo.", "Non è qui, è risorto, come aveva detto.", "Ele não está aqui; ressuscitou, como havia dito.", "Azali awa te; asekwi ndenge alobaki.", "Hayupo hapa; kwa maana amefufuka kama alivyosema.", "ليس هو ههنا، لأنه قام كما قال."]];
+const ADVICE17 = [
+  ["Partage ce que tu as, même si c'est peu : entre les mains de Jésus, ça devient beaucoup.", "Share what you have, even if it is little: in Jesus' hands it becomes a lot.", "Comparte lo que tienes, aunque sea poco: en las manos de Jesús se convierte en mucho.", "Condividi quello che hai, anche se è poco: nelle mani di Gesù diventa tanto.", "Partilhe o que você tem, mesmo que seja pouco: nas mãos de Jesus vira muito.", "Kabolá oyo ozali na yango, ata ezali moke : na maboko ya Yesu, ekomaka mingi.", "Shiriki ulicho nacho, hata kama ni kidogo: mikononi mwa Yesu kinakuwa kingi.", "شارك ما عندك ولو كان قليلًا: في يدي يسوع يصير كثيرًا.", "Jn 6:9", "pratique"],
+  ["Ton prochain, c'est celui qui a besoin d'aide près de toi : arrête-toi et aide-le.", "Your neighbour is whoever needs help near you: stop and help them.", "Tu prójimo es quien necesita ayuda cerca de ti: detente y ayúdalo.", "Il tuo prossimo è chi ha bisogno di aiuto vicino a te: fermati e aiutalo.", "Seu próximo é quem precisa de ajuda perto de você: pare e ajude.", "Moninga na yo, ezali moto oyo azali na bosenga ya lisalisi pene na yo : telemá mpe salisá ye.", "Jirani yako ni yule anayehitaji msaada karibu nawe: simama umsaidie.", "قريبك هو من يحتاج إلى المساعدة بقربك: توقّف وساعده.", "Lc 10:37", "pratique"],
+  ["Si tu te sens perdu, souviens-toi : Jésus te cherche et se réjouit quand il te trouve.", "If you feel lost, remember: Jesus is looking for you and rejoices when he finds you.", "Si te sientes perdido, recuerda: Jesús te busca y se alegra cuando te encuentra.", "Se ti senti perso, ricorda: Gesù ti cerca e si rallegra quando ti trova.", "Se você se sente perdido, lembre-se: Jesus procura você e se alegra quando o encontra.", "Soki omiyoki lokola obungi, kanisá : Yesu azali koluka yo mpe asepelaka soki amoni yo.", "Ukijiona umepotea, kumbuka: Yesu anakutafuta na anafurahi anapokupata.", "إن شعرت أنك ضائع فتذكّر: يسوع يبحث عنك ويفرح حين يجدك.", "Lc 15:7", "identite"],
+  ["Obéis à Dieu même quand les autres se moquent : comme Noé, tu seras à l'abri.", "Obey God even when others make fun of you: like Noah, you will be safe.", "Obedece a Dios aunque los demás se burlen: como Noé, estarás a salvo.", "Obbedisci a Dio anche quando gli altri ti prendono in giro: come Noè, sarai al sicuro.", "Obedeça a Deus mesmo quando os outros zombam: como Noé, você estará protegido.", "Tosá Nzambe ata soki basusu bazali kotyola yo : lokola Noa, okozala na libateli.", "Mtii Mungu hata wengine wakikudhihaki: kama Nuhu, utakuwa salama.", "أطِع الله حتى إن سخر منك الآخرون: مثل نوح ستكون في أمان.", "Gn 6:22", "foi"],
+  ["Ne cherche pas à être plus grand que les autres : Dieu aime les cœurs humbles.", "Don't try to be greater than others: God loves humble hearts.", "No busques ser más grande que los demás: Dios ama los corazones humildes.", "Non cercare di essere più grande degli altri: Dio ama i cuori umili.", "Não tente ser maior que os outros: Deus ama os corações humildes.", "Koluka te koleka basusu : Nzambe alingaka mitema ya komikitisa.", "Usitafute kuwa mkubwa kuliko wengine: Mungu anapenda mioyo minyenyekevu.", "لا تسعَ لتكون أعظم من غيرك: الله يحب القلوب المتواضعة.", "Jc 4:10", "identite"],
+  ["Quand un problème te paraît géant, souviens-toi que Dieu est plus grand encore.", "When a problem looks like a giant, remember that God is even bigger.", "Cuando un problema te parezca un gigante, recuerda que Dios es aún más grande.", "Quando un problema ti sembra un gigante, ricorda che Dio è ancora più grande.", "Quando um problema parecer um gigante, lembre-se de que Deus é ainda maior.", "Soki mokakatano emonani lokola moto monene, kanisá ete Nzambe aleki yango monene.", "Tatizo likionekana kama jitu, kumbuka kwamba Mungu ni mkubwa zaidi.", "حين تبدو لك مشكلة كالعملاق، تذكّر أن الله أعظم منها.", "1 S 17:47", "foi"],
+  ["Même si tu as désobéi, tu peux toujours revenir à Dieu : il écoute ta prière.", "Even if you have disobeyed, you can always come back to God: he hears your prayer.", "Aunque hayas desobedecido, siempre puedes volver a Dios: él escucha tu oración.", "Anche se hai disobbedito, puoi sempre tornare a Dio: lui ascolta la tua preghiera.", "Mesmo que você tenha desobedecido, sempre pode voltar para Deus: ele ouve sua oração.", "Ata soki otosaki te, okoki ntango nyonso kozonga epai ya Nzambe : ayokaka libondeli na yo.", "Hata kama umeasi, unaweza kumrudia Mungu daima: anasikia maombi yako.", "حتى إن عصيت، يمكنك دائمًا أن ترجع إلى الله: إنه يسمع صلاتك.", "Jon 2:3", "foi"],
+  ["Jésus a donné sa vie parce qu'il t'aime : prends un moment pour lui dire merci.", "Jesus gave his life because he loves you: take a moment to thank him.", "Jesús dio su vida porque te ama: tómate un momento para darle las gracias.", "Gesù ha dato la sua vita perché ti ama: prenditi un momento per ringraziarlo.", "Jesus deu sua vida porque ama você: tire um momento para agradecer a ele.", "Yesu apesaki bomoi na ye mpo alingaka yo : zwá ntango moke mpo na kopesa ye matondi.", "Yesu alitoa uhai wake kwa sababu anakupenda: chukua muda kumshukuru.", "بذل يسوع حياته لأنه يحبك: خذ لحظة لتشكره.", "Jn 15:13", "croix"],
+  ["Jésus est vivant aujourd'hui : tu peux lui parler, il est avec toi tous les jours.", "Jesus is alive today: you can talk to him, he is with you every day.", "Jesús está vivo hoy: puedes hablarle, está contigo todos los días.", "Gesù è vivo oggi: puoi parlargli, è con te tutti i giorni.", "Jesus está vivo hoje: você pode falar com ele, ele está com você todos os dias.", "Yesu azali na bomoi lelo : okoki koloba na ye, azali elongo na yo mikolo nyonso.", "Yesu yu hai leo: unaweza kuongea naye, yuko nawe kila siku.", "يسوع حيّ اليوم: يمكنك أن تكلّمه، هو معك كل الأيام.", "Mt 28:20", "jesus"]
+];
+const QZ17 = [
+  [["Combien de pains avait le petit garçon ?|Cinq pains|Dix pains|Un seul pain", "How many loaves did the little boy have?|Five loaves|Ten loaves|Just one loaf", "¿Cuántos panes tenía el muchacho?|Cinco panes|Diez panes|Un solo pan", "Quanti pani aveva il ragazzo?|Cinque pani|Dieci pani|Un solo pane", "Quantos pães tinha o menino?|Cinco pães|Dez pães|Um só pão", "Mwana mobali azalaki na mampa boni?|Mampa mitano|Mampa zomi|Lipa moko kaka", "Mvulana alikuwa na mikate mingapi?|Mikate mitano|Mikate kumi|Mkate mmoja tu", "كم رغيفًا كان مع الصبي؟|خمسة أرغفة|عشرة أرغفة|رغيف واحد فقط"],
+   ["Combien de paniers de restes ont-ils ramassés ?|Douze paniers|Deux paniers|Aucun", "How many baskets of leftovers did they gather?|Twelve baskets|Two baskets|None", "¿Cuántas cestas de sobras recogieron?|Doce cestas|Dos cestas|Ninguna", "Quante ceste di avanzi raccolsero?|Dodici ceste|Due ceste|Nessuna", "Quantos cestos de sobras recolheram?|Doze cestos|Dois cestos|Nenhum", "Batondisaki bitunga boni na oyo etikalaki?|Bitunga zomi na mibale|Bitunga mibale|Ata moko te", "Walikusanya vikapu vingapi vya mabaki?|Vikapu kumi na viwili|Vikapu viwili|Hakuna", "كم سلة من الكسر جمعوا؟|اثنتا عشرة سلة|سلتان|ولا واحدة"]],
+  [["Qui s'est arrêté pour aider le blessé ?|Un Samaritain|Un prêtre|Un soldat romain", "Who stopped to help the wounded man?|A Samaritan|A priest|A Roman soldier", "¿Quién se detuvo para ayudar al herido?|Un samaritano|Un sacerdote|Un soldado romano", "Chi si fermò ad aiutare il ferito?|Un Samaritano|Un sacerdote|Un soldato romano", "Quem parou para ajudar o ferido?|Um samaritano|Um sacerdote|Um soldado romano", "Nani atelemaki mpo na kosalisa moto ya mpota?|Mosamaria moko|Nganga-Nzambe moko|Soda moko ya Roma", "Nani alisimama kumsaidia aliyejeruhiwa?|Msamaria|Kuhani|Askari wa Kirumi", "من توقّف ليساعد الجريح؟|رجل سامري|كاهن|جندي روماني"],
+   ["Où le Samaritain a-t-il emmené le blessé ?|À l'auberge|Au marché|Au Temple", "Where did the Samaritan take the wounded man?|To an inn|To the market|To the Temple", "¿Adónde llevó el samaritano al herido?|A una posada|Al mercado|Al Templo", "Dove portò il Samaritano il ferito?|In una locanda|Al mercato|Al Tempio", "Para onde o samaritano levou o ferido?|Para uma hospedaria|Para o mercado|Para o Templo", "Mosamaria amemaki moto ya mpota wapi?|Na ndako ya bapaya|Na zando|Na Tempelo", "Msamaria alimpeleka aliyejeruhiwa wapi?|Nyumba ya wageni|Sokoni|Hekaluni", "إلى أين أخذ السامري الجريح؟|إلى فندق|إلى السوق|إلى الهيكل"]],
+  [["Combien de brebis le berger a-t-il laissées pour chercher la perdue ?|Quatre-vingt-dix-neuf|Dix|Trois", "How many sheep did the shepherd leave to look for the lost one?|Ninety-nine|Ten|Three", "¿Cuántas ovejas dejó el pastor para buscar la perdida?|Noventa y nueve|Diez|Tres", "Quante pecore lasciò il pastore per cercare quella smarrita?|Novantanove|Dieci|Tre", "Quantas ovelhas o pastor deixou para procurar a perdida?|Noventa e nove|Dez|Três", "Mobateli atikaki bampata boni mpo na koluka oyo ebungaki?|Ntuku libwa na libwa|Zomi|Misato", "Mchungaji aliwaacha kondoo wangapi ili amtafute aliyepotea?|Tisini na tisa|Kumi|Watatu", "كم خروفًا ترك الراعي ليبحث عن الضال؟|تسعة وتسعين|عشرة|ثلاثة"],
+   ["Que fait le berger quand il retrouve sa brebis ?|Il fait la fête avec ses amis|Il la gronde|Il la vend", "What does the shepherd do when he finds his sheep?|He celebrates with his friends|He scolds it|He sells it", "¿Qué hace el pastor cuando encuentra su oveja?|Hace fiesta con sus amigos|La regaña|La vende", "Che cosa fa il pastore quando ritrova la pecora?|Fa festa con i suoi amici|La sgrida|La vende", "O que o pastor faz quando encontra a ovelha?|Faz festa com os amigos|Dá bronca nela|Vende a ovelha", "Mobateli asalaka nini soki amoni mpata na ye?|Asalaka fete elongo na baninga|Apamelaka yango|Atekaka yango", "Mchungaji anafanya nini akimpata kondoo wake?|Anafanya sherehe na marafiki|Anamkemea|Anamuuza", "ماذا يفعل الراعي حين يجد خروفه؟|يفرح مع أصدقائه|يوبّخه|يبيعه"]],
+  [["Quel signe Dieu a-t-il donné après le déluge ?|L'arc-en-ciel|Une étoile|Un tremblement de terre", "What sign did God give after the flood?|The rainbow|A star|An earthquake", "¿Qué señal dio Dios después del diluvio?|El arcoíris|Una estrella|Un terremoto", "Quale segno diede Dio dopo il diluvio?|L'arcobaleno|Una stella|Un terremoto", "Que sinal Deus deu depois do dilúvio?|O arco-íris|Uma estrela|Um terremoto", "Elembo nini Nzambe apesaki nsima ya mpela?|Monama|Monzoto|Koningana ya mabele", "Mungu alitoa ishara gani baada ya gharika?|Upinde wa mvua|Nyota|Tetemeko la ardhi", "ما العلامة التي أعطاها الله بعد الطوفان؟|قوس قزح|نجمة|زلزال"],
+   ["Quel oiseau Noé a-t-il envoyé, qui est revenu avec une feuille d'olivier ?|Une colombe|Un aigle|Un perroquet", "Which bird did Noah send out, that came back with an olive leaf?|A dove|An eagle|A parrot", "¿Qué ave envió Noé, que volvió con una hoja de olivo?|Una paloma|Un águila|Un loro", "Quale uccello mandò Noè, che tornò con una foglia d'ulivo?|Una colomba|Un'aquila|Un pappagallo", "Que ave Noé soltou, que voltou com uma folha de oliveira?|Uma pomba|Uma águia|Um papagaio", "Ndeke nini Noa atindaki, oyo ezongaki na nkasa ya olive?|Ebenga|Mpongo|Koso", "Ndege gani Nuhu alimtuma, aliyerudi na jani la mzeituni?|Njiwa|Tai|Kasuku", "أي طائر أرسله نوح فعاد بورقة زيتون؟|حمامة|نسر|ببغاء"]],
+  [["Pourquoi les hommes ont-ils bâti la tour de Babel ?|Pour se faire un nom|Pour prier Dieu|Pour garder les moutons", "Why did people build the Tower of Babel?|To make a name for themselves|To pray to God|To keep sheep", "¿Por qué construyeron los hombres la torre de Babel?|Para hacerse un nombre|Para orar a Dios|Para cuidar ovejas", "Perché gli uomini costruirono la torre di Babele?|Per farsi un nome|Per pregare Dio|Per custodire le pecore", "Por que os homens construíram a torre de Babel?|Para ficarem famosos|Para orar a Deus|Para guardar ovelhas", "Mpo na nini bato batongaki ndako molai ya Babele?|Mpo na komipesa lokumu|Mpo na kobondela Nzambe|Mpo na kobatela bampata", "Kwa nini watu walijenga mnara wa Babeli?|Ili wajipatie jina|Ili kumwomba Mungu|Ili kuchunga kondoo", "لماذا بنى الناس برج بابل؟|ليصنعوا لأنفسهم اسمًا|ليصلّوا لله|ليرعوا الغنم"],
+   ["Qu'a fait Dieu à Babel ?|Il a mélangé leurs langues|Il a envoyé la pluie|Il a construit la tour", "What did God do at Babel?|He mixed up their languages|He sent rain|He built the tower", "¿Qué hizo Dios en Babel?|Confundió sus lenguas|Envió lluvia|Construyó la torre", "Che cosa fece Dio a Babele?|Confuse le loro lingue|Mandò la pioggia|Costruì la torre", "O que Deus fez em Babel?|Misturou as línguas deles|Mandou chuva|Construiu a torre", "Nzambe asalaki nini na Babele?|Asangisaki minoko na bango|Atindaki mbula|Atongaki ndako molai", "Mungu alifanya nini Babeli?|Alichanganya lugha zao|Alileta mvua|Alijenga mnara", "ماذا فعل الله في بابل؟|بلبل ألسنتهم|أرسل المطر|بنى البرج"]],
+  [["Combien de pierres lisses David a-t-il prises ?|Cinq|Une|Douze", "How many smooth stones did David take?|Five|One|Twelve", "¿Cuántas piedras lisas tomó David?|Cinco|Una|Doce", "Quante pietre lisce prese Davide?|Cinque|Una|Dodici", "Quantas pedras lisas Davi pegou?|Cinco|Uma|Doze", "Davidi azwaki mabanga ya petee boni?|Mitano|Moko|Zomi na mibale", "Daudi alichukua mawe laini mangapi?|Matano|Moja|Kumi na mawili", "كم حجرًا أملس أخذ داود؟|خمسة|واحدًا|اثني عشر"],
+   ["En qui David avait-il confiance face à Goliath ?|En Dieu|En son épée|En son armure", "Who did David trust when facing Goliath?|God|His sword|His armour", "¿En quién confiaba David frente a Goliat?|En Dios|En su espada|En su armadura", "In chi confidava Davide davanti a Golia?|In Dio|Nella sua spada|Nella sua armatura", "Em quem Davi confiava diante de Golias?|Em Deus|Na sua espada|Na sua armadura", "Davidi atyelaki nani motema liboso ya Goliati?|Nzambe|Mopanga na ye|Bilamba ya etumba na ye", "Daudi alimtumaini nani mbele ya Goliathi?|Mungu|Upanga wake|Silaha zake", "على من اتّكل داود أمام جليات؟|على الله|على سيفه|على درعه"]],
+  [["Combien de jours Jonas est-il resté dans le poisson ?|Trois jours|Sept jours|Un an", "How many days was Jonah inside the fish?|Three days|Seven days|One year", "¿Cuántos días estuvo Jonás dentro del pez?|Tres días|Siete días|Un año", "Quanti giorni rimase Giona nel pesce?|Tre giorni|Sette giorni|Un anno", "Quantos dias Jonas ficou dentro do peixe?|Três dias|Sete dias|Um ano", "Yona afandaki mikolo boni na kati ya mbisi?|Mikolo misato|Mikolo nsambo|Mobu moko", "Yona alikaa siku ngapi ndani ya samaki?|Siku tatu|Siku saba|Mwaka mmoja", "كم يومًا بقي يونان في جوف الحوت؟|ثلاثة أيام|سبعة أيام|سنة"],
+   ["Où Dieu avait-il envoyé Jonas ?|À Ninive|À Rome|En Égypte", "Where had God sent Jonah?|To Nineveh|To Rome|To Egypt", "¿Adónde había enviado Dios a Jonás?|A Nínive|A Roma|A Egipto", "Dove aveva mandato Dio Giona?|A Ninive|A Roma|In Egitto", "Para onde Deus tinha enviado Jonas?|Para Nínive|Para Roma|Para o Egito", "Nzambe atindaki Yona wapi?|Na Ninive|Na Roma|Na Ezipito", "Mungu alikuwa amemtuma Yona wapi?|Ninawi|Roma|Misri", "إلى أين أرسل الله يونان؟|إلى نينوى|إلى روما|إلى مصر"]]
+];
+const QZ_TOMB = [["Qui a vu en premier le tombeau vide ?|Des femmes venues au tombeau|Les soldats romains|Le roi Hérode", "Who first saw the empty tomb?|Women who came to the tomb|The Roman soldiers|King Herod", "¿Quiénes vieron primero la tumba vacía?|Unas mujeres que vinieron a la tumba|Los soldados romanos|El rey Herodes", "Chi vide per primo il sepolcro vuoto?|Delle donne venute al sepolcro|I soldati romani|Il re Erode", "Quem viu primeiro o túmulo vazio?|Mulheres que foram ao túmulo|Os soldados romanos|O rei Herodes", "Nani amonaki liboso lilita ya mpamba?|Basi oyo bayaki na lilita|Basoda ya Roma|Mokonzi Erode", "Nani waliona kaburi tupu kwanza?|Wanawake waliokuja kaburini|Askari wa Kirumi|Mfalme Herode", "من رأى القبر الفارغ أولًا؟|نساء جئن إلى القبر|الجنود الرومان|الملك هيرودس"],
+  ["Que disent les anges aux femmes ?|Il n'est pas ici, il est ressuscité|Revenez demain|Il dort", "What do the angels tell the women?|He is not here, he is risen|Come back tomorrow|He is asleep", "¿Qué dicen los ángeles a las mujeres?|No está aquí, ha resucitado|Vuelvan mañana|Está dormido", "Che cosa dicono gli angeli alle donne?|Non è qui, è risorto|Tornate domani|Sta dormendo", "O que os anjos dizem às mulheres?|Ele não está aqui, ressuscitou|Voltem amanhã|Ele está dormindo", "Banzelu balobi nini na basi?|Azali awa te, asekwi|Bozonga lobi|Azali kolala", "Malaika wanawaambia nini wanawake?|Hayupo hapa, amefufuka|Rudini kesho|Amelala", "ماذا قال الملاك للنساء؟|ليس هو هنا، لقد قام|ارجعن غدًا|إنه نائم"]];
+// on range tout à la bonne place : 7 niveaux avant le Golgotha (22 à 28), le tombeau vide après (30)
+STORIES.splice(22, 0, ...STORIES17); STORIES.push(STORY_TOMB);
+VERSES.splice(22, 0, ...VERSES17); VERSES.splice(30, 0, VERSE_TOMB);
+QZ.splice(22, 0, ...QZ17); QZ.push(QZ_TOMB);
+LVL_ADVICE.push(...ADVICE17);
+Object.assign(WEATHER, { 22:'leaves', 23:'sand', 24:'leaves', 26:'sand', 27:'sand', 28:'fog', 30:'leaves' });
+THEMES.babel = Object.assign({}, THEMES.desert, { sky:['#d0704a', '#ffd9a0'], sun:'#fff0c0', sunY:200 });
+THEMES.aube = Object.assign({}, THEMES.nazareth, { sky:['#f2a07a', '#fff0c8'], sun:'#fff6d0', sunY:300, clouds:'#ffe0d0' });
+// ----- Lot 17 : ce qui rend chaque nouveau niveau différent -----
+let x17 = null;
+const BABEL_SAY = ["Montons jusqu'au ciel !", "Let's build up to heaven!", "¡Subamos hasta el cielo!", "Saliamo fino al cielo!", "Vamos subir até o céu!", "Tómata kino na likoló!", "Tujenge hadi mbinguni!", "لنبنِ حتى السماء!"];
+const GIANT17 = {
+  goliath:{ name:'Goliath', look:'Colère', w:118, h:142, taunt:['Je suis Goliath !', 'Viens vers moi, petit !', 'Je suis bien trop grand pour toi !'] },
+  jonas:{ name:'La Désobéissance', look:'Rébellion', taunt:['Je suis la Désobéissance !', 'Fuis loin de Dieu !', 'Personne ne te voit ici !'] },
+  tombeau:{ name:'La Mort', look:'Tristesse', w:112, h:130, hp:30, taunt:['Je suis la Mort !', "Personne ne m'échappe !", 'Le tombeau restera fermé !'] }
+};
+const k17 = () => x17 && gameMode === 'plat' ? x17.k : null;
+function surf17(x) { let y = 999; for (const b of blocks) if (x >= b.x && x <= b.x + b.w && b.y < y) y = b.y; return y; } // le dessus du sol (ou du rocher) à cet endroit
+function grounds17(min, max) { return blocks.filter(b => !b.rock && !b.cliff && !b.brick && b.x >= min && b.x + b.w <= max); }
+function lot17Build(n) {
+  const L = LEVELS[n]; x17 = L && L.x17 ? { k:L.x17, n, told:{} } : null; if (!x17) return;
+  const K = x17.k, R = rng(n * 71 + 5 + LSALT), G = grounds17(640, arenaX - 60);
+  const gi = foes.find(f => f.giant), sp = GIANT17[K];
+  if (gi && sp) { Object.assign(gi, { name:sp.name, look:sp.look, taunt:sp.taunt.slice() }); if (sp.w) { gi.w = sp.w; gi.h = sp.h; gi.y = FLOOR - sp.h; } if (sp.hp) { gi.hp = gi.hpMax = sp.hp; } }
+  if (K === 'pains') {
+    x17.bag = 0; x17.food = []; x17.people = []; x17.fed = 0;
+    x17.food.push({ x:360, y:212, t:0 }, { x:250, y:FLOOR - 26, t:1 });
+    G.forEach((b, i) => {
+      const x1 = b.x + b.w * .22, x2 = b.x + b.w * .4, x3 = b.x + b.w * .62, x4 = b.x + b.w * .84;
+      x17.food.push({ x:x1, y:surf17(x1) - 40, t:i % 2 }, { x:x2, y:surf17(x2) - 92, t:(i + 1) % 2 });
+      x17.people.push({ x:x3, y:surf17(x3), c:captiveLook(R), f:-1, ph:R() * 6, fed:false }, { x:x4, y:surf17(x4), c:captiveLook(R), f:-1, ph:R() * 6, fed:false });
+    });
+  } else if (K === 'samar') {
+    x17.man = { x:520, y:FLOOR, carry:false, safe:false }; x17.inn = { x:arenaX + 70, w:160 };
+  } else if (K === 'brebis') {
+    const ps = plats.filter(q => !q.range && !q.kind && q.x > LEVEL_W * .4 && q.x < arenaX - 200).sort((a, b) => a.y - b.y);
+    const q = ps[0] || plats[0]; x17.sheep = { x:q.x + q.w / 2, y:q.y, found:false, home:false, f:1 };
+    x17.flock = []; for (let i = 0; i < 7; i++) x17.flock.push({ x:110 + i * 26 + (i % 2) * 8, y:FLOOR - (i % 2) * 3, f:i % 3 ? 1 : -1 });
+  } else if (K === 'deluge') {
+    x17.ft = 0; x17.wy = 480;
+  } else if (K === 'babel') {
+    x17.towers = []; const C = sShuf(G.filter(b => b.w >= 560 && !b.climbB), R).slice(0, 3);
+    for (const b of C) {
+      const top = b.y, tw = 290, tiers = top - 4 * 46 >= 100 ? 4 : 3, tx = b.x + b.w - tw - 50;
+      if (blocks.some(q => q.rock && q.x < tx + tw + 40 && q.x + q.w > tx - 40)) blocks = blocks.filter(q => !(q.rock && q.x < tx + tw + 40 && q.x + q.w > tx - 40));
+      clearAbove(tx - 40, tx + tw + 40, top, false); thorns = thorns.filter(t => t.x + t.w < tx - 40 || t.x > tx + tw + 40);
+      for (let t = 0; t < tiers; t++) { const bx = tx + t * 34, bw = tw - t * 68, by = top - (t + 1) * 46; blocks.push({ x:bx, y:by, w:bw, h:46, brick:true }); coins.push({ x:bx + 17, y:by - 24, got:false, kind:'gold' }); }
+      const tt = blocks[blocks.length - 1]; coins.push({ x:tt.x + tt.w / 2, y:tt.y - 30, got:false, kind:pickKind(W_LEVEL, R()) });
+      for (const f of foes) if (!f.fly && !f.boss && f.max > tx - 20 && f.min < tx + tw + 20 && Math.abs(f.y + f.h - top) < 4) { f.max = Math.min(f.max, tx - 20); if (f.min > f.max - f.w - 20) f.min = f.max - f.w - 60; f.x = Math.max(f.min, Math.min(f.max - f.w - 1, f.x)); }
+      if (typeof passers !== 'undefined') for (const P of passers) if (P.x > tx - 30 && P.x < tx + tw + 30) P.x = P.x0 = tx - 60;
+      x17.towers.push({ x:tt.x, w:tt.w, y:tt.y, done:false });
+    }
+  } else if (K === 'goliath') {
+    x17.ammo = 0; x17.shots = []; x17.stones = [];
+    const pick = G.filter((_, i) => i % Math.max(1, Math.floor(G.length / 5)) === 0).slice(0, 5);
+    pick.forEach(b => { const x = b.x + b.w * .45; x17.stones.push({ x, y:surf17(x) - 12, got:false }); });
+    while (x17.stones.length < 5) x17.stones.push({ x:200 + x17.stones.length * 70, y:FLOOR - 12, got:false });
+  } else if (K === 'jonas') {
+    x17.bub = [];
+  } else if (K === 'tombeau') {
+    x17.roll = 0; x17.rolled = false; if (gate) gate.tomb = true;
+  }
+  if (K === 'deluge' || K === 'tombeau') { // un peu plus de place au bout pour l'arche ou le tombeau
+    const ab = blocks.find(q => q.x === arenaX && q.y === FLOOR); if (ab) ab.w += 200; LEVEL_W += 170; if (gate) gate.x += 170;
+  }
+}
+function lot17Update() {
+  const K = k17(); if (!K || !p) return;
+  const D = x17, hx = p.x + p.w / 2, feet = p.y + p.h, t = levelT, boss = foes.find(f => f.boss);
+  const tell = (k, txt, col) => { if (D.told[k]) return; D.told[k] = true; say(hx, p.y - 50, txt, col || '#fff3a0', true); };
+  if (K === 'pains') {
+    for (const f of D.food) if (!f.got && Math.abs(hx - f.x) < 22 && Math.abs(p.y + p.h / 2 - f.y) < 34) { f.got = true; D.bag++; score += 20; sfx('pop'); spawnFire(f.x, f.y, 8, true); }
+    for (const P of D.people) {
+      if (P.fed || Math.abs(hx - P.x) > 24 || Math.abs(feet - P.y) > 40) continue;
+      if (D.bag > 0) { P.fed = true; P.heart = 60; D.bag--; D.fed++; score += 60; sfx('heal'); say(P.x, P.y - 70, 'Merci !', '#ffd0e0');
+        if (D.fed === D.people.length) { score += 500; sfx('win'); bigSay('Tous ont mangé à leur faim ! (Mc 6:42)', '+500'); for (let i = 0; i < 4 && angels.length < MAX_ANGELS; i++) angels.push({ x:P.x, y:P.y - 40 }); } }
+      else if (!P.asked) { P.asked = true; say(P.x, P.y - 70, "Ramasse du pain d'abord !", '#fff3a0'); }
+    }
+    for (const P of D.people) if (P.heart > 0) P.heart--;
+  } else if (K === 'samar') {
+    const M = D.man;
+    if (!M.carry && !M.safe && Math.abs(hx - M.x) < 30 && Math.abs(feet - M.y) < 30) { M.carry = true; sfx('heal'); tell('carry', 'Tu portes le blessé : tu sautes moins haut', '#ffe27a'); }
+    if (M.carry && !D.air0 && p.air && p.vy < -9) p.vy *= .86;
+    if (M.carry && hx > D.inn.x && hx < D.inn.x + D.inn.w) { M.carry = false; M.safe = true; M.x = D.inn.x + 40; M.y = FLOOR; score += 500; lives = Math.min(9, lives + 1); sfx('win'); flash = .3;
+      bigSay('Prends soin de lui ! (Lc 10:35)', '+500 · +1 vie'); for (let i = 0; i < 4 && angels.length < MAX_ANGELS; i++) angels.push({ x:hx, y:p.y }); }
+    if (!M.carry && !M.safe && hx > D.inn.x - 260) tell('forgot', 'Tu as oublié le blessé !', '#ff9a8a');
+  } else if (K === 'brebis') {
+    const S = D.sheep;
+    if (!S.found) {
+      if (t % 210 === 100 && Math.abs(S.x - hx) < 720) { sfx('baa'); say(S.x, S.y - 40, 'Bêê !', '#ffffff'); }
+      if (Math.abs(hx - S.x) < 34 && Math.abs(feet - S.y) < 40) { S.found = true; score += 300; sfx('heal'); flash = .25; say(hx, p.y - 50, "Tu l'as trouvée !", '#ffe27a', true); }
+      if (hx > arenaX - 150) tell('forgot', 'Tu as oublié la brebis perdue !', '#ff9a8a');
+    } else if (!S.home) {
+      const tx = p.x + p.w / 2 - p.face * 38; S.f = tx > S.x ? 1 : -1; S.x += (tx - S.x) * .09; S.y += (feet - S.y) * .2;
+      if (hx > arenaX + 20) { S.home = true; score += 500; sfx('win'); bigSay("Réjouissez-vous avec moi : j'ai retrouvé ma brebis ! (Lc 15:6)", '+500'); for (let i = 0; i < 4 && angels.length < MAX_ANGELS; i++) angels.push({ x:hx, y:p.y }); }
+    } else { S.x += (arenaX + 90 - S.x) * .05; S.y = FLOOR; S.f = 1; }
+  } else if (K === 'deluge') {
+    const calm = hx > arenaX - 120; D.ft++;
+    const c = D.ft % 1150, hi = FLOOR - 40;
+    let target = 480;
+    if (!calm) { if (c >= 680 && c < 1000) target = c < 800 ? 480 - (480 - hi) * ((c - 680) / 120) : hi; else if (c >= 1000) target = hi + (480 - hi) * ((c - 1000) / 150); }
+    D.wy += (target - D.wy) * .2;
+    if (!calm && c === 560) { say(hx, p.y - 60, 'Les eaux montent ! Monte en hauteur !', '#bfe6ff', true); sfx('thunder'); flash = .5; }
+    if (!calm && c === 1000) say(hx, p.y - 60, 'Les eaux baissent', '#bfe6ff');
+    D.warn = !calm && c >= 560 && c < 1000;
+    if (D.wy < 450 && feet > D.wy + 12 && p.inv <= 0 && !p.ride) { die(); return; }
+  } else if (K === 'babel') {
+    for (const T of D.towers) if (!T.done && !p.air && Math.abs(feet - T.y) < 3 && hx > T.x && hx < T.x + T.w) {
+      T.done = true; score += 200; sfx('bless'); const pool = BABEL_SAY.filter((_, i) => i !== LANGS.indexOf(LANG));
+      for (let i = 0; i < 3; i++) texts.push({ x:hx + (i - 1) * 120, y:p.y - 40 - i * 26, t:pool[Math.floor(rnd() * pool.length)], col:['#ffe27a', '#bfe6ff', '#ffc0d0'][i], big:false, life:110 });
+      if (D.towers.filter(q => q.done).length === 1) mentorSay(TR17.find(r => r[0].startsWith('Les langues se')), 'Barnabé', 260);
+    }
+  } else if (K === 'goliath') {
+    for (const s of D.stones) if (!s.got && Math.abs(hx - s.x) < 22 && Math.abs(feet - s.y) < 34) { s.got = true; D.ammo++; score += 50; sfx('bless'); spawnFire(s.x, s.y, 10, true); say(s.x, s.y - 30, tr('Pierre lisse !') + ' ' + D.ammo + ' / 5', '#ffffff'); }
+    if (boss && boss.talked && !boss.dead) {
+      if (D.ammo > 0) tell('throw', 'Appuie sur X : lance une pierre !', '#ffe27a');
+      if (p.punch === 12 && D.ammo > 0) {
+        D.ammo--; const x0 = hx + p.face * 14, y0 = p.y + 12, tx = boss.x + boss.w / 2, ty = boss.y + boss.h * .22, T = 34;
+        D.shots.push({ x:x0, y:y0, vx:(tx - x0) / T, vy:(ty - y0) / T - .5 * .35 * T, life:90 }); sfx('light');
+        if (D.ammo === 4) tell('nom', 'Je viens au nom du Seigneur ! (1 S 17:45)', '#ffe27a');
+      }
+    }
+    for (const s of D.shots) {
+      s.vy += .35; s.x += s.vx; s.y += s.vy; s.life--;
+      if (boss && !boss.dead && hit({ x:s.x - 6, y:s.y - 6, w:12, h:12 }, boss)) { s.life = 0; damageFoe(boss, 5); shake = 9; if (!boss.dead) say(s.x, s.y - 20, 'Touché !', '#ffe27a', true); }
+      if (s.y > 470) s.life = 0;
+    }
+    D.shots = D.shots.filter(s => s.life > 0);
+  } else if (K === 'jonas') {
+    const j = keys.ArrowUp || keys[' '] || keys.w, edge = j && !D.pj; D.pj = j;
+    if (p.vy < -9.5) p.vy = -9.5;
+    if (edge && D.air0 && !p.ride) { p.vy = -6.6; p.jumping = true; sfx('jump'); for (let i = 0; i < 4; i++) D.bub.push({ x:hx + (rnd() - .5) * 16, y:p.y + 20, r:2 + rnd() * 3, life:90 }); }
+    if (p.y < 70) { p.y = 70; p.vy = Math.max(0, p.vy); }
+    if (t === 60) tell('swim', 'Nage : appuie sur Sauter !', '#bfe6ff');
+    if (rnd() < .25) D.bub.push({ x:cam + rnd() * 800, y:410, r:1.5 + rnd() * 3, life:200 });
+    for (const b of D.bub) { b.y -= 1.1; b.x += Math.sin((b.y + b.r * 40) * .05) * .4; b.life--; }
+    D.bub = D.bub.filter(b => b.life > 0 && b.y > 0);
+    if (hx > arenaX + 40) tell('whale', 'Avalé par le grand poisson !', '#ffd0d0');
+    if (boss && boss.dead) tell('out', 'Le poisson rejette Jonas sur la terre ! (Jon 2:11)', '#bfe6ff');
+  } else if (K === 'tombeau') {
+    const sx = LEVEL_W - 178;
+    if (!D.rolled && p.x + p.w > sx) {
+      p.x = sx - p.w; if (p.vx > 0) p.vx = 0;
+      if (boss && boss.dead) { tell('push', 'Pousse la pierre →', '#ffe27a'); if ((keys.ArrowRight || keys.d) && !p.air) { D.roll += .011; if (t % 16 === 0) { sfx('step'); dust(sx, FLOOR, 4); } } }
+      if (D.roll >= 1) { D.rolled = true; score += 1000; sfx('win'); flash = 1; shake = 6; for (let i = 0; i < 8 && angels.length < MAX_ANGELS; i++) angels.push({ x:sx + 60, y:FLOOR - 80 });
+        bigSay("Il n'est pas ici, il est ressuscité ! (Mt 28:6)", 'Ô mort, où est ta victoire ? (1 Co 15:55)'); }
+    }
+  }
+}
+// ----- le dessin -----
+function food17(x, y, k) {
+  const g = ctx.createRadialGradient(x, y, 2, x, y, 20); g.addColorStop(0, k ? 'rgba(190,225,255,.55)' : 'rgba(255,220,140,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(x - 20, y - 20, 40, 40);
+  if (k) { gEll(ctx, x, y, 13, 6, '#9fb8c8'); ctx.fillStyle = '#9fb8c8'; ctx.beginPath(); ctx.moveTo(x + 10, y); ctx.lineTo(x + 19, y - 7); ctx.lineTo(x + 19, y + 7); ctx.fill(); gEll(ctx, x, y - 2, 9, 2, 'rgba(255,255,255,.5)'); ctx.fillStyle = '#1a1a1a'; ctx.fillRect(x - 8, y - 2, 3, 3); }
+  else { gEll(ctx, x, y, 13, 8, '#a8652a'); gEll(ctx, x, y - 2, 10, 5, '#e0a050'); ctx.strokeStyle = '#a8652a'; ctx.lineWidth = 1.2; for (const o of [-4, 1, 6]) { ctx.beginPath(); ctx.moveTo(x + o - 2, y - 5); ctx.lineTo(x + o + 1, y); ctx.stroke(); } }
+}
+function sheep17(x, y, f) { drawSheep(x - cam, y, f, Date.now(), false); }
+function lot17Back() { // derrière les ennemis
+  const K = k17(); if (!K) return; const D = x17, t = Date.now();
+  if (K === 'samar') { // l'auberge
+    const X = D.inn.x - cam, Y = FLOOR; if (X > -220 && X < 860) {
+      ctx.fillStyle = '#d8c8a8'; ctx.fillRect(X, Y - 118, D.inn.w, 118); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(X + D.inn.w - 22, Y - 118, 22, 118);
+      ctx.fillStyle = '#8a5a30'; ctx.beginPath(); ctx.moveTo(X - 16, Y - 116); ctx.lineTo(X + D.inn.w / 2, Y - 158); ctx.lineTo(X + D.inn.w + 16, Y - 116); ctx.fill();
+      ctx.fillStyle = '#4a2e14'; ctx.fillRect(X + 64, Y - 56, 34, 56); ctx.fillStyle = '#2a1a0e'; ctx.fillRect(X + 18, Y - 92, 24, 20); ctx.fillRect(X + 118, Y - 92, 24, 20);
+      for (const wx of [X + 30, X + 130]) { const g = ctx.createRadialGradient(wx, Y - 82, 2, wx, Y - 82, 26); g.addColorStop(0, 'rgba(255,200,100,.75)'); g.addColorStop(1, 'rgba(255,200,100,0)'); ctx.fillStyle = g; ctx.fillRect(wx - 26, Y - 108, 52, 52); }
+      ctx.fillStyle = '#e8d8a8'; ctx.fillRect(X + 30, Y - 146, 100, 22); ctx.strokeStyle = '#6a4a20'; ctx.lineWidth = 2; ctx.strokeRect(X + 30, Y - 146, 100, 22);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#5a3a1a'; ctx.font = 'bold 13px Trebuchet MS, sans-serif'; ctx.fillText('Auberge', X + 80, Y - 130);
+    }
+  } else if (K === 'jonas') { // le ventre du grand poisson
+    const X0 = arenaX - 40 - cam, X1 = LEVEL_W + 40 - cam; if (X1 > 0 && X0 < 800) {
+      const g = ctx.createLinearGradient(0, 40, 0, 400); g.addColorStop(0, 'rgba(70,10,24,.82)'); g.addColorStop(1, 'rgba(120,30,40,.82)'); ctx.fillStyle = g; ctx.fillRect(X0, 0, X1 - X0, 400);
+      ctx.strokeStyle = 'rgba(240,200,190,.35)'; ctx.lineWidth = 10; for (let x = X0 + 90; x < X1; x += 150) { ctx.beginPath(); ctx.ellipse(x, FLOOR + 30, 70, 300, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); }
+      ctx.fillStyle = '#f0e8e0'; for (let x = X0; x < X0 + 60; x += 14) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 7, 38); ctx.lineTo(x + 14, 0); ctx.fill(); ctx.beginPath(); ctx.moveTo(x, 400); ctx.lineTo(x + 7, 362); ctx.lineTo(x + 14, 400); ctx.fill(); }
+    }
+  }
+}
+function lot17Draw() { // devant le décor, avec les personnages
+  const K = k17(); if (!K) return; const D = x17, t = Date.now();
+  if (K === 'pains') {
+    for (const f of D.food) if (!f.got && f.x - cam > -30 && f.x - cam < 830) food17(f.x - cam, f.y + Math.sin(t / 300 + f.x) * 3, f.t);
+    for (const P of D.people) { const X = P.x - cam; if (X < -50 || X > 850) continue;
+      drawPasser({ c:P.c, f:P.f, ph:P.ph, walk:0, talk:1 }, X, P.y, .8);
+      if (!P.fed) { const by = P.y - 74 + Math.sin(t / 350 + P.ph) * 2; gEll(ctx, X, by, 15, 11, 'rgba(255,255,255,.9)'); food17(X, by, 0); }
+      else if (P.heart > 0) heartIcon(X, P.y - 80 - (60 - P.heart) * .4, 10, '#e8364f');
+    }
+  } else if (K === 'samar') {
+    const M = D.man;
+    if (!M.carry) { const X = M.x - cam; if (X > -60 && X < 860) { ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(X, M.y, 30, 5, 0, 0, 7); ctx.fill();
+      if (M.safe) { ctx.fillStyle = '#e8dcc0'; ctx.fillRect(X - 34, M.y - 8, 68, 8); }
+      ctx.fillStyle = '#c9b48a'; ctx.fillRect(X - 24, M.y - 15, 48, 12); gEll(ctx, X - 30, M.y - 10, 8, 8, '#8a5a3a'); ctx.fillStyle = '#ffffff'; ctx.fillRect(X - 37, M.y - 16, 14, 4); ctx.fillStyle = '#d04040'; ctx.fillRect(X - 32, M.y - 16, 3, 4); ctx.fillStyle = '#7a6040'; ctx.fillRect(X + 22, M.y - 12, 12, 7);
+      if (!M.safe) { ctx.globalAlpha = .7 + Math.sin(t / 250) * .3; label('Le blessé', X, M.y - 34, 15, '#ffe27a'); ctx.globalAlpha = 1; } } }
+  } else if (K === 'brebis') {
+    for (const s of D.flock) sheep17(s.x, s.y, s.f);
+    const S = D.sheep; if (S.x - cam > -40 && S.x - cam < 840) {
+      if (!S.found) { const g = ctx.createRadialGradient(S.x - cam, S.y - 12, 2, S.x - cam, S.y - 12, 40); g.addColorStop(0, 'rgba(255,255,210,.45)'); g.addColorStop(1, 'rgba(255,255,210,0)'); ctx.fillStyle = g; ctx.fillRect(S.x - cam - 40, S.y - 52, 80, 80); }
+      sheep17(S.x, S.y, S.f); }
+  } else if (K === 'deluge') {
+    if (D.wy < 470) { const g = ctx.createLinearGradient(0, D.wy, 0, 400); g.addColorStop(0, 'rgba(60,130,190,.7)'); g.addColorStop(1, 'rgba(20,60,110,.85)'); ctx.fillStyle = g; ctx.fillRect(0, D.wy, 800, 420 - D.wy);
+      ctx.fillStyle = 'rgba(190,225,250,.75)'; for (let x = -((cam + t * .05) % 26); x < 820; x += 26) { ctx.beginPath(); ctx.ellipse(x + 13, D.wy, 13, 4, 0, Math.PI, 0); ctx.fill(); } }
+  } else if (K === 'goliath') {
+    for (const s of D.stones) if (!s.got && s.x - cam > -30 && s.x - cam < 830) { const X = s.x - cam, Y = s.y + Math.sin(t / 300 + s.x) * 2, g = ctx.createRadialGradient(X, Y, 2, X, Y, 22); g.addColorStop(0, 'rgba(255,255,230,.7)'); g.addColorStop(1, 'rgba(255,255,230,0)'); ctx.fillStyle = g; ctx.fillRect(X - 22, Y - 22, 44, 44); gEll(ctx, X, Y, 9, 7, '#9a948a'); gEll(ctx, X - 2, Y - 2, 5, 3, '#d8d2c8'); }
+    for (const s of D.shots) { gEll(ctx, s.x - cam, s.y, 6, 5, '#b0a898'); gEll(ctx, s.x - cam - 1, s.y - 1, 3, 2, '#eee'); }
+  } else if (K === 'jonas') {
+    ctx.fillStyle = 'rgba(210,235,255,.55)'; for (const b of D.bub) { ctx.beginPath(); ctx.arc(b.x - cam, b.y, b.r, 0, 7); ctx.fill(); }
+  }
+}
+function lot17Front() { // devant le héros : le blessé sur ses épaules
+  if (k17() !== 'samar' || !x17.man.carry || !p) return;
+  const X = p.x + p.w / 2 - cam - p.face * 6, Y = p.y + 25; ctx.save(); ctx.translate(X, Y); ctx.scale(-p.face, 1);
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(-27, -2, 54, 4);
+  ctx.fillStyle = '#c9b48a'; ctx.fillRect(-26, -14, 50, 14); ctx.fillStyle = '#a8906a'; ctx.fillRect(-26, -5, 50, 5);
+  gEll(ctx, -32, -8, 9, 9, '#8a5a3a'); gEll(ctx, -34, -14, 7, 4, '#3a2a1a'); ctx.fillStyle = '#ffffff'; ctx.fillRect(-40, -15, 16, 4); ctx.fillStyle = '#d04040'; ctx.fillRect(-34, -15, 3, 4);
+  ctx.fillStyle = '#7a6040'; ctx.fillRect(22, -12, 13, 8); ctx.fillStyle = '#c9b48a'; ctx.fillRect(-6, -2, 6, 12);
+  ctx.restore();
+}
+function lot17Over() { // par-dessus tout le décor, sous l'affichage
+  const K = k17(); if (!K) return; const D = x17;
+  if (K === 'jonas') { const t = Date.now(); ctx.fillStyle = 'rgba(20,100,170,.3)'; ctx.fillRect(0, 0, 800, 400);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const x = ((i * 190 - cam * .3 + t * .01) % 1000 + 1000) % 1000 - 100; ctx.fillStyle = 'rgba(160,220,255,.05)'; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 70, 0); ctx.lineTo(x + 20, 400); ctx.lineTo(x - 60, 400); ctx.fill(); } ctx.restore(); }
+}
+function lot17Hud() { // la mission du niveau, en haut à droite (par-dessus l'obscurité)
+  const K = k17(); if (!K || state !== 'play') return; const D = x17;
+  let s = null;
+  if (K === 'pains') s = '🍞 ' + tr('Pains') + ' : ' + D.bag + '   ' + tr('Nourris') + ' : ' + D.fed + ' / ' + D.people.length;
+  else if (K === 'samar') s = tr(D.man.safe ? 'Blessé : soigné ✓' : D.man.carry ? 'Blessé : porté' : 'Blessé : à porter');
+  else if (K === 'brebis') s = '🐑 ' + tr(D.sheep.found ? 'Brebis : retrouvée ✓' : 'Brebis : perdue');
+  else if (K === 'babel') s = '🧱 ' + tr('Tours') + ' : ' + D.towers.filter(q => q.done).length + ' / ' + D.towers.length;
+  else if (K === 'goliath') s = '🪨 ' + tr('Pierres') + ' : ' + D.ammo + ' · ' + D.stones.filter(q => q.got).length + ' / 5';
+  else if (K === 'deluge' && D.warn) s = '⚠ ' + tr('Les eaux montent ! Monte en hauteur !');
+  if (s) { ctx.font = 'bold 14px Trebuchet MS, sans-serif'; const w = ctx.measureText(s).width + 24; ctx.fillStyle = 'rgba(20,12,30,.6)'; rrPath(ctx, 790 - w, 92, w, 26, 8); ctx.fill(); ctx.textAlign = 'right'; ctx.fillStyle = K === 'deluge' ? '#bfe6ff' : '#fff3c0'; ctx.fillText(s, 778, 110); ctx.textAlign = 'center'; }
+}
+// la porte de sortie : l'arche, ou le tombeau et sa pierre
+{ const g0 = drawGate; drawGate = function () {
+  const K = k17();
+  if (gate && K === 'deluge') { const gx = gate.x - cam, Y = FLOOR; if (gx < -320 || gx > 1100) return;
+    ctx.fillStyle = '#4a2e14'; ctx.beginPath(); ctx.moveTo(gx - 230, Y - 150); ctx.lineTo(gx + 260, Y - 150); ctx.lineTo(gx + 225, Y - 40); ctx.lineTo(gx - 195, Y - 40); ctx.fill();
+    ctx.fillStyle = '#6a4520'; for (let i = 0; i < 5; i++) ctx.fillRect(gx - 222 + i * 6, Y - 146 + i * 21, 474 - i * 12, 4);
+    ctx.fillStyle = '#7a5228'; ctx.fillRect(gx - 140, Y - 220, 290, 70); ctx.fillStyle = '#4a2e14'; ctx.beginPath(); ctx.moveTo(gx - 160, Y - 220); ctx.lineTo(gx + 5, Y - 262); ctx.lineTo(gx + 170, Y - 220); ctx.fill();
+    for (const wx of [gx - 100, gx - 40, gx + 50, gx + 110]) { ctx.fillStyle = '#2a1a0a'; ctx.fillRect(wx - 10, Y - 205, 20, 16); }
+    const g = ctx.createRadialGradient(gx + 40, Y - 70, 5, gx + 40, Y - 70, 90); g.addColorStop(0, 'rgba(255,235,160,.8)'); g.addColorStop(1, 'rgba(255,235,160,0)'); ctx.fillStyle = g; ctx.fillRect(gx - 50, Y - 160, 180, 160);
+    ctx.fillStyle = '#fff4c8'; ctx.fillRect(gx + 18, Y - 140, 44, 100); ctx.strokeStyle = '#6a4520'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(gx - 40, Y); ctx.lineTo(gx + 20, Y - 42); ctx.stroke();
+    drawSheep(gx - 150, Y - 40, 1, Date.now(), false); drawSheep(gx - 120, Y - 40, 1, Date.now(), false);
+    return; }
+  if (gate && gate.tomb && K === 'tombeau') { const D = x17, gx = gate.x - cam, Y = FLOOR, sx = LEVEL_W - 178 - cam, ox = sx + 46; if (gx < -320 || gx > 1100) return;
+    ctx.fillStyle = '#6a6258'; ctx.beginPath(); ctx.moveTo(ox - 150, Y); ctx.quadraticCurveTo(ox - 120, Y - 190, ox + 20, Y - 200); ctx.quadraticCurveTo(ox + 220, Y - 190, ox + 260, Y); ctx.fill();
+    ctx.fillStyle = '#857c70'; ctx.beginPath(); ctx.moveTo(ox - 120, Y); ctx.quadraticCurveTo(ox - 100, Y - 172, ox + 20, Y - 182); ctx.quadraticCurveTo(ox + 190, Y - 172, ox + 230, Y); ctx.fill();
+    const open = Math.min(1, D.roll);
+    if (open > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * .22, L = 380 * open; ctx.fillStyle = 'rgba(255,230,150,' + (.14 * open).toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(ox, Y - 50); ctx.lineTo(ox + Math.cos(a - .05) * L, Y - 50 + Math.sin(a - .05) * L); ctx.lineTo(ox + Math.cos(a + .05) * L, Y - 50 + Math.sin(a + .05) * L); ctx.fill(); } ctx.restore(); }
+    ctx.fillStyle = open > 0 ? 'rgb(' + Math.round(40 + 215 * open) + ',' + Math.round(30 + 216 * open) + ',' + Math.round(26 + 190 * open) + ')' : '#1a1410'; ctx.beginPath(); ctx.ellipse(ox, Y - 52, 38, 48, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(ox - 38, Y - 52, 76, 52);
+    const cx = sx + 46 + D.roll * 118, r = 46; ctx.save(); ctx.translate(cx, Y - r); ctx.rotate(D.roll * 4);
+    gEll(ctx, 0, 0, r, r, '#4a443c'); gEll(ctx, -4, -4, r - 6, r - 6, '#8a8276'); ctx.strokeStyle = '#5a544a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-4, -4, 20, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-4, -24); ctx.lineTo(-4, 16); ctx.stroke(); ctx.restore();
+    return; }
+  g0();
+}; }
+{ const b0 = drawBlock; drawBlock = function (b, T) {
+  if (!b.brick) return b0(b, T);
+  const X = b.x - cam; if (X + b.w < -10 || X > 810) return;
+  ctx.fillStyle = '#a8683a'; ctx.fillRect(X, b.y, b.w, b.h); ctx.fillStyle = '#c4824a'; ctx.fillRect(X, b.y, b.w, 5);
+  ctx.fillStyle = 'rgba(60,30,10,.35)'; for (let r = 0; r < 4; r++) { const y = b.y + 5 + r * 10; ctx.fillRect(X, y, b.w, 1); for (let c = (r % 2) * 12; c < b.w; c += 24) ctx.fillRect(X + c, y, 1, 10); }
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(X + b.w - 6, b.y, 6, b.h);
+}; }
+{ const b0 = buildLevel; buildLevel = function (n) { b0(n); lot17Build(n); }; }
+{ const u0 = update; update = function () {
+  const K = k17(); if (K && p) { x17.air0 = p.air; if (K === 'jonas') p.vy = Math.min(p.vy, 2.2); }
+  const lv = level; u0(); if (state === 'play' && level === lv) lot17Update();
+}; }
+{ const d0 = die; die = function () { d0(); if (k17() === 'deluge') { x17.ft = 0; x17.wy = 480; } }; }
+
 // ================== Lot 13 : pause et quitter ==================
 const UI13_ROWS = [
   ["Pause", "Pause", "Pausa", "Pausa", "Pausa", "Kopema", "Pumzika", "استراحة"],
@@ -8088,7 +8496,7 @@ function loop(ts) {
   else {
     draw();
     const L = LEVELS[level];
-    if (state === 'title') { banner('SUPER JESUS', 'Appuie sur une touche pour jouer', LEVELS.length + ' niveaux : de la Galilée au Golgotha'); drawGemLegend(312); drawRecord(); }
+    if (state === 'title') { banner('SUPER JESUS', 'Appuie sur une touche pour jouer', LEVELS.length + ' niveaux : de la Galilée au tombeau vide'); drawGemLegend(312); drawRecord(); }
     if (state === 'next') drawWorldMap();
     if (state === 'over') banner('PARTIE TERMINÉE', 'Appuie sur une touche pour recommencer ce niveau', L.name);
     if (state === 'win') banner('VICTOIRE !', 'Le Père du mensonge est vaincu ! Points : ' + score, 'Touche pour rejouer');
