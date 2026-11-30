@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2a1b4a">
 <title>Super Jesus</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-180.png">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
   :root { --ink:#1d1230; --gold:#ffc83d; --bg:#2a1b4a; }
@@ -89,6 +92,23 @@
     #wrap { width:100vw; height:100vh; height:100dvh; }
     canvas { width:100%; height:100%; aspect-ratio:auto; }
   }
+  /* ----- Lot 21 : plein écran partout ----- */
+  @media (pointer:fine) {
+    #wrap { width:min(96vw, 1280px, calc((100vh - 120px) * 2)); }
+    #fs { display:inline-block; }
+    html.fs, html.fs body { background:#000; overflow:hidden; height:100%; }
+    html.fs h1, html.fs p.help { display:none; }
+    html.fs #wrap { position:fixed; inset:0; width:100vw; height:100vh; margin:0; display:flex; align-items:center; justify-content:center; }
+    html.fs canvas { width:min(100vw, 200vh); height:auto; border:0; }
+    html.fs .ui { position:fixed; bottom:10px; margin:0; opacity:.45; background:rgba(16,8,32,.5); transition:opacity .2s; }
+    html.fs .ui:hover { opacity:1; }
+    html.fs #fs { left:calc(50% - 150px); } html.fs #mute { left:calc(50% - 100px); } html.fs #lang { left:calc(50% + 10px); } html.fs #helpb { left:calc(50% + 90px); } html.fs #pauseb { left:calc(50% - 200px); }
+  }
+  @media (pointer:fine) and (min-aspect-ratio:8/5) and (max-aspect-ratio:5/2) { html.fs canvas { width:100vw; height:100vh; aspect-ratio:auto; } }
+  #a2hs { position:fixed; inset:0; z-index:80; display:none; align-items:center; justify-content:center; background:rgba(8,4,20,.75); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
+  #a2hs.on { display:flex; }
+  #a2hs div { max-width:min(86vw, 520px); background:#2a1b4a; border:2px solid #ffc83d; border-radius:20px; padding:20px 24px; color:#fff; font:1.05rem "Trebuchet MS", sans-serif; line-height:1.45; text-align:center; }
+  #a2hs b { color:#ffc83d; } #a2hs button { margin-top:14px; padding:10px 30px; border-radius:24px; border:2px solid #ffd9a8; background:#e08a3a; color:#fff; font:bold 1.05rem "Trebuchet MS", sans-serif; }
   /* ----- Lot 13 : pause et quitter ----- */
   #pauseb { display:none; }
   .playing #pauseb, .paramode #pauseb { display:inline-block; }
@@ -125,6 +145,7 @@
   <div id="pausemenu"><h2>Pause</h2><p></p><button class="go">Reprendre</button><button class="quit">Quitter le jeu</button></div>
   <button id="lang" class="ui">🌐 FR</button>
 </div>
+<div id="a2hs"><div><b data-i18n>Jouer en plein écran</b><br><span data-i18n>Touche le bouton Partager (le carré avec une flèche vers le haut), puis « Sur l'écran d'accueil ». Ouvre ensuite Super Jésus depuis ton écran d'accueil : il sera en plein écran, comme une appli.</span><br><button data-i18n>J'ai compris</button></div></div>
 <div id="rotate"><div style="font-size:3rem">📱↻</div><p data-i18n>Tourne ton téléphone<br>en mode paysage pour jouer</p></div>
 <script>
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
@@ -2263,10 +2284,21 @@ let AC = null, master, musicBus, sfxBus, noiseBuf, muted = false, song = null, m
 try { muted = localStorage.getItem('sj-mute') === '1'; } catch (e) {}
 const muteBtn = document.getElementById('mute'), fsBtn = document.getElementById('fs');
 // plein écran (Android) ; sur iPhone : « Partager > Sur l'écran d'accueil »
-if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) fsBtn.style.display = 'none';
+const fsAPI = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const inApp = location.protocol === 'file:' || navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+if (inApp || (!fsAPI && !isIOS)) fsBtn.style.display = 'none'; // déjà en plein écran (appli, écran d'accueil) ou rien à proposer
+const a2hs = document.getElementById('a2hs');
+a2hs.querySelector('button').addEventListener('click', () => { a2hs.classList.remove('on'); try { localStorage.setItem('sj-a2hs', '1'); } catch (e) {} });
+function fsToggle() { if (fsAPI) fsBtn.click(); }
+const fsSync = () => document.documentElement.classList.toggle('fs', !!(document.fullscreenElement || document.webkitFullscreenElement));
+document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
+cv.addEventListener('dblclick', () => { if (matchMedia('(pointer:fine)').matches) fsToggle(); }); // double-clic sur le jeu : plein écran
+if (isIOS && !fsAPI && !inApp) { let seen = false; try { seen = localStorage.getItem('sj-a2hs') === '1'; } catch (e) {} if (!seen) setTimeout(() => a2hs.classList.add('on'), 1500); }
 fsBtn.addEventListener('click', async () => {
   ensureAudio(); const el = document.documentElement;
-  try { if (!document.fullscreenElement) { await (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } else await document.exitFullscreen(); } catch (e) {}
+  if (!fsAPI) { a2hs.classList.add('on'); fsBtn.blur(); return; } // iPhone : Safari ne permet pas le plein écran, l'écran d'accueil oui
+  try { if (!(document.fullscreenElement || document.webkitFullscreenElement)) { await (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } else await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {}
   fsBtn.blur();
 });
 document.addEventListener('contextmenu', e => { if (e.target.closest('.pad, canvas')) e.preventDefault(); });
@@ -8494,6 +8526,9 @@ const TR18 = [
   ['À cheval ! Ton armée te suit : quand tu attaques (B, C, X), elle attaque avec toi !', 'On horseback! Your army follows you: when you attack (B, C, X), it attacks with you!', '¡A caballo! Tu ejército te sigue: cuando atacas (B, C, X), ataca contigo.'],
   ["Une armée d'ennemis arrive !", 'An enemy army is coming!', '¡Llega un ejército enemigo!'],
   ['vu à 3h', 'seen at 3am', 'visto a las 3'],
+  ['Jouer en plein écran', 'Play full screen', 'Jugar en pantalla completa'],
+  ["Touche le bouton Partager (le carré avec une flèche vers le haut), puis « Sur l'écran d'accueil ». Ouvre ensuite Super Jésus depuis ton écran d'accueil : il sera en plein écran, comme une appli.", "Tap the Share button (the square with an arrow pointing up), then “Add to Home Screen”. Then open Super Jesus from your Home Screen: it will be full screen, like an app.", "Toca el botón Compartir (el cuadrado con una flecha hacia arriba) y luego «Añadir a pantalla de inicio». Después abre Super Jesús desde tu pantalla de inicio: estará en pantalla completa, como una app."],
+  ["J'ai compris", 'Got it', 'Entendido'],
   ['Attention : à cheval, les ennemis peuvent te blesser !', 'Careful: on horseback, enemies can hurt you!', '¡Cuidado: a caballo, los enemigos pueden herirte!'],
   ['Tu es nul', "You're useless", 'No vales nada'],
   ["Personne ne t'aime", 'Nobody loves you', 'Nadie te quiere'],
