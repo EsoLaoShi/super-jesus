@@ -2513,7 +2513,11 @@ const LEVELS = [
   { name:'David et Goliath', sub:'Ramasse 5 pierres et lance-les sur le géant (X) !', kind:'dem', foes:['Colère', 'Haine', 'Mensonge', 'Méchanceté', 'Orgueil'], strong:true, theme:'desert', song:'desert', dark:0, x17:'goliath' },
   { name:'Jonas et la baleine', sub:'Sous la mer : appuie sur Sauter pour nager !', kind:'dem', foes:['Rébellion', 'Peur', 'Colère', 'Paresse', 'Tristesse'], strong:true, theme:'lake', song:'lake', dark:.12, x17:'jonas' },
   { name:'Le Golgotha', sub:'Triomphe du Père du mensonge !', kind:'dem', foes:[], theme:'golgotha', song:'l2', dark:.4, rain:true, boss:true, segs:3, thorns:true },
-  { name:'Le tombeau vide', sub:'Il est vivant ! Pousse la pierre du tombeau !', kind:'dem', foes:['Peur', 'Tristesse', 'Doute', 'Angoisse', 'Colère'], strong:true, theme:'aube', song:'l1', dark:0, x17:'tombeau' }
+  { name:'Le tombeau vide', sub:'Il est vivant ! Pousse la pierre du tombeau !', kind:'dem', foes:['Peur', 'Tristesse', 'Doute', 'Angoisse', 'Colère'], strong:true, theme:'aube', song:'l1', dark:0, x17:'tombeau' },
+  { name:'Le monde du cœur', sub:'Renverse les forteresses et libère les captifs !', kind:'dem', foes:['Peur', 'Honte', 'Rancune', 'Orgueil', 'Amertume'], strong:true, theme:'coeur', song:'garden', dark:0, calm:true, x17:'coeur' },
+  { name:'La ville des écrans', sub:'Libère les jeunes collés à leurs écrans !', kind:'dem', foes:['Convoitise', 'Jalousie', 'Vanité', 'Médisance', 'Paresse'], strong:true, theme:'ecrans', song:'city', dark:0, calm:true, x17:'ecrans' },
+  { name:'Le grand concert de louange', sub:'Loue Dieu en rythme : les murs tombent !', kind:'dem', foes:['Tristesse', 'Doute', 'Peur', 'Colère', 'Orgueil'], strong:true, theme:'concert', song:'city', dark:0, calm:true, x17:'concert' },
+  { name:'La grande bataille', sub:"À cheval avec ton armée : renverse l'ennemi !", kind:'dem', foes:['Haine', 'Colère', 'Mensonge', 'Orgueil', 'Peur', 'Rébellion'], strong:true, theme:'bataille', song:'l2', dark:0, calm:true, x17:'bataille' }
 ];
 const THEMES = {
   eaux:     { sky:['#0a1430','#3a4a7a'], far:'#2a3456', mid:'#24304a', near:'#1e3040', top:'#4a6a4a', top2:'#6a8a5a', dirt:'#3a3028', dirt2:'#1a140f', plat:['#7a5228','#a0703a','#4e3218'], pit:'#0a1a28', liquid:'water', moon:true, stars:true, clouds:'#3a4a6a', grass:true, deco:['reed','rock','net','palm'] },
@@ -5571,7 +5575,7 @@ function drawHeroFB(c, x, y, back, ph, moving) {
 }
 
 // ================== Lot 4 : montures (âne, vélo, barque) et mode à deux joueurs ==================
-const MOUNTS = { donkey:{ spd:5.6, lift:16, txt:"À dos d'âne !" }, bike:{ spd:7.6, lift:10, txt:'À vélo !' }, boat:{ spd:5, lift:5, txt:'En barque ! Tu flottes sur l’eau.' } };
+const MOUNTS = { horse:{ spd:7, lift:26, txt:'À cheval !' }, donkey:{ spd:5.6, lift:16, txt:"À dos d'âne !" }, bike:{ spd:7.6, lift:10, txt:'À vélo !' }, boat:{ spd:5, lift:5, txt:'En barque ! Tu flottes sur l’eau.' } };
 const MOUNT_LV = { 0:'bike', 3:'bike', 19:'bike', 1:'donkey', 6:'donkey', 7:'donkey', 13:'donkey', 2:'boat', 8:'boat', 10:'boat' };
 let mounts = [];
 function buildLot4(n) {
@@ -5587,11 +5591,25 @@ function updateMount(body) {
   if (!p.mount) return;
   const M = p.mount; M.t--; p.inv = Math.max(p.inv, 2);
   for (const f of foes) if (!f.dead && !f.boss && !f.lion && hit(body, f)) damageFoe(f, 2); // la monture renverse les ennemis
-  if (M.t <= 0 || p.x > arenaX + 60 || p.ride > 0) { p.mount = null; p.inv = 60; sfx('poof'); say(p.x + p.w / 2, p.y - 30, 'Pied à terre !', '#ffe0a0'); }
+  if (M.t <= 0 || (p.x > arenaX + 60 && M.k !== 'horse') || p.ride > 0) { p.mount = null; p.inv = 60; sfx('poof'); say(p.x + p.w / 2, p.y - 30, 'Pied à terre !', '#ffe0a0'); }
 }
 function drawMountShape(k, X, Y, f, ph, moving) { // X, Y : centre au sol
   ctx.save(); ctx.translate(X, Y); ctx.scale(f, 1);
-  if (k === 'donkey') {
+  if (k === 'horse' || k === 'blackhorse') { // le cheval blanc (Apocalypse 19), ou noir pour l'armée ennemie
+    const N = k === 'blackhorse', c1 = N ? '#2a2430' : '#f2eee6', c2 = N ? '#3e3646' : '#ffffff', c3 = N ? '#1a1620' : '#dcd6cc', cm = N ? '#0e0c12' : '#e6d8b8';
+    const sw = moving ? Math.sin(ph) * 7 : 0;
+    gEll(ctx, 0, 0, 36, 6, 'rgba(0,0,0,.25)');
+    for (const [lx, s] of [[-24, 1], [-15, -1], [15, 1], [24, -1]]) { const dx = s * sw * .55; ctx.fillStyle = c3; ctx.fillRect(lx + dx, -28, 5.5, 25); ctx.fillStyle = '#8a7c66'; ctx.fillRect(lx + dx - .5, -4, 6.5, 4); }
+    ctx.strokeStyle = cm; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-31, -38); ctx.quadraticCurveTo(-44 - sw * .4, -30, -40, -14); ctx.stroke();
+    gEll(ctx, 0, -34, 33, 13, c1); gEll(ctx, 2, -29, 28, 7, c2); gEll(ctx, -6, -40, 22, 5, N ? 'rgba(130,120,160,.35)' : 'rgba(255,255,255,.7)');
+    ctx.fillStyle = N ? '#4a0a14' : '#b3122e'; rrPath(ctx, -13, -49, 26, 15, 3); ctx.fill(); ctx.fillStyle = '#e8b830'; ctx.fillRect(-13, -36, 26, 2.5); ctx.fillRect(-13, -49, 26, 2);
+    ctx.fillStyle = c1; ctx.beginPath(); ctx.moveTo(18, -42); ctx.lineTo(31, -66); ctx.lineTo(42, -62); ctx.lineTo(30, -30); ctx.fill();
+    gEll(ctx, 44, -62, 12, 7, c1, -.35); gEll(ctx, 53, -57, 4.5, 4, c3);
+    ctx.fillStyle = cm; ctx.beginPath(); ctx.moveTo(36, -71); ctx.lineTo(39, -80); ctx.lineTo(42, -70); ctx.fill();
+    ctx.strokeStyle = cm; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(33, -68); ctx.quadraticCurveTo(22, -56, 16, -40); ctx.stroke();
+    if (N) { gEll(ctx, 45, -64, 4, 4, 'rgba(255,40,20,.45)'); gEll(ctx, 45, -64, 1.8, 1.8, '#ff3a1a'); } else gEll(ctx, 45, -64, 1.5, 1.5, '#111');
+    ctx.strokeStyle = '#7a4a22'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(50, -58); ctx.lineTo(10, -46); ctx.stroke();
+  } else if (k === 'donkey') {
     const sw = moving ? Math.sin(ph) * 5 : 0;
     gEll(ctx, 0, 0, 28, 5, 'rgba(0,0,0,.25)');
     ctx.fillStyle = '#6e6258'; for (const [lx, s] of [[-17, 1], [-10, -1], [12, 1], [19, -1]]) ctx.fillRect(lx + s * sw * .4, -18, 4.5, 18);
@@ -7302,7 +7320,7 @@ function trapsUpdate(L) {
     }
   }
   for (const t of thorns) if (t.mv) { t.x = t.x0 + Math.sin(levelT * t.sp + t.ph) * t.amp; if (Math.abs(t.x - hx) < 260) trapHint('thorns', t.x + 18, t.y - 50, 'Ces ronces bougent : attends le bon moment !'); }
-  if (level >= 7 && !L.wind && !race && p.x < arenaX - 120) { // des rafales de plus en plus fortes
+  if (level >= 7 && !L.wind && !L.calm && !race && p.x < arenaX - 120) { // des rafales de plus en plus fortes
     const k = levelT % 540, dir = Math.floor(levelT / 540) % 2 ? -1 : 1, f = 1 + Math.min(.8, (level - 7) * .06);
     if (k === 330 && levelT > 400) { say(p.x + p.w / 2, p.y - 40, 'Une rafale arrive !', '#e8f4ff', true); }
     gust = k >= 390 && levelT > 400 ? dir : 0;
@@ -8417,6 +8435,508 @@ function lot17Hud() { // la mission du niveau, en haut à droite (par-dessus l'o
   const lv = level; u0(); if (state === 'play' && level === lv) lot17Update();
 }; }
 { const d0 = die; die = function () { d0(); if (k17() === 'deluge') { x17.ft = 0; x17.wy = 480; } }; }
+// ================== Lot 18 : trois niveaux d'aujourd'hui ==================
+// 31 le monde du cœur · 32 la ville des écrans · 33 le grand concert de louange
+Object.assign(BOOKS, {
+  Co2:['2 Corinthiens', '2 Corinthians', '2 Corintios', '2 Corinzi', '2 Coríntios', '2 Bakolinti', '2 Wakorintho', 'كورنثوس الثانية'],
+  Rm:['Romains', 'Romans', 'Romanos', 'Romani', 'Romanos', 'Baloma', 'Warumi', 'رومية']
+});
+const F8 = s => [s, s, s, s, s, s, s, s]; // en attendant les traductions : le français partout
+const STORIES18 = [
+  F8("Jésus frappe à la porte d'un cœur. À l'intérieur, la peur, la honte et la rancune ont bâti des forteresses où des captifs sont enfermés."),
+  F8("Dans la grande ville, la nuit, les jeunes ne lèvent plus la tête : leurs écrans les tiennent prisonniers. Une parole de vie peut les réveiller."),
+  F8("Au grand concert, le peuple loue Dieu. Comme à Jéricho, la louange fait trembler les murs, et au septième tour ils s'écroulent.")
+];
+const VERSES18 = [
+  ['Co2', '10:4', F8("Les armes de notre combat ne sont pas charnelles ; elles sont puissantes, par la vertu de Dieu, pour renverser des forteresses.")],
+  ['Rm', '12:2', F8("Ne vous conformez pas au siècle présent, mais soyez transformés par le renouvellement de l'intelligence.")],
+  ['Ps', '150:6', F8("Que tout ce qui respire loue l'Éternel ! Louez l'Éternel !")]
+];
+const ADVICE18 = [
+  F8("Ce qui te fait peur ou te fait honte peut tomber : laisse Jésus entrer dans ton cœur et renverser ces forteresses."),
+  F8("Ton téléphone est un outil, pas un maître : lève la tête, parle à tes proches et prends du temps avec Dieu."),
+  F8("Quand tout semble bloqué, loue Dieu : la louange fait tomber des murs.")
+];
+const QZ18 = [
+  [F8("Que fait la puissance de Dieu contre les forteresses ?|Elle les renverse|Elle les construit|Elle les décore"), F8("Qui libère les captifs ?|Jésus|La Peur|La Honte")],
+  [F8("Que dit Romains 12:2 ?|Ne vous conformez pas au siècle présent|Regarde ton écran toute la journée|Compte tes likes"), F8("Qu'est-ce qui libère les jeunes de leurs écrans ?|Une parole de vie|Une notification de plus|Un like de plus")],
+  [F8("Combien de fois le peuple a-t-il fait le tour de Jéricho le septième jour ?|Sept fois|Une fois|Douze fois"), F8("Qu'est-ce qui a fait tomber les murs de Jéricho ?|Les trompettes et le cri du peuple|Un tremblement de terre|Des soldats avec des marteaux")]
+];
+STORIES18.push(F8("Le ciel s'ouvre : le cavalier du cheval blanc s'appelle Fidèle et Véritable. Les armées du ciel le suivent sur des chevaux blancs. C'est la grande bataille !"));
+VERSES18.push(['Ap', '19:11', F8("Puis je vis le ciel ouvert, et voici, parut un cheval blanc. Celui qui le montait s'appelle Fidèle et Véritable.")]);
+ADVICE18.push(F8("Tu n'es jamais seul dans le combat : Jésus marche devant toi, et tes frères et sœurs combattent avec toi."));
+QZ18.push([F8("De quelle couleur est le cheval de Celui qui s'appelle Fidèle et Véritable ?|Blanc|Noir|Rouge"), F8("Qui suivait le cavalier sur des chevaux blancs ?|Les armées du ciel|Les soldats romains|Personne")]);
+Object.assign(BOOKS, { Ap:['Apocalypse', 'Revelation', 'Apocalipsis', 'Apocalisse', 'Apocalipse', 'Emoniseli', 'Ufunuo', 'رؤيا يوحنا'] });
+STORIES.push(...STORIES18); VERSES.splice(31, 0, ...VERSES18); // le verset de la vue de haut reste le dernier
+if (!loadJ('sj-v18', false)) { versesGot = versesGot.map(i => i === 31 ? 35 : i); saveJ('sj-verses', versesGot); saveJ('sj-v18', true); saveJ('sj-v19', true); }
+if (!loadJ('sj-v19', false)) { versesGot = versesGot.map(i => i === 34 ? 35 : i); saveJ('sj-verses', versesGot); saveJ('sj-v19', true); } QZ.push(...QZ18); LVL_ADVICE.push(...ADVICE18);
+THEMES.coeur = { sky:['#1e0410', '#6a1026'], far:'#4a0c1e', mid:'#5a1224', near:'#6a1a2c', top:'#c8466a', top2:'#f07a94', dirt:'#7a1a32', dirt2:'#3a0816', plat:['#a83050', '#e06a86', '#6a1428'], pit:'#12020a', clouds:'#5a1a2a', deco:['rock'] };
+THEMES.ecrans = { sky:['#0c0626', '#3a1458'], far:'#1d1238', mid:'#22163e', near:'#2a1c46', top:'#3a2e5a', top2:'#5ad8ff', dirt:'#221a36', dirt2:'#100c1c', plat:['#3a2e5a', '#ff4fc0', '#1e1832'], pit:'#05030c', clouds:'#2a1a4a', deco:['rock'] };
+THEMES.bataille = Object.assign({}, THEMES.galilee, { amb:'embers', sky:['#3a2470', '#ffd9a0'], far:'#8a7aa8', mid:'#7a8a6a', near:'#5e8a48', sun:'#fffbe6', sunY:120, clouds:'#fff1dc', rays:true, birds:false, deco:['rock'] });
+THEMES.concert = { sky:['#08040f', '#2a1240'], far:'#1a1026', mid:'#1e1230', near:'#24163a', top:'#2e2440', top2:'#ffd84a', dirt:'#1c1626', dirt2:'#0c0a12', plat:['#3a3048', '#ffd84a', '#1e1828'], pit:'#000', clouds:'#2a1a40', deco:['rock'] };
+Object.assign(GIANT17, {
+  coeur:{ name:'Le Cœur de pierre', look:'Haine', w:104, h:120, taunt:['Je suis le cœur de pierre !', 'Je garde ce cœur fermé !', 'Personne ne le changera !'] },
+  ecrans:{ name:"L'Écran géant", look:'Convoitise', taunt:["Regarde-moi !", 'Encore cinq minutes…', 'Tu ne peux plus te passer de moi !'] },
+  bataille:{ name:'La Bête', look:'Haine', w:130, h:150, hp:40, taunt:['Je suis la Bête !', 'Mon armée est immense !', 'Vous ne passerez pas !'] },
+  concert:{ name:'Le Silence', look:'Tristesse', taunt:['Je suis le Silence !', 'Tais-toi !', 'Personne ne chantera ici !'] }
+});
+// les captifs libérés rendent témoignage : 6 voix d'hommes, 6 voix de femmes (enregistrées en français)
+const TEMO18 = [
+  { t:"Gloire à Dieu ! Jésus est fidèle ! Il m'a libéré !", f:0 }, { t:"L'Agneau de Dieu a vaincu ! Je suis libre !", f:0 },
+  { t:"J'étais captif, et Jésus m'a libéré !", f:0 }, { t:'Merci Jésus ! Tu as brisé mes chaînes !', f:0 },
+  { t:"La peur n'a plus de pouvoir sur moi. Alléluia !", f:0 }, { t:"Le Fils m'a affranchi : je suis vraiment libre !", f:0 },
+  { t:"J'étais captive, et Jésus m'a libérée !", f:1 }, { t:"Je n'ai plus honte : je suis pardonnée ! Gloire à Dieu !", f:1 },
+  { t:'Il a changé mes larmes en joie ! Alléluia !', f:1 }, { t:"J'ai pardonné, et mon cœur est enfin libre !", f:1 },
+  { t:"Jésus m'a relevée ! Il est fidèle !", f:1 }, { t:"Là où est l'Esprit du Seigneur, là est la liberté !", f:1 }
+];
+let TEMO_HAVE = new Set(['dmaus', 'u7iar3', 'j18zuf', 'mb9w0u', '1u1v98w', '1eadwh9', 'c62ksh', '1o62lc7', '17p9i3p', '9oiwma', '14p9dcd', '18n3wmn']); // empreintes des témoignages enregistrés (vo/fr/t/)
+const tAudio = new Audio(); tAudio.preload = 'auto';
+function temoPick18(fem) { const D = x17; D.tUsed = D.tUsed || []; let i = TEMO18.findIndex((q, k) => q.f === (fem ? 1 : 0) && !D.tUsed.includes(k)); if (i < 0) { D.tUsed = D.tUsed.filter(k => TEMO18[k].f !== (fem ? 1 : 0)); i = TEMO18.findIndex(q => q.f === (fem ? 1 : 0)); } D.tUsed.push(i); return i; }
+function temoSay18(P) { // la voix du témoin : l'enregistrement, sinon la voix du téléphone, plus aiguë ou plus grave
+  const q = TEMO18[P.tm], h = voHash(q.t); P.talk = 1; P.tEnd = 0; subSay('« ' + q.t + ' »', '#ffd0e0', null, 260);
+  if (!voiceOn || muted) { P.tEnd = 230; return; }
+  if (LANG === 'fr' && TEMO_HAVE.has(h)) { try { if (window.speechSynthesis) speechSynthesis.cancel(); voAudio.pause(); tAudio.pause(); tAudio.src = 'vo/fr/t/' + h + '.mp3'; tAudio.currentTime = 0; tAudio.onended = () => { P.tEnd = 50; }; const pr = tAudio.play(); if (pr && pr.catch) pr.catch(() => { P.tEnd = 200; }); } catch (e) { P.tEnd = 200; } return; }
+  try { const u = new SpeechSynthesisUtterance(voClean(q.t)); u.lang = 'fr-FR'; u.pitch = q.f ? 1.2 + (P.tm % 3) * .1 : .75 + (P.tm % 3) * .1; u.rate = .95 + (P.tm % 2) * .1; u.onend = () => { P.tEnd = 50; }; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { P.tEnd = 200; }
+}
+const K18 = ['coeur', 'ecrans', 'concert', 'bataille'], k18 = () => { const K = k17(); return K18.includes(K) ? K : null; };
+const NOTIF18 = ['🔔 99+', '❤️ +1', '👎 Like ?', 'Tu es nul', 'Regarde-moi !', '📱 Encore 5 min', "Personne ne t'aime", 'Compare-toi !'];
+function heart18(x, y, s, open) { if (!open) ctx.beginPath(); ctx.moveTo(x, y + s * .9); ctx.bezierCurveTo(x - s * 1.3, y + s * .1, x - s * .7, y - s * .9, x, y - s * .35); ctx.bezierCurveTo(x + s * .7, y - s * .9, x + s * 1.3, y + s * .1, x, y + s * .9); ctx.closePath(); }
+function beat18() { const t = (Date.now() % 900) / 900; return Math.exp(-((t - .08) ** 2) / .002) + .6 * Math.exp(-((t - .3) ** 2) / .003); } // boum-boum
+function person18(c, X, Y, f, sc, hop) { ctx.save(); ctx.translate(X, Y - (hop || 0)); ctx.scale(sc, sc); drawHeroP(c, cam - 18, -60, f, hop > 3 ? { k:-1, air:true, v:0 } : { k:-1, air:false, v:0 }, false); ctx.restore(); }
+
+function lot18Build(n) {
+  try { tAudio.pause(); } catch (e) {}
+  const K = k18(); if (!K) return;
+  const D = x17, R = rng(n * 53 + 9 + LSALT), G = grounds17(640, arenaX - 60);
+  deco = []; D.free = []; D.fx = []; D.army = []; D.trail = []; D.atk = []; D.pc = false; darkZones = []; gust = 0; // ni passages sombres ni rafales dans ces trois mondes
+  const spread = (list, k) => { const out = [], st = list.length / k; for (let i = 0; i < k && list.length; i++) { const q = list[Math.min(list.length - 1, Math.floor(i * st + st / 2))]; if (!out.includes(q)) out.push(q); } return out; };
+  const slots = (sw, mw) => { const out = []; for (const b of G) { if (b.w < mw) continue; const k = Math.max(1, Math.floor((b.w - 40) / sw)); for (let i = 0; i < k; i++) out.push({ b, x:b.x + 20 + (b.w - 40) * (i + .5) / k }); } return out.filter(q => q.b.w >= mw && !(D.mounts || []).some(m => q.x > m.x - 110 && q.x < m.x + m.w + 110)); };
+  if (K === 'bataille') { // 16 cavaliers partent avec le héros
+    D.horse = true; D.wt = 0; passers = []; quest = null;
+    foes.filter(f => !f.fly && !f.boss).forEach((f, i) => { if (i % 2 === 0) rider18(f); }); // personne ne s'arrête pour bavarder au milieu de la bataille
+    for (let i = 0; i < 16; i++) { const P = { x:START_X - 50 - i * 22, y:FLOOR, c:captiveLook(R), f:1, t:999, ph:R() * 6, said:true }; D.free.push(P); joinArmy18(P); }
+  }
+  if (K === 'coeur' || K === 'ecrans') { // deux montagnes à gravir, en gradins
+    D.mounts = [];
+    for (const b of spread(G.filter(b => b.w >= 560 && !b.climbB), 2)) {
+      const top = b.y, tw = 420, tiers = top - 3 * 44 >= 150 ? 3 : 2, tx = b.x + b.w - tw - 50;
+      blocks = blocks.filter(q => !(q.rock && q.x < tx + tw + 40 && q.x + q.w > tx - 40)); clearAbove(tx - 40, tx + tw + 40, top, false); thorns = thorns.filter(t => t.x + t.w < tx - 40 || t.x > tx + tw + 40);
+      for (let t = 0; t < tiers; t++) { const bx = tx + t * 38, bw = tw - t * 76, by = top - (t + 1) * 44; blocks.push({ x:bx, y:by, w:bw, h:44 + 2, mount18:K, tier:t }); if (t % 2) coins.push({ x:bx + 16, y:by - 24, got:false, kind:'gold' }); }
+      const tt = blocks[blocks.length - 1]; coins.push({ x:tt.x + tt.w / 2, y:tt.y - 30, got:false, kind:pickKind(W_LEVEL, R()) });
+      for (const f of foes) if (!f.fly && !f.boss && f.max > tx - 20 && f.min < tx + tw + 20 && Math.abs(f.y + f.h - top) < 4) { f.max = Math.min(f.max, tx - 20); if (f.min > f.max - f.w - 20) f.min = f.max - f.w - 60; f.x = Math.max(f.min, Math.min(f.max - f.w - 1, f.x)); }
+      if (typeof passers !== 'undefined') for (const P of passers) if (P.x > tx - 30 && P.x < tx + tw + 30) P.x = P.x0 = tx - 60;
+      D.mounts.push({ x:tx, w:tw, top, tiers, sx:tt.x, sw:tt.w, sy:tt.y });
+    }
+  }
+  if (K === 'coeur') {
+    D.forts = []; const names = ['La Peur', 'La Honte', 'La Rancune', "L'Orgueil"];
+    const spots = spread(slots(250, 220), 4 - D.mounts.length).map(q => ({ base:q.b.y, cx:q.x, h:170 })).concat(D.mounts.map(m => ({ base:m.sy, cx:m.sx + m.sw / 2, h:140, top:true })));
+    spots.sort((a, b) => a.cx - b.cx).forEach(({ base, cx, h }, i) => {
+      const b = { y:base }, w = 190, x = cx - w / 2;
+      blocks = blocks.filter(q => !(q.rock && q.x < x + w + 30 && q.x + q.w > x - 30)); thorns = thorns.filter(t => t.x + t.w < x - 30 || t.x > x + w + 30);
+      const caps = []; for (let j = 0; j < 3; j++) caps.push({ c:captiveLook(R), dx:w / 2 - 22 + j * 22, ph:R() * 6, f:j ? -1 : 1 });
+      D.forts.push({ x, y:b.y - h, w, h, base:b.y, hp:12, hpMax:12, name:names[i], caps, dead:false, shk:0, fall:0 });
+    });
+    D.freed = 0;
+  } else if (K === 'ecrans') {
+    D.kids = []; D.notifs = []; D.slow = 0; D.freed = 0;
+    for (const { x } of spread(slots(180, 120), 6 - D.mounts.length).concat(D.mounts.map(m => ({ x:m.sx + m.sw / 2 })))) { D.kids.push({ x, y:surf17(x), c:captiveLook(R), f:R() < .5 ? 1 : -1, ph:R() * 6, free:0 }); }
+  } else if (K === 'concert') {
+    D.walls = []; D.notes = []; D.nt = 0; D.cur = null; D.pb = false;
+    for (const b of spread(G.filter(b => b.w >= 380), 3)) {
+      const w = 56, h = Math.min(300, b.y - 40), x = b.x + b.w * .58;
+      plats = plats.filter(q => q.x + q.w < x - 380 || q.x > x + w + 380);
+      blocks = blocks.filter(q => !((q.rock || q.brick) && q.x < x + w + 60 && q.x + q.w > x - 60)); thorns = thorns.filter(t => t.x + t.w < x - 60 || t.x > x + w + 60);
+      for (const f of foes) if (!f.fly && !f.boss && f.max > x - 20 && f.min < x + w + 20) { if (f.x < x) { f.max = Math.min(f.max, x - 10); f.min = Math.min(f.min, f.max - f.w - 60); } else f.min = Math.max(f.min, x + w + 10); f.x = Math.max(f.min, Math.min(f.max - f.w - 1, f.x)); }
+      const blk = { x, y:b.y - h, w, h, wall18:true, hits:0, shk:0 };
+      blocks.push(blk); D.walls.push({ blk, x, w, base:b.y, h, down:false, fall:0 });
+    }
+  }
+}
+
+function rider18(f) { // un ennemi monté sur un cheval noir : plus haut, plus rapide
+  if (f.bh) return; f.bh = true; f.y -= 24; if (f.yb !== undefined) f.yb = f.y; f.spd = (f.spd || 1) * 1.5; f.hp = (f.hp || 2) + 1; if (f.hpMax) f.hpMax = f.hp;
+}
+function joinArmy18(P) { const D = x17; if (P.follow) return; P.follow = true; P.slot = D.army.length; D.army.push(P); }
+function armyAttack18(P, k) { // le libéré refait l'attaque du héros
+  if (k === 'w') { const t = ['♥', '✝', '✦'][P.slot % 3], fs = 15, w = wordWidth(t, fs); words.push({ x:P.f > 0 ? P.x + 10 : P.x - 10 - w, y:P.y - 50, w, h:fs + 11, fs, vx:6.5 * P.f, vy:0, t, life:110, dmg:1, mini:P.slot % 3 + 1 }); }
+  else if (k === 'c') { balls.push({ x:P.x, y:P.y - 42, vx:P.f * 6, vy:-2, tgt:aimFoe(P.x, P.y - 42, P.f), life:180, R:8, dmg:1 }); }
+  else if (k === 'x') { const box = { x:P.f > 0 ? P.x : P.x - 48, y:P.y - 58, w:48, h:58 }; spawnFire(P.x + P.f * 26, P.y - 34, 5, true);
+    for (const f of foes) if (!f.dead && !f.calm && f.hurt <= 0 && hit(box, f)) { if (f.lion) calmLion(f); else damageFoe(f, 1); break; }
+    if (x17.forts) for (const F of x17.forts) if (!F.dead && hit(box, F)) fortHit18(F, 1, P.x + P.f * 26, P.y - 34); }
+}
+function fortHit18(F, dmg, x, y) {
+  const D = x17; if (F.dead) return;
+  F.hp -= dmg; F.shk = 9; sfx('pop'); spawnFire(x, y, 12, false); dust(x, F.base, 3);
+  if (F.hp > 0) return;
+  F.dead = true; F.fall = 1; score += 300; shake = 11; flash = Math.max(flash, .45); sfx('thunder');
+  for (let i = 0; i < 14; i++) dust(F.x + rnd() * F.w, F.base, 3);
+  say(F.x + F.w / 2, F.y - 30, F.name + ' : forteresse renversée !', '#ffe27a', true);
+  D.tq = D.tq || []; for (const c of F.caps) { const P = { x:F.x + c.dx, y:F.base, c:c.c, f:c.f, t:0, ph:c.ph, tm:temoPick18(c.c.fem), talk:0 }; D.free.push(P); D.tq.push(P); D.freed++; spawnFire(F.x + c.dx, F.base - 30, 14, true); }
+  if (D.forts.every(q => q.dead)) { score += 500; sfx('win'); bigSay("Il m'a envoyé proclamer aux captifs la délivrance ! (Lc 4:18)", '+500'); for (let i = 0; i < 6 && angels.length < MAX_ANGELS; i++) angels.push({ x:F.x + F.w / 2, y:F.y }); }
+}
+function lot18Update() {
+  const K = k18(); if (!K || !p) return;
+  const D = x17, hx = p.x + p.w / 2, feet = p.y + p.h, t = levelT;
+  const tell = (k, txt, col) => { if (D.told[k]) return; D.told[k] = true; say(cam + 400, Math.min(150, p.y - 50), txt, col || '#fff3a0', true); }; // au milieu de l'écran : jamais coupé
+  const punchBox = p.punch === 12 ? { x:p.face > 0 ? p.x + p.w - 4 : p.x - 52, y:p.y, w:56, h:p.h } : null;
+  D.tq = D.tq || [];
+  if (D.spk && (D.spk.talk > 600 || (D.spk.tEnd && --D.spk.tEnd <= 0))) { D.spk.said = true; D.spk.talk = 0; D.spk = null; }
+  if (!D.spk && D.tq.length && D.free.some(P => P.t > 40)) { D.spk = D.tq.shift(); temoSay18(D.spk); }
+  for (const P of D.free) { P.t++; if (P.talk) P.talk++; if (P.said && !P.follow && P.t > 60) joinArmy18(P); }
+  // l'armée des libérés : chacun marche dans les pas du héros, un peu derrière
+  const last = D.trail[0]; if (!last || Math.abs(hx - last.x) + Math.abs(feet - last.y) > 3) { D.trail.unshift({ x:hx, y:feet, f:p.face, air:p.air }); if (D.trail.length > 700) D.trail.pop(); }
+  const at = d => { let acc = 0; for (let i = 1; i < D.trail.length; i++) { acc += Math.abs(D.trail[i].x - D.trail[i - 1].x) + Math.abs(D.trail[i].y - D.trail[i - 1].y) * .5; if (acc >= d) return D.trail[i]; } return D.trail[D.trail.length - 1]; };
+  for (const P of D.army) { const T = at(D.horse ? 60 + P.slot * 30 : 34 + P.slot * 17); if (!T) continue; const tx = T.x - T.f * ((P.slot % 3) - 1) * 6;
+    const ox = P.x; if (Math.abs(tx - P.x) > 700) { P.x = tx; P.y = T.y; } P.x += (tx - P.x) * .22; P.vxl = P.x - ox; P.y += (T.y - P.y) * .35; if (Math.abs(tx - P.x) > 1.5) P.f = tx > P.x ? 1 : -1; else P.f = T.f; P.air = T.air; }
+  if (D.army.length) { // ils refont les attaques du héros, chacun un peu après l'autre
+    const cNow = !!(keys.c || keys.C), cEdge = cNow && !D.pc; D.pc = cNow;
+    const fire = k => D.army.forEach((P, i) => D.atk.push({ P, k, at:t + 3 + i * 3 }));
+    if (p.wcd === (hero().wcd || 26)) fire('w'); if (cEdge) fire('c'); if (p.punch === 12) fire('x');
+    for (const A of D.atk) if (t >= A.at) { A.done = true; armyAttack18(A.P, A.k); }
+    D.atk = D.atk.filter(A => !A.done);
+  }
+  critters = []; // pas de moutons ni de chèvres dans ces mondes-là
+  if (K === 'bataille') {
+    if (!p.mount) p.mount = { k:'horse', t:1e9 };
+    if (t === 50) tell('cheval', 'À cheval ! Ton armée te suit : quand tu attaques (B, C, X), elle attaque avec toi !', '#ffe27a');
+    const alive = foes.filter(f => f.wave && !f.dead).length;
+    if (hx < arenaX - 400 && ++D.wt % 200 === 0 && alive < 12) for (let i = 0; i < 3; i++) { // une vague d'ennemis arrive par la droite
+      const x = cam + 840 + i * 70, gy = surf17(x); if (gy > 500) continue; spawnHorde(x); const f = foes[foes.length - 1];
+      if (f.kind === 'mal') { f.kind = 'dem'; f.name = DEMONS[Math.floor(rnd() * DEMONS.length)]; f.col = EVIL[Math.floor(rnd() * 6)]; }
+      Object.assign(f, { wave:true, horde:false, min:x - 600, max:x + 200, d:-1 }); if (!f.fly) { f.y = gy - f.h; if (rnd() < .6) rider18(f); }
+    }
+    if (D.wt === 200) tell('vague', "Une armée d'ennemis arrive !", '#ffb0a0');
+  }
+  if (K === 'coeur') {
+    if (t === 40 && !D.told.in) { D.told.in = true; say(hx + 230, p.y - 60, 'Tu entres dans le cœur…', '#ffd0dc', true); }
+    for (const F of D.forts) {
+      if (F.shk > 0) F.shk--; if (F.dead) { F.fall++; continue; }
+      if (Math.abs(F.x + F.w / 2 - hx) < 420) tell('fort', 'Renverse la forteresse : boule de feu (C) ou parole de vie (B) !', '#ffe27a');
+      for (const q of words) if (q.life > 0 && hit(q, F)) { q.life = 0; fortHit18(F, q.dmg || 1, q.x + q.w / 2, q.y + q.h / 2); }
+      for (const b of balls) {
+        if (b.life <= 0) continue;
+        if (hit({ x:b.x - 9, y:b.y - 9, w:18, h:18 }, F)) { b.life = 0; fortHit18(F, (b.dmg || 1) * 2, b.x, b.y); continue; }
+        const dF = Math.hypot(F.x + F.w / 2 - b.x, F.y + F.h / 2 - b.y), tg = b.tgt;
+        if (!F.dead && dF < 520 && (!tg || tg.dead || Math.hypot(tg.x + tg.w / 2 - b.x, tg.y + tg.h / 2 - b.y) > dF)) b.tgt = F;
+      }
+      if (punchBox && hit(punchBox, F)) fortHit18(F, 1, punchBox.x + 28, p.y + 20);
+    }
+  } else if (K === 'ecrans') {
+    const near = D.kids.find(k => !k.free && Math.abs(k.x - hx) < 260);
+    if (near) tell('kid', 'Parle-lui : touche B', '#bff4ff');
+    for (const k of D.kids) {
+      if (k.free) { k.free++; continue; }
+      const box = { x:k.x - 16, y:k.y - 58, w:32, h:58 };
+      let ok = false;
+      for (const q of words) if (q.life > 0 && hit(q, box)) { q.life = 0; ok = true; }
+      for (const b of balls) if (b.life > 0 && hit({ x:b.x - 9, y:b.y - 9, w:18, h:18 }, box)) { b.life = 0; ok = true; }
+      if (punchBox && hit(punchBox, box)) ok = true;
+      if (!ok) continue;
+      k.free = 1; k.ph0 = { x:k.x + k.f * 8, y:k.y - 34, vy:-3, vx:k.f * 1.2 }; D.freed++; D.free.push({ x:k.x, y:k.y, c:k.c, f:-k.f, t:0, ph:k.ph, said:true }); score += 150; sfx('heal'); spawnFire(k.x, k.y - 40, 16, true);
+      say(k.x, k.y - 80, k.c.fem ? 'Elle relève la tête !' : 'Il relève la tête !', '#bff4ff', true);
+      if (D.freed === D.kids.length) { score += 500; sfx('win'); bigSay('Ne vous conformez pas au siècle présent ! (Rm 12:2)', '+500'); for (let i = 0; i < 6 && angels.length < MAX_ANGELS; i++) angels.push({ x:k.x, y:k.y - 60 }); }
+    }
+    for (const k of D.kids) if (k.ph0) { const q = k.ph0; if (q.y < k.y - 4) { q.vy += .45; q.x += q.vx; q.y = Math.min(k.y - 4, q.y + q.vy); } }
+    // les notifications qui volent vers le héros
+    if (hx < arenaX - 200 && t % 130 === 0 && D.notifs.length < 4) { const side = rnd() < .75 ? 1 : -1; D.notifs.push({ x:hx + side * 470, y:110 + rnd() * 150, t:NOTIF18[Math.floor(rnd() * NOTIF18.length)], life:620, ph:rnd() * 6 }); }
+    for (const N of D.notifs) {
+      const dx = hx - N.x, dy = p.y + 20 - N.y, d = Math.hypot(dx, dy) || 1; N.x += dx / d * 1.35; N.y += dy / d * 1.35 + Math.sin(t * .07 + N.ph) * .8; N.life--;
+      ctx.font = 'bold 14px Trebuchet MS, sans-serif'; N.w = ctx.measureText(N.t).width + 22; N.h = 26;
+      const box = { x:N.x - N.w / 2, y:N.y - 13, w:N.w, h:26 };
+      for (const q of words) if (q.life > 0 && hit(q, box)) { q.life = 0; N.life = 0; }
+      for (const b of balls) if (b.life > 0 && hit({ x:b.x - 9, y:b.y - 9, w:18, h:18 }, box)) { b.life = 0; N.life = 0; }
+      if (punchBox && hit(punchBox, box)) N.life = 0;
+      if (N.life <= 0) { sfx('pop'); spawnFire(N.x, N.y, 10, true); score += 20; continue; }
+      if (p.inv <= 0 && hit(p, box)) { N.life = 0; D.slow = 110; sfx('hurt'); say(hx, p.y - 40, 'Distrait !', '#ff9ac8', true); tell('distrait', 'Les notifications te ralentissent : détruis-les !', '#ff9ac8'); }
+    }
+    D.notifs = D.notifs.filter(N => N.life > 0);
+    if (D.slow > 0) { D.slow--; p.x -= p.vx * .55; }
+  } else if (K === 'concert') {
+    const bNow = !!(keys.b || keys.B), edge = bNow && !D.pb; D.pb = bNow;
+    for (const W of D.walls) { if (W.down) W.fall++; else if (W.blk.shk > 0) W.blk.shk--; }
+    const W = D.walls.find(q => !q.down && q.x - hx < 300 && q.x - hx > -20);
+    if (W !== D.cur) { D.cur = W; D.notes = []; D.nt = 0; }
+    if (W) {
+      tell('rythme', 'Appuie sur B quand la note passe dans le cercle !', '#ffe27a');
+      if (++D.nt % 34 === 1) D.notes.push({ x:640, c:['#ff5ad8', '#5ad8ff', '#ffd84a'][Math.floor(rnd() * 3)] });
+      for (const N of D.notes) N.x -= 3.2;
+      if (edge) {
+        const N = D.notes.filter(q => Math.abs(q.x - 480) < 20).sort((a, b) => Math.abs(a.x - 480) - Math.abs(b.x - 480))[0];
+        if (N) { N.hit = true; W.blk.hits++; W.blk.shk = 10; score += 40; sfx('bless'); shake = Math.max(shake, 3);
+          for (let i = 0; i < 3; i++) D.fx.push({ x:hx + (rnd() - .5) * 30, y:p.y - 10, vy:-1.2 - rnd(), life:70, c:N.c, s:['♪', '♫', '♬'][i] });
+          say(W.x, W.blk.y - 20, W.blk.hits < 7 ? tr('Tour') + ' ' + W.blk.hits + ' / 7' : '', '#ffe27a');
+          if (W.blk.hits >= 7) { W.down = true; blocks = blocks.filter(q => q !== W.blk); score += 300; sfx('thunder'); shake = 14; flash = Math.max(flash, .5); for (let i = 0; i < 16; i++) dust(W.x + rnd() * W.w, W.base, 3);
+            say(W.x, W.base - 130, 'Les murs tombent !', '#ffe27a', true);
+            for (let i = 0; i < 4; i++) D.free.push({ x:W.x + W.w + 30 + i * 22, y:W.base, c:captiveLook(rnd), f:-1, t:0, ph:rnd() * 6, said:true });
+            say(W.x + W.w + 60, W.base - 90, 'Gloire à Dieu ! On vient avec toi !', '#bfffd0');
+            if (D.walls.every(q => q.down)) { score += 500; sfx('win'); bigSay("Le peuple poussa des cris, et la muraille s'écroula ! (Jos 6:20)", '+500'); } }
+        } else { sfx('blip'); say(hx, p.y - 30, 'Pas en rythme…', '#c8c0e0'); }
+      }
+      for (const N of D.notes) if (!N.hit && !N.miss && N.x < 458) { N.miss = true; }
+      D.notes = D.notes.filter(N => !N.hit && N.x > 335);
+    }
+    for (const f of D.fx) { f.y += f.vy; f.life--; }
+    D.fx = D.fx.filter(f => f.life > 0);
+  }
+}
+
+// ----- les décors de fond -----
+function bg18Coeur() {
+  const t = Date.now(), b = beat18();
+  let g = ctx.createLinearGradient(0, 0, 0, 400); g.addColorStop(0, '#1c030c'); g.addColorStop(.6, '#560c22'); g.addColorStop(1, '#7a1a30'); ctx.fillStyle = g; ctx.fillRect(0, 0, 800, 400);
+  const r = 280 + b * 40; g = ctx.createRadialGradient(400, 150, 10, 400, 150, r); g.addColorStop(0, 'rgba(255,120,140,' + (.3 + b * .25).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,60,90,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 800, 400);
+  ctx.save(); ctx.globalAlpha = .16 + b * .12; heart18(400, 120, 130 * (1 + b * .05)); ctx.fillStyle = '#ff8aa0'; ctx.fill(); ctx.restore();
+  ctx.lineCap = 'round';
+  for (const [par, col, w, seed] of [[.12, 'rgba(160,24,56,.5)', 16, 1], [.25, 'rgba(120,12,40,.7)', 22, 2], [.4, 'rgba(84,6,28,.88)', 30, 3]]) {
+    const off = cam * par;
+    for (let k = Math.floor(off / 280) - 1; k < off / 280 + 5; k++) {
+      const x0 = k * 280 - off, s = hsh(k * 3.1 + seed * 11);
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, 420); ctx.bezierCurveTo(x0 + 40 + s * 60, 290 - seed * 20, x0 - 30 + s * 80, 150 + s * 60, x0 + 60 + s * 90, -20); ctx.stroke();
+      ctx.lineWidth = w * .45; ctx.beginPath(); ctx.moveTo(x0 + 22 + s * 50, 250 - s * 40); ctx.quadraticCurveTo(x0 + 120, 210 - s * 50, x0 + 160 + s * 40, 120 - s * 60); ctx.stroke();
+    }
+  }
+  for (let i = 0; i < 26; i++) {
+    const sp = .3 + hsh(i) * .5, x = ((hsh(i * 7.3) * 1000 - cam * sp * .5 - t * .02 * sp) % 1000 + 1000) % 1000 - 100, y = 40 + hsh(i * 2.2) * 250 + Math.sin(t / 900 + i) * 8, rr = 5 + hsh(i * 5.1) * 7;
+    gEll(ctx, x, y, rr, rr * .8, 'rgba(225,55,80,.55)'); gEll(ctx, x, y, rr * .45, rr * .32, 'rgba(120,10,30,.5)');
+  }
+}
+function bg18Ecrans() {
+  const t = Date.now();
+  let g = ctx.createLinearGradient(0, 0, 0, 400); g.addColorStop(0, '#0a0522'); g.addColorStop(.55, '#2a1050'); g.addColorStop(1, '#4a1a5a'); ctx.fillStyle = g; ctx.fillRect(0, 0, 800, 400);
+  for (let i = 0; i < 30; i++) { const a = .3 + .5 * Math.max(0, Math.sin(t / 700 + i * 2.1)); ctx.fillStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')'; ctx.fillRect(hsh(i * 4.7) * 800, hsh(i * 9.1) * 150, 1.3, 1.3); }
+  const city = (par, by, col, win, seed, hmin, hmax) => {
+    const off = cam * par;
+    for (let k = Math.floor(off / 70) - 1; k < off / 70 + 13; k++) {
+      const x = k * 70 - off, s = hsh(k * 1.7 + seed), w = 52 + s * 26, h = hmin + hsh(k * 2.3 + seed) * (hmax - hmin);
+      ctx.fillStyle = col; ctx.fillRect(x, by - h, w, h + 120);
+      if (win) for (let yy = by - h + 10; yy < by - 6; yy += 14) for (let xx = x + 7; xx < x + w - 8; xx += 12) { const q = hsh(k * 7.31 + (xx - x) * .37 + (yy - by + h) * 1.3 + seed); if (q < .45) { ctx.fillStyle = q < .12 ? 'rgba(255,80,200,.75)' : q < .24 ? 'rgba(80,220,255,.7)' : 'rgba(255,220,140,.45)'; ctx.fillRect(xx, yy, 6, 7); } }
+    }
+  };
+  city(.08, 300, '#170d33', true, 1, 70, 190);
+  // les grands panneaux : un téléphone géant qui hypnotise
+  const off = cam * .16;
+  for (let k = Math.floor(off / 820) - 1; k < off / 820 + 2; k++) {
+    const x = k * 820 - off + 300, y = 60, pulse = .6 + .4 * Math.sin(t / 300);
+    g = ctx.createRadialGradient(x + 50, y + 90, 10, x + 50, y + 90, 150); g.addColorStop(0, 'rgba(90,220,255,' + (.22 * pulse).toFixed(3) + ')'); g.addColorStop(1, 'rgba(90,220,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - 100, y - 60, 300, 320);
+    ctx.fillStyle = '#07070e'; rrPath(ctx, x, y, 100, 190, 16); ctx.fill(); ctx.strokeStyle = '#5ad8ff'; ctx.lineWidth = 3; rrPath(ctx, x, y, 100, 190, 16); ctx.stroke();
+    ctx.fillStyle = '#2a1050'; ctx.fillRect(x + 9, y + 16, 82, 158);
+    ctx.textAlign = 'center'; ctx.font = '34px sans-serif'; ctx.fillText('❤️', x + 50, y + 74);
+    ctx.fillStyle = '#ff4fc0'; ctx.font = 'bold 18px Trebuchet MS, sans-serif'; ctx.fillText('+' + (900 + Math.floor(t / 90) % 99), x + 50, y + 108);
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = '12px Trebuchet MS, sans-serif'; ctx.fillText('scroll…', x + 50, y + 150 - (t / 40) % 20);
+  }
+  city(.3, 330, '#1d1240', true, 7, 40, 150);
+  // les enseignes au néon
+  const off2 = cam * .3;
+  for (let k = Math.floor(off2 / 500) - 1; k < off2 / 500 + 3; k++) {
+    const x = k * 500 - off2 + 120, wd = ['LIKE', 'FOLLOW', '24/7', 'SCROLL', 'VU'][((k % 5) + 5) % 5], on = Math.sin(t / 200 + k) > -.85;
+    ctx.font = 'bold 22px Trebuchet MS, sans-serif'; ctx.textAlign = 'center';
+    if (on) { ctx.shadowColor = k % 2 ? '#5ad8ff' : '#ff4fc0'; ctx.shadowBlur = 14; }
+    ctx.fillStyle = on ? (k % 2 ? '#bff4ff' : '#ffc0ea') : '#3a2a4a'; ctx.fillText(wd, x, 215); ctx.shadowBlur = 0;
+  }
+  ctx.textAlign = 'center';
+}
+function bg18Concert() {
+  const t = Date.now();
+  let g = ctx.createLinearGradient(0, 0, 0, 400); g.addColorStop(0, '#06030c'); g.addColorStop(.7, '#1e0e34'); g.addColorStop(1, '#2a1440'); ctx.fillStyle = g; ctx.fillRect(0, 0, 800, 400);
+  // les écrans géants derrière la scène
+  const off = cam * .14;
+  for (let k = Math.floor(off / 420) - 1; k < off / 420 + 3; k++) {
+    const x = k * 420 - off + 60, b = .5 + .5 * Math.sin(t / 260 + k);
+    ctx.fillStyle = '#0a0612'; ctx.fillRect(x - 6, 54, 232, 142); g = ctx.createLinearGradient(x, 60, x + 220, 190);
+    g.addColorStop(0, 'rgba(255,90,216,' + (.35 + b * .3).toFixed(2) + ')'); g.addColorStop(1, 'rgba(90,216,255,' + (.35 + (1 - b) * .3).toFixed(2) + ')'); ctx.fillStyle = g; ctx.fillRect(x, 60, 220, 130);
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; const cx = x + 110, cy = 125, s = 1 + b * .08;
+    if (((k % 2) + 2) % 2) { ctx.fillRect(cx - 7 * s, cy - 42 * s, 14 * s, 84 * s); ctx.fillRect(cx - 30 * s, cy - 22 * s, 60 * s, 14 * s); }
+    else { ctx.font = 'bold ' + Math.round(54 * s) + 'px serif'; ctx.textAlign = 'center'; ctx.fillText('♫', cx, cy + 18); }
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; for (let yy = 60; yy < 190; yy += 4) ctx.fillRect(x, yy, 220, 1);
+  }
+  // la poutre d'éclairage
+  ctx.fillStyle = '#3a3448'; ctx.fillRect(0, 14, 800, 8); ctx.fillRect(0, 34, 800, 4);
+  const o3 = (cam * .5) % 30; ctx.strokeStyle = '#3a3448'; ctx.lineWidth = 2; ctx.beginPath(); for (let x = -o3; x < 820; x += 30) { ctx.moveTo(x, 22); ctx.lineTo(x + 15, 34); ctx.lineTo(x + 30, 22); } ctx.stroke();
+  // les projecteurs qui balaient
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const cols = ['255,90,216', '90,216,255', '255,216,74', '160,255,140'];
+  for (let i = 0; i < 6; i++) {
+    const x = 70 + i * 132, a = Math.sin(t / (900 + i * 130) + i * 1.7) * .55, L = 420, c = cols[i % 4];
+    g = ctx.createLinearGradient(x, 24, x + Math.sin(a) * L, 24 + Math.cos(a) * L); g.addColorStop(0, 'rgba(' + c + ',.32)'); g.addColorStop(1, 'rgba(' + c + ',0)'); ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(x - 4, 26); ctx.lineTo(x + Math.sin(a - .09) * L, 26 + Math.cos(a - .09) * L); ctx.lineTo(x + Math.sin(a + .09) * L, 26 + Math.cos(a + .09) * L); ctx.closePath(); ctx.fill();
+    gEll(ctx, x, 27, 6, 4, 'rgba(' + c + ',.9)');
+  }
+  ctx.restore();
+  // les enceintes
+  const o2 = cam * .3;
+  for (let k = Math.floor(o2 / 600) - 1; k < o2 / 600 + 3; k++) { const x = k * 600 - o2 + 40; ctx.fillStyle = '#120e18'; ctx.fillRect(x, 200, 54, 110); ctx.fillStyle = '#26202e'; for (const [yy, rr] of [[222, 10], [258, 16], [292, 12]]) { ctx.beginPath(); ctx.arc(x + 27, yy, rr, 0, 7); ctx.fill(); } }
+  // la foule, les mains levées
+  const o4 = cam * .42, b = beat18();
+  for (let k = Math.floor(o4 / 26) - 1; k < o4 / 26 + 33; k++) {
+    const x = k * 26 - o4, s = hsh(k * 2.9), hy = 300 + s * 10 - (s > .6 ? b * 4 : 0);
+    ctx.fillStyle = '#0c0814'; gEll(ctx, x, hy, 10, 11, '#0c0814'); ctx.fillRect(x - 14, hy + 8, 28, 60);
+    if (s > .45) { ctx.strokeStyle = '#0c0814'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + 9, hy + 12); ctx.lineTo(x + 16 + Math.sin(t / 300 + k) * 3, hy - 22); ctx.stroke(); }
+    if (s > .8) { ctx.fillStyle = 'rgba(255,240,180,.9)'; ctx.fillRect(x - 18, hy - 26, 4, 8); }
+  }
+}
+{ const bg0 = drawBackground; drawBackground = function (L, T) { const K = k18(); if (K === 'coeur') return bg18Coeur(); if (K === 'ecrans') return bg18Ecrans(); if (K === 'concert') return bg18Concert(); bg0(L, T); }; }
+
+// ----- ce qui se dessine dans le niveau -----
+function fort18(F) {
+  const X = F.x - cam + (F.shk > 0 ? (rnd() - .5) * F.shk : 0), Y = F.base, w = F.w, h = F.h; if (X < -240 || X > 1040) return;
+  if (F.dead) { // les ruines
+    const k = Math.min(1, F.fall / 45);
+    for (let i = 0; i < 16; i++) { const sx = X + 6 + hsh(i * 3.3 + F.x) * (w - 12), sy = Y - 6 - hsh(i * 5.1 + F.x) * 26 * (1 - k * .4); gEll(ctx, sx, sy + (1 - k) * -40 * hsh(i), 10 + hsh(i * 1.9) * 8, 7, i % 2 ? '#4a3a52' : '#5e4c66'); }
+    if (F.fall < 90) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const a = 1 - F.fall / 90, g = ctx.createRadialGradient(X + w / 2, Y - 50, 5, X + w / 2, Y - 50, 170); g.addColorStop(0, 'rgba(255,240,190,' + (.7 * a).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,240,190,0)'); ctx.fillStyle = g; ctx.fillRect(X - 120, Y - 220, w + 240, 240); ctx.restore(); }
+    return;
+  }
+  let g = ctx.createRadialGradient(X + w / 2, Y - h / 2, 10, X + w / 2, Y - h / 2, 160); g.addColorStop(0, 'rgba(20,0,20,.45)'); g.addColorStop(1, 'rgba(20,0,20,0)'); ctx.fillStyle = g; ctx.fillRect(X - 110, Y - h - 110, w + 220, h + 120);
+  const stone = LG(X, Y - h, X, Y, [[0, '#5a4862'], [1, '#2c2032']]), wy = Y - h * .7;
+  ctx.fillStyle = stone; ctx.fillRect(X + 10, wy, w - 20, Y - wy); ctx.fillRect(X - 8, Y - h, 44, h); ctx.fillRect(X + w - 36, Y - h, 44, h);
+  ctx.fillStyle = '#3e3046';
+  for (let c = X + 14; c < X + w - 20; c += 20) ctx.fillRect(c, wy - 12, 12, 12);
+  for (const tx of [X - 8, X + w - 36]) { for (let c = 0; c < 3; c++) ctx.fillRect(tx + c * 16, Y - h - 12, 12, 12); ctx.fillStyle = '#1a1020'; ctx.fillRect(tx + 18, Y - h + 26, 8, 18); ctx.fillStyle = '#3e3046'; }
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; for (let yy = wy + 12; yy < Y; yy += 16) { ctx.fillRect(X + 10, yy, w - 20, 1.5); for (let c = X + 10 + ((yy / 16) % 2) * 14; c < X + w - 10; c += 28) ctx.fillRect(c, yy, 1.5, 16); }
+  // la porte grillagée et les captifs derrière
+  const gx = X + w / 2 - 38, gw = 76, gh = 72;
+  ctx.fillStyle = '#12080e'; ctx.beginPath(); ctx.moveTo(gx, Y); ctx.lineTo(gx, Y - gh + 20); ctx.quadraticCurveTo(gx + gw / 2, Y - gh - 16, gx + gw, Y - gh + 20); ctx.lineTo(gx + gw, Y); ctx.fill();
+  for (const c of F.caps) person18(c.c, X + c.dx, Y, c.f, .62, 0);
+  ctx.strokeStyle = '#a89a5a'; ctx.lineWidth = 3; for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo(gx + i * gw / 6, Y); ctx.lineTo(gx + i * gw / 6, Y - gh + (Math.abs(i - 3) < 2 ? 4 : 14)); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(gx, Y - 30); ctx.lineTo(gx + gw, Y - 30); ctx.stroke();
+  // les fissures : plus elle est touchée, plus elle se lézarde
+  const dmg = 1 - F.hp / F.hpMax; ctx.strokeStyle = 'rgba(255,190,120,' + (.25 + dmg * .6).toFixed(2) + ')'; ctx.lineWidth = 2;
+  for (let i = 0; i < Math.floor(dmg * 7); i++) { let x = X + 16 + hsh(i * 7.7 + F.x) * (w - 32), y = wy + 6; ctx.beginPath(); ctx.moveTo(x, y); for (let s = 0; s < 4; s++) { x += (hsh(i * 3 + s) - .5) * 22; y += 14; ctx.lineTo(x, y); } ctx.stroke(); }
+  // le nom et la solidité
+  ctx.font = 'bold 15px Trebuchet MS, sans-serif'; const nw = ctx.measureText(F.name).width + 22, ny = wy + 10; ctx.fillStyle = 'rgba(30,6,20,.8)'; rrPath(ctx, X + w / 2 - nw / 2, ny, nw, 24, 8); ctx.fill(); ctx.strokeStyle = 'rgba(255,120,150,.6)'; ctx.lineWidth = 1.2; rrPath(ctx, X + w / 2 - nw / 2, ny, nw, 24, 8); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#ffb8c8'; ctx.fillText(F.name, X + w / 2, ny + 17);
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(X + w / 2 - 40, ny + 28, 80, 6); ctx.fillStyle = '#ff6a8a'; ctx.fillRect(X + w / 2 - 40, ny + 28, 80 * F.hp / F.hpMax, 6);
+}
+function kid18(k) {
+  const X = k.x - cam, t = Date.now(); if (X < -60 || X > 860) return;
+  if (!k.free) {
+    const g = ctx.createRadialGradient(X + k.f * 8, k.y - 40, 2, X + k.f * 8, k.y - 40, 34); g.addColorStop(0, 'rgba(90,220,255,.55)'); g.addColorStop(1, 'rgba(90,220,255,0)'); ctx.fillStyle = g; ctx.fillRect(X - 40, k.y - 80, 80, 80);
+    person18(k.c, X, k.y, k.f, .8, 0);
+    ctx.fillStyle = '#0a0a12'; rrPath(ctx, X + k.f * 9 - 5, k.y - 38, 10, 16, 2); ctx.fill(); ctx.fillStyle = 'rgba(120,230,255,' + (.7 + Math.sin(t / 120 + k.ph) * .3).toFixed(2) + ')'; ctx.fillRect(X + k.f * 9 - 4, k.y - 37, 8, 13);
+    ctx.globalAlpha = .75; ctx.font = '11px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#bff4ff'; ctx.fillText(['scroll…', '❤️ 0', 'vu à 3h'][Math.floor(t / 1400 + k.ph) % 3], X, k.y - 66); ctx.globalAlpha = 1;
+  } else {
+
+  }
+  if (k.ph0) { const q = k.ph0, PX = q.x - cam; ctx.save(); ctx.translate(PX, q.y); ctx.rotate(q.y >= k.y - 4 ? 1.57 : q.vy * .2); ctx.fillStyle = '#0a0a12'; ctx.fillRect(-5, -8, 10, 16); ctx.strokeStyle = '#8a8aa0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(1, 0); ctx.lineTo(-2, 6); ctx.stroke(); ctx.restore(); }
+}
+function bubble18(txt, X, Y, a) { // une bulle de parole au-dessus d'un témoin
+  ctx.save(); ctx.globalAlpha = a; ctx.font = 'bold 14px Trebuchet MS, sans-serif';
+  const words = txt.split(' '), lines = []; let cur = '';
+  for (const w of words) { const tst = cur ? cur + ' ' + w : w; if (ctx.measureText(tst).width > 210 && cur) { lines.push(cur); cur = w; } else cur = tst; } lines.push(cur);
+  const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 24, h = lines.length * 18 + 14, bx = Math.max(6, Math.min(794 - w, X - w / 2)), by = Y - h;
+  ctx.fillStyle = 'rgba(255,250,240,.96)'; rrPath(ctx, bx, by, w, h, 12); ctx.fill(); ctx.strokeStyle = '#e8a0b8'; ctx.lineWidth = 2; rrPath(ctx, bx, by, w, h, 12); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,250,240,.96)'; ctx.beginPath(); ctx.moveTo(X - 7, by + h - 1); ctx.lineTo(X, by + h + 10); ctx.lineTo(X + 7, by + h - 1); ctx.fill();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#5a1430'; lines.forEach((l, i) => ctx.fillText(l, bx + w / 2, by + 21 + i * 18));
+  ctx.restore();
+}
+function lot18Back() {
+  const K = k18(); if (!K) return; const D = x17, t = Date.now();
+  if (K === 'coeur') {
+    // la porte en forme de cœur par où le héros est entré
+    const X = START_X + 20 - cam, b = beat18(); if (X > -200 && X < 1000) {
+      ctx.save(); const g = ctx.createRadialGradient(X, FLOOR - 90, 10, X, FLOOR - 90, 140); g.addColorStop(0, 'rgba(255,200,215,' + (.55 + b * .2).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,120,150,0)'); ctx.fillStyle = g; ctx.fillRect(X - 160, FLOOR - 240, 320, 240);
+      heart18(X, FLOOR - 100, 86 * (1 + b * .04)); ctx.fillStyle = 'rgba(255,225,232,.35)'; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = '#ff8aa6'; ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff0f4'; ctx.stroke(); ctx.restore(); }
+    for (const F of D.forts) fort18(F);
+  } else if (K === 'concert') {
+    for (const W of D.walls) if (W.down) { const X = W.x - cam; if (X < -120 || X > 920) continue; const k = Math.min(1, W.fall / 30);
+      for (let i = 0; i < 14; i++) { const sx = X - 40 + hsh(i * 2.7 + W.x) * (W.w + 80), sy = W.base - 6 - hsh(i * 4.1) * 18, dy = (1 - k) * -W.h * hsh(i * 1.3); ctx.fillStyle = i % 2 ? '#a88a5a' : '#c4a670'; ctx.fillRect(sx - 9, sy - 7 + dy, 18, 12); } }
+  }
+}
+function lot18Draw() {
+  const K = k18(); if (!K) return; const D = x17, t = Date.now();
+  if (K === 'bataille') for (const f of foes) if (f.bh && !f.dead) { const X = f.x + f.w / 2 - cam; if (X < -90 || X > 890) continue; ctx.save(); ctx.translate(X, f.y + f.h + 24); ctx.scale(.8, .8); drawMountShape('blackhorse', 0, 0, f.d < 0 ? -1 : 1, levelT * .35 + f.x * .01, true); ctx.restore(); }
+  if (K === 'ecrans') {
+    for (const k of D.kids) kid18(k);
+    for (const N of D.notifs) { const X = N.x - cam; if (X < -100 || X > 900) continue;
+      ctx.fillStyle = 'rgba(255,40,90,.92)'; rrPath(ctx, X - N.w / 2, N.y - 13, N.w, 26, 13); ctx.fill(); ctx.strokeStyle = '#ffd0e0'; ctx.lineWidth = 1.5; rrPath(ctx, X - N.w / 2, N.y - 13, N.w, 26, 13); ctx.stroke();
+      ctx.font = 'bold 14px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(N.t, X, N.y + 5); }
+  }
+  for (const P of D.free) { const X = P.x - cam; if (X < -60 || X > 860) continue; const hop = P.follow ? (P.air ? 10 : 0) : P.t < 110 || P.talk ? Math.abs(Math.sin(P.t * .16 + P.ph)) * (P.talk ? 6 : 16) : 0; if (D.horse) { const bk = P.slot % 2 ? 8 : 0, sc = bk ? .74 : .82; person18(P.c, X, P.y - bk - 21 * sc / .82, P.f, .78 * sc / .82, hop); ctx.save(); ctx.translate(X, P.y - bk - hop); ctx.scale(sc, sc); drawMountShape('horse', 0, 0, P.f, levelT * .3 + P.ph, P.air || Math.abs(P.vxl || 0) > .5); ctx.restore(); } else person18(P.c, X, P.y, P.talk ? 1 : P.f, .78, hop); if (P.t < 100) heartIcon(X, P.y - 72 - P.t * .4, 9, '#ff5a8a'); }
+  for (const f of D.fx) { ctx.globalAlpha = Math.min(1, f.life / 30); ctx.fillStyle = f.c; ctx.font = 'bold 22px serif'; ctx.textAlign = 'center'; ctx.fillText(f.s, f.x - cam, f.y); ctx.globalAlpha = 1; }
+}
+function lot18Over() {
+  const K = k18(); if (!K || !p) return;
+  for (const P of x17.free) if (P.talk) { const X = P.x - cam, Y = P.y - 70 + Math.sin(Date.now() / 200) * 2; gEll(ctx, X, Y, 11, 9, 'rgba(255,250,240,.95)'); ctx.fillStyle = '#c0306a'; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♥', X, Y + 4); } // qui parle
+  if (K === 'coeur' && levelT < 150) { // on entre dans le cœur : un rideau en forme de cœur s'ouvre autour du héros
+    const u = Math.min(1, levelT / 150), s = 20 + u * u * 900, cx = p.x + p.w / 2 - cam, cy = p.y + 20;
+    ctx.save(); ctx.beginPath(); ctx.rect(-20, -20, 840, 440); heart18(cx, cy, s, true); ctx.fillStyle = '#3a0614'; ctx.fill('evenodd');
+    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,140,170,.9)'; ctx.beginPath(); heart18(cx, cy, s, true); ctx.stroke(); ctx.restore();
+  }
+}
+function lot18Hud() {
+  const K = k18(); if (!K || state !== 'play') return; const D = x17;
+  let s = null;
+  if (K === 'coeur') s = '🏰 ' + tr('Forteresses') + ' : ' + D.forts.filter(q => q.dead).length + ' / ' + D.forts.length + '   ' + tr('Captifs libérés') + ' : ' + D.freed;
+  else if (K === 'ecrans') s = '📱 ' + tr('Jeunes libérés') + ' : ' + D.freed + ' / ' + D.kids.length;
+  else if (K === 'concert') s = '🎺 ' + tr('Murs') + ' : ' + D.walls.filter(q => q.down).length + ' / ' + D.walls.length;
+  if (s && D.army.length) s += '   🙌 ' + tr('Avec toi') + ' : ' + D.army.length;
+  if (s) { ctx.font = 'bold 14px Trebuchet MS, sans-serif'; const w = ctx.measureText(s).width + 24; ctx.fillStyle = 'rgba(20,12,30,.6)'; rrPath(ctx, 790 - w, 92, w, 26, 8); ctx.fill(); ctx.textAlign = 'right'; ctx.fillStyle = '#fff3c0'; ctx.fillText(s, 778, 110); ctx.textAlign = 'center'; }
+  if (K === 'concert' && D.cur) { // la barre de rythme
+    const W = D.cur, y = 74;
+    ctx.fillStyle = 'rgba(16,8,28,.78)'; rrPath(ctx, 330, y - 20, 330, 40, 20); ctx.fill(); ctx.strokeStyle = 'rgba(255,216,74,.5)'; ctx.lineWidth = 1.5; rrPath(ctx, 330, y - 20, 330, 40, 20); ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.rect(332, y - 20, 326, 40); ctx.clip();
+    for (const N of D.notes) { gEll(ctx, N.x, y, 11, 11, N.c); ctx.fillStyle = '#1a0a20'; ctx.font = 'bold 14px serif'; ctx.textAlign = 'center'; ctx.fillText('♪', N.x, y + 5); }
+    ctx.restore();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(480, y, 15, 0, 7); ctx.stroke();
+    ctx.font = 'bold 13px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe27a'; ctx.fillText(tr('Tour') + ' ' + W.blk.hits + ' / 7  ·  B', 495, y + 36);
+  }
+}
+{ const b0 = drawBlock; drawBlock = function (b, T) { // les montagnes à gravir
+  if (!b.mount18) return b0(b, T);
+  const X = b.x - cam; if (X + b.w < -10 || X > 810) return;
+  const C = b.mount18 === 'coeur', base = C ? ['#b03a58', '#7a1e38', '#e2708c'] : ['#4a3a6e', '#2a2048', '#5ad8ff'];
+  ctx.fillStyle = LG(X, b.y, X, b.y + b.h, [[0, base[0]], [1, base[1]]]); rrPath(ctx, X, b.y, b.w, b.h, 8); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; for (let i = 0; i < b.w / 26; i++) { const sx = X + 8 + hsh(i * 3.7 + b.x) * (b.w - 16), sy = b.y + 14 + hsh(i * 1.9 + b.tier) * (b.h - 20); gEll(ctx, sx, sy, 6 + hsh(i) * 6, 3 + hsh(i * 2) * 2, 'rgba(0,0,0,.16)'); }
+  ctx.fillStyle = base[2]; rrPath(ctx, X + 2, b.y, b.w - 4, 5, 3); ctx.fill();
+  if (!C) { ctx.save(); ctx.shadowColor = '#5ad8ff'; ctx.shadowBlur = 8; ctx.fillRect(X + 2, b.y, b.w - 4, 2); ctx.restore(); }
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(X + b.w - 7, b.y + 5, 7, b.h - 5);
+}; }
+{ const b0 = drawBlock; drawBlock = function (b, T) { // les murailles de Jéricho
+  if (!b.wall18) return b0(b, T);
+  const X = b.x - cam + (b.shk > 0 ? (rnd() - .5) * b.shk : 0); if (X + b.w < -10 || X > 810) return;
+  ctx.fillStyle = LG(X, b.y, X + b.w, b.y, [[0, '#c4a670'], [1, '#9a7e4e']]); ctx.fillRect(X, b.y, b.w, b.h);
+  ctx.fillStyle = '#b09060'; for (let c = 0; c < b.w; c += 16) ctx.fillRect(X + c, b.y - 12, 10, 12);
+  ctx.fillStyle = 'rgba(70,46,20,.4)'; for (let r = 0; b.y + r * 16 < b.y + b.h; r++) { const y = b.y + r * 16; ctx.fillRect(X, y, b.w, 1.5); for (let c = (r % 2) * 14; c < b.w; c += 28) ctx.fillRect(X + c, y, 1.5, 16); }
+  ctx.strokeStyle = 'rgba(40,20,5,.75)'; ctx.lineWidth = 2;
+  for (let i = 0; i < b.hits; i++) { let x = X + 8 + hsh(i * 5.3 + b.x) * (b.w - 16), y = b.y + 10 + hsh(i * 2.1) * (b.h - 80); ctx.beginPath(); ctx.moveTo(x, y); for (let s = 0; s < 4; s++) { x += (hsh(i * 9 + s) - .5) * 18; y += 16; ctx.lineTo(x, y); } ctx.stroke(); }
+  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(X + b.w - 8, b.y, 8, b.h);
+}; }
+{ const f0 = lot17Build; lot17Build = function (n) { f0(n); lot18Build(n); }; }
+{ const f0 = lot17Update; lot17Update = function () { f0(); lot18Update(); }; }
+{ const f0 = lot17Back; lot17Back = function () { f0(); lot18Back(); }; }
+{ const f0 = lot17Draw; lot17Draw = function () { f0(); lot18Draw(); }; }
+{ const f0 = lot17Over; lot17Over = function () { f0(); lot18Over(); }; }
+{ const d0 = drawWords; drawWords = function () { // les tirs des libérés : une petite lueur, sans cadre
+  const mine = words.filter(q => q.mini); if (!mine.length) return d0();
+  const all = words; words = all.filter(q => !q.mini); d0(); words = all;
+  ctx.save(); ctx.textAlign = 'center';
+  for (const q of mine) { const X = q.x - cam + q.w / 2, Y = q.y + q.h / 2; if (X < -20 || X > 820) continue; const col = ['255,120,170', '255,230,140', '150,220,255'][q.mini - 1];
+    const g = ctx.createRadialGradient(X, Y, 1, X, Y, 14); g.addColorStop(0, 'rgba(' + col + ',.9)'); g.addColorStop(1, 'rgba(' + col + ',0)'); ctx.fillStyle = g; ctx.fillRect(X - 14, Y - 14, 28, 28);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Trebuchet MS, sans-serif'; ctx.fillText(q.t, X, Y + 5); }
+  ctx.restore();
+}; }
+// le nombre de niveaux affiché sur les cartes suit le vrai nombre (le texte d'origine disait « 23 »)
+{ const KEYS = ['23 niveaux : cours, saute, vole', 'Les 23 niveaux', 'Du niveau 1 au 23', '23 niveaux et un monde ouvert'], ALL = new Set();
+  for (const k of KEYS) { ALL.add(k); for (const lg of LANGS) { if (lg === 'fr') continue; const prev = LANG; LANG = lg; trCache.clear(); ALL.add(tr(k)); LANG = prev; } } trCache.clear();
+  const t0 = tr; tr = function (s) { const r = t0(s); return typeof r === 'string' && ALL.has(r) ? r.replace(/23/g, LEVELS.length) : r; }; }
+{ const f0 = lot17Hud; lot17Hud = function () { f0(); lot18Hud(); drawSubs(); }; }
+// ----- les grands messages passent en sous-titres, dans la terre sous les pieds du héros : ils ne cachent plus le jeu -----
+let SUBS = [];
+function subSay(t, col, sub, life) { if (!t) return; const o = SUBS.find(q => q.t === t); if (o) { o.life = Math.max(o.life, life || 150); return; } SUBS.push({ t:String(t), col:col || '#fff3c0', sub, life:life || 150, max:life || 150 }); if (SUBS.length > 2) SUBS.shift(); }
+{ const s0 = say; say = function (x, y, t, col, big) { if (state === 'play' && gameMode === 'plat') return subSay(t, col, null, big ? 150 : 80); s0(x, y, t, col, big); }; }
+{ const b0 = bigSay; bigSay = function (t, sub) { if (state === 'play' && gameMode === 'plat') return subSay(t, '#ffe27a', sub, 260); b0(t, sub); }; }
+function drawSubs() {
+  if (state !== 'play') { SUBS = []; return; }
+  ctx.save(); ctx.textAlign = 'center';
+  SUBS.forEach((q, i) => {
+    q.life--; const a = Math.min(1, q.life / 25, (q.max - q.life + 1) / 8), line = q.sub ? q.t + '  ·  ' + q.sub : q.t;
+    let fs = 16; ctx.font = 'bold ' + fs + 'px Trebuchet MS, sans-serif'; while (ctx.measureText(line).width > 740 && fs > 11) { fs--; ctx.font = 'bold ' + fs + 'px Trebuchet MS, sans-serif'; }
+    const w = ctx.measureText(line).width + 28, y = 362 + i * 25;
+    ctx.globalAlpha = a; ctx.fillStyle = 'rgba(12,6,20,.66)'; rrPath(ctx, 400 - w / 2, y - 17, w, 24, 12); ctx.fill();
+    ctx.fillStyle = q.col; ctx.fillText(line, 400, y + 1);
+  });
+  ctx.restore(); SUBS = SUBS.filter(q => q.life > 0);
+}
 
 // ================== Lot 13 : pause et quitter ==================
 const UI13_ROWS = [
