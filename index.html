@@ -9212,7 +9212,7 @@ function g3Build() {
     G3.r = r; G3.cam = new TH.PerspectiveCamera(40, 2, 20, 12000); G3.D = 200 / Math.tan(20 * Math.PI / 180);
     G3.tex = { sand:g3Tex('sand'), dirt:g3Tex('dirt'), rock:g3Tex('rock'), wood:g3Tex('wood'), stucco:g3Tex('stucco') }; for (const k in G3.tex) G3.tex[k].userData.keep = true;
   }
-  const S = new TH.Scene(); G3.scene = S; G3.full = full; G3.night = night;
+  const S = new TH.Scene(); G3.scene = S; G3.full = full; G3.night = night; G3.pools = {}; G3.allPool = [];
   S.fog = full ? new TH.Fog(0xf2cc9c, 1400, 5200) : new TH.Fog(new TH.Color(T.sky[1]), 650, 2400);
   // les lumières, selon l'heure du niveau
   const hemi = new TH.HemisphereLight(night ? 0x506090 : 0xcfe0ff, night ? 0x201828 : 0x8a5a34, night ? .55 : .8); S.add(hemi);
@@ -9344,8 +9344,7 @@ function g3Update(sx, sy) {
   }
   // le héros (sur une monture ou le char de feu, il reste dessiné en 2D)
   const Hm = G3.hero, u = Hm.userData, moving = Math.abs(p.vx) > .4 && !p.air, sw = Math.sin(levelT * .32), sc = p.h / 2.35;
-  G3.hero2D = !!(p.mount || p.ride > 0);
-  Hm.visible = !G3.hero2D && !(p.inv > 0 && Math.floor(p.inv / 4) % 2 && p.inv < 110);
+  Hm.visible = !(p.inv > 0 && Math.floor(p.inv / 4) % 2 && p.inv < 110);
   Hm.position.set(p.x + p.w / 2, g3Y(p.y + p.h), 0); Hm.scale.setScalar(sc); Hm.rotation.y = p.face > 0 ? Math.PI / 2.5 : -Math.PI / 2.5;
   u.legL.rotation.x = p.air ? -.6 : moving ? sw * .55 : 0; u.legR.rotation.x = p.air ? .3 : moving ? -sw * .55 : 0;
   const Mn = x17 && x17.k === 'samar' ? x17.man : null, carry = Mn && Mn.carry;
@@ -9369,8 +9368,216 @@ function g3Update(sx, sy) {
     if (ud.blob) ud.blob.scale.set(1 + Math.sin(t * 5 + f.x) * .06, 1 - Math.sin(t * 5 + f.x) * .06, 1);
     const hit = f.hurt > 0 && Math.floor(f.hurt / 3) % 2; for (const mt of ud.mats) { mt.emissive = mt.emissive || new TH.Color(); mt.emissive.setRGB(hit ? .9 : 0, hit ? .9 : 0, hit ? .9 : 0); }
   }
+  g3SyncAll();
 }
 function g3Render(layer) { const r = G3.r; G3.cam.layers.set(layer); if (layer === 2) r.shadowMap.needsUpdate = true; r.render(G3.scene, G3.cam); ctx.drawImage(r.domElement, 0, 0, 800, 400); }
+
+// ================== Lot 20 : tout le reste en 3D (personnages, animaux, véhicules, constructions, objets) ==================
+// Chaque objet du jeu reçoit, la première fois qu'il est vu, son double en 3D ; il suit ensuite la position calculée par le jeu.
+function g3Get(type, obj, make, world) {
+  G3.pools = G3.pools || {}; const P = G3.pools[type] || (G3.pools[type] = new Map());
+  let m = P.get(obj); if (!m) { m = make(); m.traverse(o => { o.layers.enable(0); o.layers.enable(world ? 2 : 3); if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); G3.scene.add(m); P.set(obj, m); G3.allPool.push(m); }
+  m.visible = true; return m;
+}
+const g3C = (c, d) => new G3.TH.Color(c || d);
+// ----- une personne simple (passants, captifs, armée…) : peu d'objets, pour rester léger -----
+function g3NPC(c) {
+  const TH = G3.TH, g = new TH.Group(), b = new TH.Group(), skin = g3C(c.skin, '#c68e61'), top = g3C(c.top || c.robe, '#888888'), robe = g3C(c.robe || c.top, '#888888'), hair = g3C(c.hair, '#2a1a10'), pants = !!c.pants && !c.fem;
+  const mS = g3M(skin, { roughness:.6 }), mT = g3M(top, { roughness:.8 }), mR = g3M(pants ? top : robe, { roughness:.8 }), mH = g3M(hair, { roughness:.9 });
+  const lower = pants ? new TH.Mesh(new TH.LatheGeometry([new TH.Vector2(.3, .9), new TH.Vector2(.34, 1.0), new TH.Vector2(.36, 1.25), new TH.Vector2(.16, 1.38)].map(v => new TH.Vector2(v.x, v.y - .55)), 12), mR)
+    : new TH.Mesh(new TH.LatheGeometry([new TH.Vector2(.5, 0), new TH.Vector2(.4, .5), new TH.Vector2(.33, 1.0), new TH.Vector2(.36, 1.25), new TH.Vector2(.16, 1.38)], 12), mR);
+  lower.position.y = .35; b.add(lower);
+  for (const sx of [-1, 1]) { const arm = new TH.Mesh(new TH.CapsuleGeometry(.11, .55, 3, 6), mT); arm.position.set(sx * .42, 1.25, 0); arm.rotation.z = sx * .12; b.add(arm); const hand = new TH.Mesh(new TH.SphereGeometry(.1, 6, 5), mS); hand.position.set(sx * .46, .88, 0); b.add(hand); }
+  const head = new TH.Mesh(new TH.SphereGeometry(.27, 12, 10), mS); head.position.y = 2.0; b.add(head);
+  const cap = new TH.Mesh(new TH.SphereGeometry(.29, 12, 10, 0, Math.PI * 2, 0, Math.PI * .38), mH); cap.position.set(0, 2.04, -.06); b.add(cap);
+  const back = new TH.Mesh(new TH.CapsuleGeometry(.2, /long/.test(c.hairStyle || '') ? .55 : .2, 3, 6), mH); back.position.set(0, /long/.test(c.hairStyle || '') ? 1.7 : 1.84, -.16); b.add(back);
+  for (const ex of [-.09, .09]) { const e = new TH.Mesh(new TH.SphereGeometry(.04, 5, 4), g3M(0x111111)); e.position.set(ex, 2.04, .255); b.add(e); }
+  g.add(g3Merge(b));
+  const legM = g3M(pants ? g3C(c.pants, '#2a3a5a') : skin), legL = new TH.Mesh(new TH.CapsuleGeometry(pants ? .15 : .12, .7, 3, 6), legM), legR = legL.clone(); legL.position.set(-.16, .45, 0); legR.position.set(.16, .45, 0); g.add(legL, legR);
+  g.userData = { legL, legR }; return g;
+}
+function g3Pose(m, x, y, f, sc, walk, hop, t) { m.position.set(x, g3Y(y) + (hop || 0), 0); m.scale.setScalar(sc); m.rotation.y = f > 0 ? Math.PI / 2.5 : -Math.PI / 2.5; const u = m.userData; if (u.legL) { const s = walk ? Math.sin(t * 9 + x * .05) * .5 : 0; u.legL.rotation.x = s; u.legR.rotation.x = -s; } }
+// ----- les animaux -----
+function g3Sheep() { const TH = G3.TH, g = new TH.Group(), b = new TH.Group(), w = g3M(0xf4f0e8, { flatShading:true });
+  for (let i = 0; i < 7; i++) { const l = new TH.Mesh(new TH.IcosahedronGeometry(5.5, 0), w); l.position.set(-6 + (i % 4) * 4, 12 + (i > 3 ? 4 : 0), (i % 2 ? 2 : -2)); b.add(l); }
+  const head = new TH.Mesh(new TH.SphereGeometry(3.6, 8, 6), g3M(0x2a2424)); head.position.set(10, 14, 0); head.scale.set(1.3, 1, 1); b.add(head);
+  for (const [lx, lz] of [[-6, -2], [-6, 2], [6, -2], [6, 2]]) { const lg = new TH.Mesh(new TH.CylinderGeometry(.9, .9, 9, 4), g3M(0x2a2424)); lg.position.set(lx, 4.5, lz); b.add(lg); }
+  g.add(g3Merge(b)); return g; }
+function g3Goat(col) { const TH = G3.TH, b = new TH.Group(), m = g3M(new TH.Color().setHSL(.08, .35, .3 + col * .25));
+  const body = new TH.Mesh(new TH.SphereGeometry(8, 10, 8), m); body.scale.set(1.4, .8, .8); body.position.y = 14; b.add(body);
+  const head = new TH.Mesh(new TH.SphereGeometry(4, 8, 6), m); head.position.set(12, 19, 0); b.add(head);
+  for (const s of [-1, 1]) { const h = new TH.Mesh(new TH.ConeGeometry(1, 6, 5), g3M(0xd8ccb0)); h.position.set(11, 24, s * 1.6); h.rotation.z = .5; b.add(h); }
+  for (const [lx, lz] of [[-7, -3], [-7, 3], [7, -3], [7, 3]]) { const lg = new TH.Mesh(new TH.CylinderGeometry(1, 1, 10, 4), m); lg.position.set(lx, 5, lz); b.add(lg); }
+  const g = new TH.Group(); g.add(g3Merge(b)); return g; }
+function g3Bird() { const TH = G3.TH, g = new TH.Group(), m = g3M(0x4a3a2e); const body = new TH.Mesh(new TH.SphereGeometry(3, 8, 6), m); body.scale.set(1.5, 1, 1); g.add(body);
+  const wings = []; for (const s of [-1, 1]) { const w = new TH.Mesh(new TH.PlaneGeometry(6, 3), g3M(0x3a2e24, { side:TH.DoubleSide })); w.position.set(0, 1, s * 3); w.rotation.x = Math.PI / 2; g.add(w); wings.push(w); } g.userData.wings = wings; return g; }
+function g3Lion() { const TH = G3.TH, b = new TH.Group(), fur = g3M(0xc8903a, { roughness:.9 }), mane = g3M(0x8a4a18, { roughness:1, flatShading:true });
+  const body = new TH.Mesh(new TH.CapsuleGeometry(9, 22, 4, 10), fur); body.rotation.z = Math.PI / 2; body.position.y = 18; b.add(body);
+  const mn = new TH.Mesh(new TH.IcosahedronGeometry(12, 1), mane); mn.position.set(16, 25, 0); b.add(mn);
+  const head = new TH.Mesh(new TH.SphereGeometry(7.5, 10, 8), fur); head.position.set(22, 25, 0); b.add(head);
+  const nose = new TH.Mesh(new TH.SphereGeometry(2.4, 6, 5), g3M(0x3a2010)); nose.position.set(29, 24, 0); b.add(nose);
+  for (const [lx, lz] of [[-12, -5], [-12, 5], [10, -5], [10, 5]]) { const lg = new TH.Mesh(new TH.CylinderGeometry(2.6, 2.4, 12, 6), fur); lg.position.set(lx, 6, lz); b.add(lg); }
+  const tail = new TH.Mesh(new TH.CylinderGeometry(1, 1, 20, 4), fur); tail.position.set(-24, 22, 0); tail.rotation.z = -.9; b.add(tail);
+  const g = new TH.Group(); g.add(g3Merge(b)); return g; }
+function g3Horse(dark, donkey) { const TH = G3.TH, b = new TH.Group(), c1 = dark ? 0x2a2430 : donkey ? 0x8a7c70 : 0xf2eee6, m = g3M(c1, { roughness:.7 }), mn = g3M(dark ? 0x0e0c12 : donkey ? 0x5a5048 : 0xe6d8b8);
+  const s = donkey ? .75 : 1;
+  const body = new TH.Mesh(new TH.CapsuleGeometry(12, 30, 4, 10), m); body.rotation.z = Math.PI / 2; body.position.y = 34; b.add(body);
+  const neck = new TH.Mesh(new TH.CylinderGeometry(5, 8, 26, 8), m); neck.position.set(26, 50, 0); neck.rotation.z = -.6; b.add(neck);
+  const head = new TH.Mesh(new TH.CapsuleGeometry(5, 12, 4, 8), m); head.position.set(36, 60, 0); head.rotation.z = Math.PI / 2 + .5; b.add(head);
+  for (const sz of [-1, 1]) { const ear = new TH.Mesh(new TH.ConeGeometry(1.6, donkey ? 12 : 5, 5), m); ear.position.set(32, donkey ? 72 : 68, sz * 2.5); b.add(ear);
+    const eye = new TH.Mesh(new TH.SphereGeometry(1.4, 5, 4), dark ? new TH.MeshStandardMaterial({ color:0xff3a1a, emissive:0xff2000, emissiveIntensity:2 }) : g3M(0x111111)); eye.position.set(38, 63, sz * 3.6); b.add(eye); }
+  const mane = new TH.Mesh(new TH.BoxGeometry(4, 22, 3), mn); mane.position.set(22, 54, 0); mane.rotation.z = -.6; b.add(mane);
+  const tail = new TH.Mesh(new TH.CylinderGeometry(1.5, 3, 22, 5), mn); tail.position.set(-24, 30, 0); tail.rotation.z = -.4; b.add(tail);
+  const saddle = new TH.Mesh(new TH.BoxGeometry(20, 4, 26), g3M(dark ? 0x4a0a14 : 0xb3122e)); saddle.position.set(0, 46, 0); b.add(saddle);
+  const g = new TH.Group(), body3 = g3Merge(b); body3.scale.setScalar(s); g.add(body3); const legs = [];
+  for (const [lx, lz] of [[-14, -6], [-14, 6], [14, -6], [14, 6]]) { const lg = new TH.Mesh(new TH.CylinderGeometry(2.4, 2.2, 28, 6), m); lg.geometry.translate(0, -14, 0); lg.position.set(lx * s, 28 * s, lz * s); lg.scale.setScalar(s); g.add(lg); legs.push(lg); }
+  g.userData.legs = legs; return g; }
+function g3HorseRun(m, moving, t, ph) { const L = m.userData.legs; if (!L) return; L.forEach((l, i) => { l.rotation.z = moving ? Math.sin(t * 10 + ph + (i % 2 ? Math.PI : 0) + (i > 1 ? .8 : 0)) * .5 : 0; }); }
+// ----- les véhicules -----
+function g3Boat(w) { const TH = G3.TH, b = new TH.Group(), sh = new TH.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.quadraticCurveTo(w / 2 - 6, -16, w / 2 - 22, -18); sh.lineTo(-w / 2 + 22, -18); sh.quadraticCurveTo(-w / 2 + 6, -16, -w / 2, 0);
+  const hull = new TH.Mesh(new TH.ExtrudeGeometry(sh, { depth:36, bevelEnabled:false }), g3M(0x7a4a22)); hull.position.z = -18; b.add(hull);
+  const rim = new TH.Mesh(new TH.BoxGeometry(w, 3, 38), g3M(0xc98a4b)); rim.position.y = 0; b.add(rim);
+  const mast = new TH.Mesh(new TH.CylinderGeometry(1.4, 1.4, 70, 6), g3M(0x6a4220)); mast.position.set(0, 35, 0); b.add(mast);
+  const ss = new TH.Shape(); ss.moveTo(0, 8); ss.lineTo(0, 66); ss.lineTo(w * .38, 10); ss.closePath();
+  const sail = new TH.Mesh(new TH.ShapeGeometry(ss), g3M(0xf0e4c8, { side:TH.DoubleSide })); sail.position.x = 2; b.add(sail);
+  const g = new TH.Group(); g.add(g3Merge(b)); return g; }
+function g3Chariot() { const TH = G3.TH, g = new TH.Group(), b = new TH.Group(), gold = g3M(0xd4a52a, { metalness:.6, roughness:.35 }), red = g3M(0xb3122e);
+  const car = new TH.Mesh(new TH.BoxGeometry(46, 26, 34), red); car.position.set(-6, 30, 0); b.add(car);
+  const rim = new TH.Mesh(new TH.BoxGeometry(48, 4, 36), gold); rim.position.set(-6, 44, 0); b.add(rim);
+  for (const z of [-19, 19]) { const wh = new TH.Mesh(new TH.TorusGeometry(15, 2.4, 6, 18), gold); wh.position.set(-6, 16, z); b.add(wh); for (let i = 0; i < 4; i++) { const sp = new TH.Mesh(new TH.BoxGeometry(28, 1.6, 1.6), gold); sp.position.set(-6, 16, z); sp.rotation.z = i * Math.PI / 4; b.add(sp); } }
+  const pole = new TH.Mesh(new TH.CylinderGeometry(1.6, 1.6, 50, 5), gold); pole.rotation.z = Math.PI / 2; pole.position.set(36, 22, 0); b.add(pole);
+  g.add(g3Merge(b));
+  const fire = new TH.MeshStandardMaterial({ color:0xff8a20, emissive:0xff6010, emissiveIntensity:2.2, roughness:.6 });
+  const horse = g3Horse(false); horse.traverse(o => { if (o.isMesh) o.material = fire; }); horse.position.x = 58; horse.scale.setScalar(.8); g.add(horse); g.userData.horse = horse;
+  const flames = []; for (let i = 0; i < 5; i++) { const f = new TH.Mesh(new TH.ConeGeometry(5, 22, 7), new TH.MeshBasicMaterial({ color:i % 2 ? 0xffd040 : 0xff6a10, transparent:true, opacity:.85 })); f.position.set(-26 + i * 10, 52, (i % 2 ? 6 : -6)); g.add(f); flames.push(f); }
+  g.userData.flames = flames; return g; }
+function g3Bike() { const TH = G3.TH, b = new TH.Group(), red = g3M(0xd62020); for (const x of [-15, 15]) { const w = new TH.Mesh(new TH.TorusGeometry(9.5, 1.3, 6, 16), g3M(0x222222)); w.position.set(x, 10, 0); b.add(w); }
+  for (const [x1, y1, x2, y2] of [[-15, 10, -3, 26], [-3, 26, 12, 26], [12, 26, 15, 10], [-3, 26, 1, 10], [1, 10, -15, 10], [1, 10, 12, 26]]) { const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), bar = new TH.Mesh(new TH.CylinderGeometry(1.2, 1.2, L, 5), red); bar.position.set((x1 + x2) / 2, (y1 + y2) / 2, 0); bar.rotation.z = Math.atan2(dy, dx) - Math.PI / 2; b.add(bar); }
+  const g = new TH.Group(); g.add(g3Merge(b)); return g; }
+// ----- les constructions -----
+function g3Cage(w, h) { const TH = G3.TH, g = new TH.Group(), bars = new TH.Group(), iron = g3M(0x3a3440, { metalness:.5, roughness:.5 });
+  for (let i = 0; i <= 9; i++) for (const z of [-16, 16]) { const bar = new TH.Mesh(new TH.CylinderGeometry(1.4, 1.4, h, 5), iron); bar.position.set(i * w / 9, h / 2, z); bars.add(bar); }
+  const roof = new TH.Mesh(new TH.BoxGeometry(w + 10, 6, 40), iron); roof.position.set(w / 2, h + 3, 0); bars.add(roof);
+  const base = new TH.Mesh(new TH.BoxGeometry(w + 10, 5, 40), g3M(0x2a2230)); base.position.set(w / 2, 2, 0); g.add(base);
+  const mb = g3Merge(bars); g.add(mb); g.userData.bars = mb; return g; }
+function g3Fort(w, h) { const TH = G3.TH, b = new TH.Group(), st = g3M(0x5a4862, { map:g3Rep(G3.tex.rock, w / 120, h / 120), roughness:1 }), wy = h * .7;
+  const wall = new TH.Mesh(new TH.BoxGeometry(w - 20, wy, 60), st); wall.position.set(0, wy / 2, -20); b.add(wall);
+  for (const s of [-1, 1]) { const tw = new TH.Mesh(new TH.BoxGeometry(44, h, 60), st); tw.position.set(s * (w / 2 - 14), h / 2, -20); b.add(tw); for (let c = 0; c < 3; c++) { const cr = new TH.Mesh(new TH.BoxGeometry(12, 12, 60), st); cr.position.set(s * (w / 2 - 14) - 16 + c * 16, h + 6, -20); b.add(cr); } }
+  for (let c = -w / 2 + 30; c < w / 2 - 30; c += 20) { const cr = new TH.Mesh(new TH.BoxGeometry(12, 12, 60), st); cr.position.set(c, wy + 6, -20); b.add(cr); }
+  const dark = new TH.Mesh(new TH.BoxGeometry(76, 72, 4), g3M(0x12080e)); dark.position.set(0, 36, 11); b.add(dark);
+  for (let i = 1; i < 6; i++) { const bar = new TH.Mesh(new TH.CylinderGeometry(1.5, 1.5, 70, 5), g3M(0xa89a5a, { metalness:.5 })); bar.position.set(-38 + i * 76 / 6, 35, 16); b.add(bar); }
+  const g = new TH.Group(); g.add(g3Merge(b)); return g; }
+function g3Rubble(w) { const TH = G3.TH, b = new TH.Group(); for (let i = 0; i < 14; i++) { const r = g3Rock(14 + Math.random() * 18, 10 + Math.random() * 12, 14 + Math.random() * 16, 0x5e4c66); r.position.set((Math.random() - .5) * w, 5, (Math.random() - .5) * 40); b.add(r); } return b; }
+function g3HeartPortal(s) { const TH = G3.TH, sh = new TH.Shape(); sh.moveTo(0, -s * .9); sh.bezierCurveTo(-s * 1.3, -s * .1, -s * .7, s * .9, 0, s * .35); sh.bezierCurveTo(s * .7, s * .9, s * 1.3, -s * .1, 0, -s * .9);
+  const hole = new TH.Path(); const k = .82; hole.moveTo(0, -s * .9 * k); hole.bezierCurveTo(s * 1.3 * k, -s * .1 * k, s * .7 * k, s * .9 * k, 0, s * .35 * k); hole.bezierCurveTo(-s * .7 * k, s * .9 * k, -s * 1.3 * k, -s * .1 * k, 0, -s * .9 * k); sh.holes.push(hole);
+  const g = new TH.Group(); const fr = new TH.Mesh(new TH.ExtrudeGeometry(sh, { depth:12, bevelEnabled:true, bevelSize:3, bevelThickness:3 }), new TH.MeshStandardMaterial({ color:0xff8aa6, emissive:0xff4a7a, emissiveIntensity:.8, roughness:.3 })); g.add(fr);
+  const glass = new TH.Mesh(new TH.ShapeGeometry(new TH.Shape(hole.getPoints())), new TH.MeshBasicMaterial({ color:0xffe0ea, transparent:true, opacity:.35, side:TH.DoubleSide })); glass.position.z = 6; g.add(glass); return g; }
+function g3Ark() { const TH = G3.TH, b = new TH.Group(), wood = g3M(0x8a5a2a, { map:g3Rep(G3.tex.wood, 4, 1), emissive:0x2a1808 }), dark = g3M(0x5a3818, { emissive:0x1a0e04 });
+  const sh = new TH.Shape(); sh.moveTo(-230, 110); sh.lineTo(260, 110); sh.lineTo(225, 0); sh.lineTo(-195, 0); sh.closePath();
+  const hull = new TH.Mesh(new TH.ExtrudeGeometry(sh, { depth:120, bevelEnabled:false }), wood); hull.position.set(0, 40, -60); b.add(hull);
+  const house = new TH.Mesh(new TH.BoxGeometry(290, 70, 90), wood); house.position.set(5, 185, 0); b.add(house);
+  const roof = new TH.Mesh(new TH.CylinderGeometry(0, 190, 44, 4, 1), dark); roof.rotation.y = Math.PI / 4; roof.scale.set(1.15, 1, .38); roof.position.set(5, 242, 0); b.add(roof);
+  for (const wx of [-100, -40, 50, 110]) { const wn = new TH.Mesh(new TH.BoxGeometry(20, 16, 4), g3M(0x2a1a0a)); wn.position.set(wx, 190, 46); b.add(wn); }
+  const door = new TH.Mesh(new TH.BoxGeometry(44, 100, 4), new TH.MeshStandardMaterial({ color:0xfff4c8, emissive:0xffd080, emissiveIntensity:1.2 })); door.position.set(40, 90, 61); b.add(door);
+  const ramp = new TH.Mesh(new TH.BoxGeometry(80, 6, 40), dark); ramp.position.set(-10, 22, 70); ramp.rotation.z = .6; b.add(ramp);
+  const g = new TH.Group(); g.add(g3Merge(b)); return g; }
+function g3Tomb() { const TH = G3.TH, g = new TH.Group(), b = new TH.Group(), rk = g3M(0x857c70, { map:g3Rep(G3.tex.rock, 2, 1.5), roughness:1 });
+  const hill = new TH.Mesh(new TH.SphereGeometry(200, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), rk); hill.scale.set(1, 1, .5); hill.position.set(40, 0, -100); b.add(hill);
+  const mouth = new TH.Mesh(new TH.CircleGeometry(40, 20, 0, Math.PI), g3M(0x14100c)); mouth.position.set(0, 50, 2); b.add(mouth); const mb = new TH.Mesh(new TH.PlaneGeometry(80, 50), g3M(0x14100c)); mb.position.set(0, 25, 2); b.add(mb);
+  g.add(g3Merge(b));
+  const stone = new TH.Mesh(new TH.CylinderGeometry(46, 46, 16, 24), g3M(0x8a8276, { roughness:1, flatShading:true })); stone.rotation.x = Math.PI / 2; stone.position.set(0, 46, 14); g.add(stone); g.userData.stone = stone;
+  const light = new TH.Mesh(new TH.PlaneGeometry(76, 96), new TH.MeshBasicMaterial({ color:0xfff0b0, transparent:true, opacity:0 })); light.position.set(0, 48, 3); g.add(light); g.userData.light = light; return g; }
+function g3Cross() { const TH = G3.TH, b = new TH.Group(), w = g3M(0x6b4524, { map:g3Rep(G3.tex.wood, .5, 2) });
+  const mound = new TH.Mesh(new TH.SphereGeometry(95, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), g3M(0x4a3426, { roughness:1 })); mound.scale.set(1, .38, .5); b.add(mound);
+  const v = new TH.Mesh(new TH.BoxGeometry(14, 170, 14), w); v.position.set(10, 115, 0); b.add(v); const h = new TH.Mesh(new TH.BoxGeometry(78, 12, 12), w); h.position.set(10, 168, 0); b.add(h);
+  const g = new TH.Group(); g.add(g3Merge(b)); return g; }
+function g3Torch() { const TH = G3.TH, g = new TH.Group(), b = new TH.Group(); const post = new TH.Mesh(new TH.CylinderGeometry(2, 2.6, 40, 6), g3M(0x5a3a1a)); post.position.y = 20; b.add(post);
+  const bowl = new TH.Mesh(new TH.CylinderGeometry(8, 5, 7, 10), g3M(0x8a6a3a, { metalness:.4 })); bowl.position.y = 43; b.add(bowl); g.add(g3Merge(b));
+  const fl = new TH.Mesh(new TH.ConeGeometry(5, 14, 8), new TH.MeshBasicMaterial({ color:0xffb040 })); fl.position.y = 53; g.add(fl); g.userData.fl = fl; return g; }
+function g3Thorns(w) { const TH = G3.TH, b = new TH.Group(), m = g3M(0x2a1a10, { flatShading:true }); for (let x = 0; x < w; x += 6) for (const z of [-8, 0, 8]) { const c = new TH.Mesh(new TH.ConeGeometry(2.4, 8 + Math.random() * 6, 4), m); c.position.set(x + 3, 5, z + (Math.random() - .5) * 4); c.rotation.z = (Math.random() - .5) * .5; b.add(c); } const g = new TH.Group(); g.add(g3Merge(b)); return g; }
+function g3Jet() { const TH = G3.TH, g = new TH.Group(); const grate = new TH.Mesh(new TH.BoxGeometry(28, 5, 28), g3M(0x1a0e08)); grate.position.y = 1; g.add(grate);
+  const glowM = new TH.MeshStandardMaterial({ color:0xff7a20, emissive:0xff6010, emissiveIntensity:1.5 }); const coal = new TH.Mesh(new TH.BoxGeometry(22, 2, 22), glowM); coal.position.y = 3.6; g.add(coal);
+  const cols = []; for (let k = 0; k < 3; k++) { const c = new TH.Mesh(new TH.ConeGeometry(14 - k * 4, 120, 10, 1, true), new TH.MeshBasicMaterial({ color:[0xff5a10, 0xffb030, 0xfff0c0][k], transparent:true, opacity:.75, side:TH.DoubleSide, depthWrite:false })); c.position.y = 60; g.add(c); cols.push(c); }
+  g.userData.cols = cols; return g; }
+function g3Food(fish) { const TH = G3.TH, b = new TH.Group();
+  if (fish) { const body = new TH.Mesh(new TH.SphereGeometry(7, 10, 8), g3M(0x9fb8c8, { metalness:.3, roughness:.4 })); body.scale.set(1.8, .8, .6); b.add(body); const tail = new TH.Mesh(new TH.ConeGeometry(5, 8, 4), g3M(0x8aa4b4)); tail.position.x = 15; tail.rotation.z = Math.PI / 2; b.add(tail); }
+  else { const loaf = new TH.Mesh(new TH.SphereGeometry(8, 12, 8), g3M(0xc8803a, { roughness:.9 })); loaf.scale.set(1.5, .8, 1); b.add(loaf); }
+  const g = new TH.Group(); g.add(g3Merge(b)); return g; }
+function g3Stone() { return new G3.TH.Mesh(new G3.TH.DodecahedronGeometry(7, 0), g3M(0x9a948a, { flatShading:true })); }
+function g3Phone() { const TH = G3.TH, g = new TH.Group(); g.add(new TH.Mesh(new TH.BoxGeometry(5, 9, 1.2), g3M(0x0a0a12))); const sc = new TH.Mesh(new TH.PlaneGeometry(4.2, 7.8), new TH.MeshBasicMaterial({ color:0x7ae6ff })); sc.position.z = .7; g.add(sc); return g; }
+
+// ----- à chaque image : placer tous ces objets là où le jeu les a mis -----
+function g3SyncAll() {
+  const t = Date.now() / 1000, K = x17 && x17.k, D = x17, NS = 60 * .8 / 2.35, on = x => x > cam - 140 && x < cam + 940;
+  for (const m of G3.allPool) m.visible = false;
+  // passants et animaux
+  if (typeof passers !== 'undefined') for (const P of passers) if (on(P.x)) g3Pose(g3Get('npc', P, () => g3NPC(P.c)), P.x, P.y, P.f, 60 * .82 / 2.35, P.walk, 0, t);
+  for (const c of critters) if (on(c.x)) {
+    if (c.k === 'bird') { const m = g3Get('bird', c, g3Bird); m.position.set(c.x, g3Y(c.y - c.hop) + 4, 0); m.scale.set(c.dir, 1, 1); const a = c.fly ? Math.sin(t * 20 + c.x) * .9 : .2; m.userData.wings[0].rotation.x = Math.PI / 2 + a; m.userData.wings[1].rotation.x = Math.PI / 2 - a; }
+    else { const m = g3Get(c.k, c, () => c.k === 'sheep' ? g3Sheep() : g3Goat(c.col)); m.position.set(c.x, g3Y(c.y - c.hop), 6); m.scale.set(c.dir, 1, 1); }
+  }
+  // les lions
+  for (const f of foes) if (f.lion && !f.dead && on(f.x)) { const m = g3Get('lion', f, g3Lion), k = f.w / 60; m.position.set(f.x + f.w / 2, g3Y(f.y + f.h), 0); m.scale.set((f.d || -1) * k, f.calm ? k * .6 : k, k); }
+  // les cavaliers ennemis sur chevaux noirs
+  for (const f of foes) if (f.bh && !f.dead && on(f.x)) { const m = g3Get('bhorse', f, () => g3Horse(true)); m.position.set(f.x + f.w / 2, g3Y(f.y + f.h + 24) - 4, -4); m.scale.set((f.d < 0 ? -1 : 1) * .8, .8, .8); g3HorseRun(m, true, t, f.x); }
+  // la cage et les captifs
+  if (cage && on(cage.x)) { const m = g3Get('cage', cage, () => g3Cage(cage.w, cage.h), true); m.position.set(cage.x, g3Y(cage.y || FLOOR), 0); m.userData.bars.visible = !cage.open || cage.open < 30; if (cage.open) m.userData.bars.position.y = -Math.min(1, cage.open / 30) * 40; }
+  for (const h of captives) if (!h.gone && on(h.x)) { const hop = h.free > 0 && h.free < 130 ? Math.abs(Math.sin(h.free * .16 + h.ph)) * 16 : 0; g3Pose(g3Get('npc', h, () => g3NPC(h.c)), h.x, h.y || (cage && cage.y) || FLOOR, h.f, 60 * .78 / 2.35, h.free > 130, hop, t); }
+  // lampes, ronces, jets de feu, chars de feu qui attendent, montures à prendre
+  for (const k of torches) if (on(k.x)) { const m = g3Get('torch', k, g3Torch, true); m.position.set(k.x, g3Y(k.y), -6); m.userData.fl.visible = !!k.lit; m.userData.fl.scale.y = 1 + Math.sin(t * 12 + k.x) * .15; }
+  for (const th of thorns) if (on(th.x)) { const m = g3Get('thorn', th, () => g3Thorns(th.w), true); m.position.set(th.x, g3Y(th.y + th.h), 0); }
+  for (const j of jets) if (on(j.x)) { const m = g3Get('jet', j, g3Jet, true); m.position.set(j.x, g3Y(j.y), 0); m.userData.cols.forEach((c, i) => { c.visible = !!j.on || (j.warn && i === 0); c.scale.set(1 + Math.sin(t * 20 + i) * .08, j.on ? 1 + Math.sin(t * 15 + i) * .1 : .2, 1); c.position.y = j.on ? 60 : 12; }); }
+  for (const ch of chariots) if (!ch.used && on(ch.x)) { const m = g3Get('chariot', ch, g3Chariot); m.position.set(ch.x, g3Y(ch.y), 0); m.userData.flames.forEach((f, i) => f.scale.y = .8 + Math.sin(t * 14 + i) * .3); }
+  for (const mt of mounts) if (!mt.used && on(mt.x)) { const m = g3Get('mount', mt, () => mt.k === 'bike' ? g3Bike() : mt.k === 'boat' ? g3Boat(66) : g3Horse(false, true)); m.position.set(mt.x, g3Y(mt.y), 0); }
+  // les barques
+  for (const q of plats) if (q.kind === 'boat' && q.y < 450 && on(q.x)) { const m = g3Get('boat', q, () => g3Boat(q.w), true); m.position.set(q.x + q.w / 2, g3Y(q.y) + Math.sin(t * 2 + q.x) * 1.5, 0); }
+  // la sortie spéciale : croix, arche de Noé, tombeau
+  if (gate && on(gate.x)) {
+    if (gate.cross) { const m = g3Get('cross', gate, g3Cross, true); m.position.set(gate.x, g3Y(FLOOR), -10); }
+    else if (K === 'deluge') { const m = g3Get('ark', gate, g3Ark, true); m.position.set(gate.x, g3Y(FLOOR), -70); }
+    else if (K === 'tombeau') { const m = g3Get('tomb', gate, g3Tomb, true), sx = LEVEL_W - 178; m.position.set(sx + 46, g3Y(FLOOR), -30); m.userData.stone.position.x = D.roll * 118; m.userData.stone.rotation.y = -D.roll * 4; m.userData.light.material.opacity = Math.min(1, D.roll) * .9; }
+  }
+  // le héros sur une monture ou sur le char de feu
+  G3.hero2D = false; const Hm = G3.hero;
+  if (p.ride > 0) { const m = g3Get('rideC', p, g3Chariot); m.position.set(p.x + p.w / 2 - p.face * 4, g3Y(p.y + p.h) - 18, 0); m.scale.set(p.face, 1, 1); m.userData.flames.forEach((f, i) => f.scale.y = .8 + Math.sin(t * 14 + i) * .4); Hm.position.y += 18; }
+  else if (p.mount) { const k = p.mount.k, m = g3Get('rideM' + k, p, () => k === 'bike' ? g3Bike() : k === 'boat' ? g3Boat(70) : k === 'horse' ? g3Horse(false) : g3Horse(false, true));
+    m.position.set(p.x + p.w / 2, g3Y(p.y + p.h), 0); m.scale.set(p.face, 1, 1); g3HorseRun(m, Math.abs(p.vx) > .5, t, 0); Hm.position.y += MOUNTS[k].lift; }
+  // ----- les objets propres à certains niveaux -----
+  if (!D) return;
+  if (K === 'pains') { for (const f of D.food) if (!f.got && on(f.x)) { const m = g3Get('food', f, () => g3Food(f.t)); m.position.set(f.x, g3Y(f.y) + Math.sin(t * 3 + f.x) * 3, 0); m.rotation.y = t + f.x; }
+    for (const P of D.people) if (on(P.x)) g3Pose(g3Get('npc', P, () => g3NPC(P.c)), P.x, P.y, P.f, NS, false, 0, t); }
+  if (K === 'brebis') { for (const s of D.flock) { const m = g3Get('sheep', s, g3Sheep); m.position.set(s.x, g3Y(s.y), 6); m.scale.set(s.f, 1, 1); } const S = D.sheep; if (on(S.x)) { const m = g3Get('sheep', S, g3Sheep); m.position.set(S.x, g3Y(S.y), 6); m.scale.set(S.f, 1, 1); } }
+  if (K === 'goliath') { for (const s of D.stones) if (!s.got && on(s.x)) { const m = g3Get('stone', s, g3Stone); m.position.set(s.x, g3Y(s.y) + Math.sin(t * 3 + s.x) * 2, 0); m.rotation.y = t; } for (const s of D.shots) { const m = g3Get('stone', s, g3Stone); m.position.set(s.x, g3Y(s.y), 0); m.scale.setScalar(.7); } }
+  if (K === 'deluge' && G3.water) { G3.water.mesh.position.y = g3Y(Math.min(352, D.wy)); }
+  if (K === 'coeur') {
+    { const m = g3Get('portal', D, () => g3HeartPortal(86), true); m.position.set(START_X + 20, g3Y(FLOOR - 100), -30); m.scale.setScalar(1 + Math.sin(t * 7) * .02); }
+    for (const F of D.forts) if (on(F.x + F.w / 2)) {
+      if (!F.dead) { const m = g3Get('fort', F, () => g3Fort(F.w, F.h), true); m.position.set(F.x + F.w / 2 + (F.shk > 0 ? (Math.random() - .5) * F.shk : 0), g3Y(F.base), 0); for (const c of F.caps) g3Pose(g3Get('npc', c, () => g3NPC(c.c)), F.x + c.dx, F.base, c.f, 60 * .62 / 2.35, false, 0, t); }
+      else { const m = g3Get('rubble', F, () => g3Rubble(F.w), true); m.position.set(F.x + F.w / 2, g3Y(F.base), -10); }
+    }
+  }
+  if (K === 'ecrans') for (const k of D.kids) {
+    if (!k.free && on(k.x)) { g3Pose(g3Get('npc', k, () => g3NPC(k.c)), k.x, k.y, k.f, 60 * .8 / 2.35, false, 0, t); const ph = g3Get('phone', k, g3Phone); ph.position.set(k.x + k.f * 8, g3Y(k.y - 30), 8); ph.rotation.set(-.6, k.f > 0 ? .3 : -.3, 0); }
+    if (k.ph0 && on(k.ph0.x)) { const ph = g3Get('phone', k, g3Phone); ph.position.set(k.ph0.x, g3Y(k.ph0.y), 8); ph.rotation.set(-Math.PI / 2, 0, .4); }
+  }
+  if (D.free) for (const P of D.free) if (on(P.x)) {
+    const hop = P.follow ? (P.air ? 10 : 0) : P.t < 110 || P.talk ? Math.abs(Math.sin(P.t * .16 + P.ph)) * (P.talk ? 6 : 16) : 0;
+    if (D.horse) { const bk = P.slot % 2 ? 8 : 0, sc = bk ? .74 : .82, m = g3Get('horse', P, () => g3Horse(false)); m.position.set(P.x, g3Y(P.y) + hop - bk, -bk * 3); m.scale.set(P.f * sc, sc, sc); g3HorseRun(m, Math.abs(P.vxl || 0) > .5, t, P.ph); g3Pose(g3Get('npc', P, () => g3NPC(P.c)), P.x, P.y, P.f, 60 * .78 / 2.35 * sc / .82, false, hop - bk + 40 * sc, t); }
+    else g3Pose(g3Get('npc', P, () => g3NPC(P.c)), P.x, P.y, P.talk ? 1 : P.f, 60 * .78 / 2.35, P.follow && Math.abs(P.vxl || 0) > .5, hop, t);
+  }
+}
+// ----- ce qui reste dessiné en 2D par-dessus pour ces niveaux : bulles, noms, notifications, lances -----
+function g3Residual2D(K) {
+  const D = x17, t = Date.now(); if (!D) return;
+  if (K === 'pains') for (const P of D.people) { const X = P.x - cam; if (X < -50 || X > 850) continue; if (!P.fed) { const by = P.y - 74 + Math.sin(t / 350 + P.ph) * 2; gEll(ctx, X, by, 15, 11, 'rgba(255,255,255,.9)'); food17(X, by, 0); } else if (P.heart > 0) heartIcon(X, P.y - 80 - (60 - P.heart) * .4, 10, '#e8364f'); }
+  if (K === 'coeur') for (const F of D.forts) if (!F.dead) { const X = F.x - cam, w = F.w, wy = F.base - F.h * .7, ny = wy + 10; if (X < -240 || X > 1040) continue; ctx.font = 'bold 15px Trebuchet MS, sans-serif'; const nw = ctx.measureText(tr(F.name)).width + 22; ctx.fillStyle = 'rgba(30,6,20,.8)'; rrPath(ctx, X + w / 2 - nw / 2, ny, nw, 24, 8); ctx.fill(); ctx.textAlign = 'center'; ctx.fillStyle = '#ffb8c8'; ctx.fillText(F.name, X + w / 2, ny + 17); ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(X + w / 2 - 40, ny + 28, 80, 6); ctx.fillStyle = '#ff6a8a'; ctx.fillRect(X + w / 2 - 40, ny + 28, 80 * F.hp / F.hpMax, 6); }
+  if (K === 'ecrans') { for (const k of D.kids) if (!k.free) { const X = k.x - cam; if (X < -60 || X > 860) continue; ctx.globalAlpha = .75; ctx.font = '11px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#bff4ff'; ctx.fillText(['scroll…', '❤️ 0', 'vu à 3h'][Math.floor(t / 1400 + k.ph) % 3], X, k.y - 66); ctx.globalAlpha = 1; }
+    for (const N of D.notifs) { const X = N.x - cam; if (X < -100 || X > 900) continue; ctx.fillStyle = 'rgba(255,40,90,.92)'; rrPath(ctx, X - N.w / 2, N.y - 13, N.w, 26, 13); ctx.fill(); ctx.font = 'bold 14px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(N.t, X, N.y + 5); } }
+  if (K === 'concert') for (const W of D.walls) if (W.down) { const X = W.x - cam; if (X < -120 || X > 920) continue; for (let i = 0; i < 14; i++) { const sx = X - 40 + hsh(i * 2.7 + W.x) * (W.w + 80), sy = W.base - 6 - hsh(i * 4.1) * 18; ctx.fillStyle = i % 2 ? '#a88a5a' : '#c4a670'; ctx.fillRect(sx - 9, sy - 7, 18, 12); } }
+  if (D.free) for (const P of D.free) if (P.t < 100 && !D.horse) heartIcon(P.x - cam, P.y - 72 - P.t * .4, 9, '#ff5a8a');
+  if (D.fx) for (const f of D.fx) { ctx.globalAlpha = Math.min(1, f.life / 30); ctx.fillStyle = f.c; ctx.font = 'bold 22px serif'; ctx.textAlign = 'center'; ctx.fillText(f.s, f.x - cam, f.y); ctx.globalAlpha = 1; }
+  if (D.spears) for (const S of D.spears) { const X = S.x - cam; if (X < -40 || X > 840) continue; const d = Math.sign(S.vx); ctx.strokeStyle = '#3a1a10'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X - d * 22, S.y); ctx.lineTo(X + d * 8, S.y); ctx.stroke(); const g = ctx.createRadialGradient(X + d * 10, S.y, 1, X + d * 10, S.y, 12); g.addColorStop(0, 'rgba(255,230,140,1)'); g.addColorStop(.5, 'rgba(255,90,20,.8)'); g.addColorStop(1, 'rgba(255,40,0,0)'); ctx.fillStyle = g; ctx.fillRect(X + d * 10 - 12, S.y - 12, 24, 24); }
+}
 
 // ----- le dessin d'un niveau en 3D : fond peint, monde 3D, objets 2D, personnages 3D, effets et affichage -----
 function draw3D() {
@@ -9383,26 +9590,19 @@ function draw3D() {
   ctx.restore();
   g3Render(2); // le monde
   ctx.save(); ctx.translate(sx, sy);
-  if (K !== 'samar') lot17Back();
-  if (G3.gate2D) drawGate();
-  for (const q of plats) if ((q.kind || q.hid || q.crumble) && q.x + q.w > cam - 20 && q.x < cam + 820) drawPlat(q, T);
-  for (const j of jets) if (j.x > cam - 60 && j.x < cam + 860) drawJet(j);
+  if (K === 'jonas') lot17Back();
+  for (const q of plats) if (((q.kind && q.kind !== 'boat') || q.hid || q.crumble) && q.x + q.w > cam - 20 && q.x < cam + 820) drawPlat(q, T);
   if (windNow) drawWind();
-  for (const th of thorns) { if (th.x + th.w < cam || th.x > cam + 800) continue; for (let xx = 0; xx < th.w; xx += 6) { ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.moveTo(th.x + xx - cam, th.y + th.h); ctx.lineTo(th.x + xx + 3 - cam, th.y - 2 - hsh(th.x + xx) * 5); ctx.lineTo(th.x + xx + 6 - cam, th.y + th.h); ctx.fill(); } }
-  for (const k of torches) { if (k.x < cam - 40 || k.x > cam + 840) continue; rect(k.x - 3, k.y - 40, 5, 40, '#1d1230'); rect(k.x - 2, k.y - 40, 3, 40, '#5a3a1a'); rect(k.x - 8, k.y - 48, 16, 8, '#1d1230'); rect(k.x - 7, k.y - 47, 14, 6, k.lit ? '#c98a3b' : '#77706a'); }
   drawEncs(t);
-  for (const ch of chariots) if (!ch.used && ch.x > cam - 120 && ch.x < cam + 920) { drawChariot(ch.x, ch.y, 1, false, false, 'back'); drawChariot(ch.x, ch.y, 1, false, false, 'front'); label('Char de feu', ch.x - cam + 20, ch.y - 82 + Math.sin(t / 300) * 3, 16, '#ffd23a'); }
-  drawCaptives();
+  for (const ch of chariots) if (!ch.used && ch.x > cam - 120 && ch.x < cam + 920) label('Char de feu', ch.x - cam + 20, ch.y - 92 + Math.sin(t / 300) * 3, 16, '#ffd23a');
   if (vscroll && !vscroll.got && vscroll.x - cam > -40 && vscroll.x - cam < 840) drawScrollItem(vscroll.x - cam, vscroll.y, t);
   for (const h of hearts) if (!h.got) { const by = h.y + Math.sin(t / 300) * 3; heartIcon(h.x - cam, by - 2, 12, '#e8364f'); }
-  for (const f of foes) if (f.lion && !f.dead && f.x + f.w > cam - 60 && f.x < cam + 860) drawLion(f);
   ctx.restore();
   g3Render(3); // les personnages
   ctx.save(); ctx.translate(sx, sy);
-  drawCritters(); if (K !== 'samar') lot17Draw();
-  drawQuest(); drawLies(); drawMounts(); drawP2();
-  if (G3.hero2D) drawPlayerMounted();
-  if (K !== 'samar') lot17Front();
+  if (typeof drawPaths === 'function') drawPaths(); // panneaux « porte étroite / chemin large »
+  if (K === 'jonas') lot17Draw(); else g3Residual2D(K);
+  drawQuest(); drawLies(); drawP2();
   if (L.dark) drawDark(L.dark, boss);
   if (T.fireflies) drawFireflies();
   drawAngels(); drawBalls(); drawWords(); drawStorm(); drawFireParticles();
