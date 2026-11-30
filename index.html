@@ -5589,7 +5589,7 @@ function updateMount(body) {
     m.used = true; p.mount = { k:m.k, t:660 }; sfx('ok'); dust(m.x, m.y, 14); say(m.x, m.y - 80, MOUNTS[m.k].txt, '#ffe27a', true);
   }
   if (!p.mount) return;
-  const M = p.mount; M.t--; p.inv = Math.max(p.inv, 2);
+  const M = p.mount; M.t--; if (M.k !== 'horse') p.inv = Math.max(p.inv, 2); // le cheval de la grande bataille ne protège pas
   for (const f of foes) if (!f.dead && !f.boss && !f.lion && hit(body, f)) damageFoe(f, 2); // la monture renverse les ennemis
   if (M.t <= 0 || (p.x > arenaX + 60 && M.k !== 'horse') || p.ride > 0) { p.mount = null; p.inv = 60; sfx('poof'); say(p.x + p.w / 2, p.y - 30, 'Pied à terre !', '#ffe0a0'); }
 }
@@ -8493,6 +8493,7 @@ const TR18 = [
   ['À cheval ! Ton armée te suit : quand tu attaques (B, C, X), elle attaque avec toi !', 'On horseback! Your army follows you: when you attack (B, C, X), it attacks with you!', '¡A caballo! Tu ejército te sigue: cuando atacas (B, C, X), ataca contigo.'],
   ["Une armée d'ennemis arrive !", 'An enemy army is coming!', '¡Llega un ejército enemigo!'],
   ['vu à 3h', 'seen at 3am', 'visto a las 3'],
+  ['Attention : à cheval, les ennemis peuvent te blesser !', 'Careful: on horseback, enemies can hurt you!', '¡Cuidado: a caballo, los enemigos pueden herirte!'],
   ['Tu es nul', "You're useless", 'No vales nada'],
   ["Personne ne t'aime", 'Nobody loves you', 'Nadie te quiere'],
   ['Compare-toi !', 'Compare yourself!', '¡Compárate!'],
@@ -8577,7 +8578,7 @@ THEMES.concert = { sky:['#08040f', '#2a1240'], far:'#1a1026', mid:'#1e1230', nea
 Object.assign(GIANT17, {
   coeur:{ name:'Le Cœur de pierre', look:'Haine', w:104, h:120, taunt:['Je suis le cœur de pierre !', 'Je garde ce cœur fermé !', 'Personne ne le changera !'] },
   ecrans:{ name:"L'Écran géant", look:'Convoitise', taunt:["Regarde-moi !", 'Encore cinq minutes…', 'Tu ne peux plus te passer de moi !'] },
-  bataille:{ name:'La Bête', look:'Haine', w:130, h:150, hp:40, taunt:['Je suis la Bête !', 'Mon armée est immense !', 'Vous ne passerez pas !'] },
+  bataille:{ name:'La Bête', look:'Haine', w:130, h:150, hp:75, taunt:['Je suis la Bête !', 'Mon armée est immense !', 'Vous ne passerez pas !'] },
   concert:{ name:'Le Silence', look:'Tristesse', taunt:['Je suis le Silence !', 'Tais-toi !', 'Personne ne chantera ici !'] }
 });
 // les captifs libérés rendent témoignage : 6 voix d'hommes, 6 voix de femmes (enregistrées en français)
@@ -8612,7 +8613,7 @@ function lot18Build(n) {
   const spread = (list, k) => { const out = [], st = list.length / k; for (let i = 0; i < k && list.length; i++) { const q = list[Math.min(list.length - 1, Math.floor(i * st + st / 2))]; if (!out.includes(q)) out.push(q); } return out; };
   const slots = (sw, mw) => { const out = []; for (const b of G) { if (b.w < mw) continue; const k = Math.max(1, Math.floor((b.w - 40) / sw)); for (let i = 0; i < k; i++) out.push({ b, x:b.x + 20 + (b.w - 40) * (i + .5) / k }); } return out.filter(q => q.b.w >= mw && !(D.mounts || []).some(m => q.x > m.x - 110 && q.x < m.x + m.w + 110)); };
   if (K === 'bataille') { // 16 cavaliers partent avec le héros
-    D.horse = true; D.wt = 0; passers = []; quest = null;
+    D.horse = true; D.wt = 0; D.spears = []; passers = []; quest = null;
     foes.filter(f => !f.fly && !f.boss).forEach((f, i) => { if (i % 2 === 0) rider18(f); }); // personne ne s'arrête pour bavarder au milieu de la bataille
     for (let i = 0; i < 16; i++) { const P = { x:START_X - 50 - i * 22, y:FLOOR, c:captiveLook(R), f:1, t:999, ph:R() * 6, said:true }; D.free.push(P); joinArmy18(P); }
   }
@@ -8655,7 +8656,7 @@ function lot18Build(n) {
 }
 
 function rider18(f) { // un ennemi monté sur un cheval noir : plus haut, plus rapide
-  if (f.bh) return; f.bh = true; f.y -= 24; if (f.yb !== undefined) f.yb = f.y; f.spd = (f.spd || 1) * 1.5; f.hp = (f.hp || 2) + 1; if (f.hpMax) f.hpMax = f.hp;
+  if (f.bh) return; f.bh = true; f.y -= 24; if (f.yb !== undefined) f.yb = f.y; f.spd = (f.spd || 1) * 1.7; f.hp = (f.hp || 2) + 2; f.sc = 60 + Math.floor(rnd() * 120); if (f.hpMax) f.hpMax = f.hp;
 }
 function joinArmy18(P) { const D = x17; if (P.follow) return; P.follow = true; P.slot = D.army.length; D.army.push(P); }
 function armyAttack18(P, k) { // le libéré refait l'attaque du héros
@@ -8701,12 +8702,27 @@ function lot18Update() {
     if (!p.mount) p.mount = { k:'horse', t:1e9 };
     if (t === 50) tell('cheval', 'À cheval ! Ton armée te suit : quand tu attaques (B, C, X), elle attaque avec toi !', '#ffe27a');
     const alive = foes.filter(f => f.wave && !f.dead).length;
-    if (hx < arenaX - 400 && ++D.wt % 200 === 0 && alive < 12) for (let i = 0; i < 3; i++) { // une vague d'ennemis arrive par la droite
+    if (hx < arenaX - 400 && ++D.wt % 150 === 0 && alive < 16) for (let i = 0; i < 4; i++) { // une vague d'ennemis arrive par la droite
       const x = cam + 840 + i * 70, gy = surf17(x); if (gy > 500) continue; spawnHorde(x); const f = foes[foes.length - 1];
       if (f.kind === 'mal') { f.kind = 'dem'; f.name = DEMONS[Math.floor(rnd() * DEMONS.length)]; f.col = EVIL[Math.floor(rnd() * 6)]; }
-      Object.assign(f, { wave:true, horde:false, min:x - 600, max:x + 200, d:-1 }); if (!f.fly) { f.y = gy - f.h; if (rnd() < .6) rider18(f); }
+      Object.assign(f, { wave:true, horde:false, min:x - 600, max:x + 200, d:-1 }); if (!f.fly) { f.y = gy - f.h; if (rnd() < .75) rider18(f); }
     }
-    if (D.wt === 200) tell('vague', "Une armée d'ennemis arrive !", '#ffb0a0');
+    if (D.wt === 150) tell('vague', "Une armée d'ennemis arrive !", '#ffb0a0');
+    if (t === 260) tell('danger', 'Attention : à cheval, les ennemis peuvent te blesser !', '#ffb0a0');
+    for (const f of foes) if (f.bh && !f.dead && !f.calm) {
+      const fx = f.x + f.w / 2, dx = hx - fx;
+      if (Math.abs(dx) < 460) { // le cavalier noir charge vers le héros
+        const nx = f.x + Math.sign(dx) * 1.3, gy = surf17(nx + f.w / 2); if (Math.abs(gy - (f.y + f.h + 24)) < 4) { f.x = nx; f.d = Math.sign(dx) || f.d; f.min = Math.min(f.min, f.x - 10); f.max = Math.max(f.max, f.x + f.w + 10); }
+        if (--f.sc <= 0) { f.sc = 110 + Math.floor(rnd() * 90); const dir = Math.sign(dx) || -1; D.spears.push({ x:fx + dir * 20, y:f.y + f.h * .45, vx:dir * 5.2, life:160 }); sfx('fireball'); }
+      }
+    }
+    for (const S of D.spears) { // les lances de feu : une parole de vie ou une boule de feu les brise
+      S.x += S.vx; S.life--; const box = { x:S.x - 16, y:S.y - 5, w:32, h:10 };
+      for (const q of words) if (q.life > 0 && hit(q, box)) { q.life = q.angel ? q.life : 0; S.life = 0; spawnFire(S.x, S.y, 8, true); }
+      for (const b of balls) if (b.life > 0 && hit({ x:b.x - 9, y:b.y - 9, w:18, h:18 }, box)) { b.life = 0; S.life = 0; spawnFire(S.x, S.y, 8, true); }
+      if (S.life > 0 && p.inv <= 0 && !p.ride && hit(p, box)) { S.life = 0; die(); return; }
+    }
+    D.spears = D.spears.filter(S => S.life > 0);
   }
   if (K === 'coeur') {
     if (t === 40 && !D.told.in) { D.told.in = true; say(hx + 230, p.y - 60, 'Tu entres dans le cœur…', '#ffd0dc', true); }
@@ -8944,6 +8960,7 @@ function lot18Back() {
 }
 function lot18Draw() {
   const K = k18(); if (!K) return; const D = x17, t = Date.now();
+  if (K === 'bataille') for (const S of D.spears) { const X = S.x - cam; if (X < -40 || X > 840) continue; const d = Math.sign(S.vx); ctx.strokeStyle = '#3a1a10'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X - d * 22, S.y); ctx.lineTo(X + d * 8, S.y); ctx.stroke(); const g = ctx.createRadialGradient(X + d * 10, S.y, 1, X + d * 10, S.y, 12); g.addColorStop(0, 'rgba(255,230,140,1)'); g.addColorStop(.5, 'rgba(255,90,20,.8)'); g.addColorStop(1, 'rgba(255,40,0,0)'); ctx.fillStyle = g; ctx.fillRect(X + d * 10 - 12, S.y - 12, 24, 24); }
   if (K === 'bataille') for (const f of foes) if (f.bh && !f.dead) { const X = f.x + f.w / 2 - cam; if (X < -90 || X > 890) continue; ctx.save(); ctx.translate(X, f.y + f.h + 24); ctx.scale(.8, .8); drawMountShape('blackhorse', 0, 0, f.d < 0 ? -1 : 1, levelT * .35 + f.x * .01, true); ctx.restore(); }
   if (K === 'ecrans') {
     for (const k of D.kids) kid18(k);
