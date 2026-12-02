@@ -9800,6 +9800,7 @@ const ART = (() => {
     const hem = o.pants ? -B * .42 : o.short ? -B * .3 : -3, hw = o.pants ? B * .48 : o.short ? B * .5 : B * .62;
     const st = o.step || 0, lift = o.jump ? -4 : 0;
     let g = `<ellipse cx="0" cy="2" rx="${hw * .62}" ry="4.5" fill="#000" opacity="${o.jump ? .1 : .22}" filter="url(#bl)"/>`;
+    if (o.xBack) g += o.xBack(K, B, r, hc, sw);
     if (o.backHair) g += `<g transform="translate(${B * .02} ${hc}) scale(${r / 10})">${P(o.backHair, o.hairC)}</g>`;
     // bras arrière (balancement à la marche)
     const bs = -(o.swing || 0) * B * .1;
@@ -9820,6 +9821,8 @@ const ART = (() => {
     if (o.mantle) g += P(`M${-sw / 2 - 1} ${-B + 4} Q${-sw * .2} ${-B * .55} ${-hw / 2 + 2} ${hem - B * .1} L${-hw * .1} ${hem - B * .05} Q${sw * .05} ${-B * .5} ${sw * .15} ${-B + 2}Z`, o.mantle);
     if (o.sash) { g += P(`M${-sw * .4} ${-B + 4} Q0 ${-B * .7} ${sw * .48} ${-B * .5} L${sw * .4} ${-B * .43} Q${-sw * .1} ${-B * .62} ${-sw * .5} ${-B + 9}Z`, o.sash);
       g += P(`M${-sw * .62} ${-B * .5} Q0 ${-B * .46} ${sw * .64} ${-B * .52} L${sw * .66} ${-B * .43} Q0 ${-B * .37} ${-sw * .64} ${-B * .41}Z`, o.sash); }
+    if (o.belt) g += P(`M${-sw * .6} ${-B * .5} Q0 ${-B * .46} ${sw * .62} ${-B * .52} L${sw * .63} ${-B * .45} Q0 ${-B * .39} ${-sw * .62} ${-B * .43}Z`, o.belt);
+    if (o.xBody) g += o.xBody(K, B, r, hc, sw, hem, col);
     // bras avant
     const sx = sw * .3, sy = -B + 5, w = B * .1 + 2; let hxp, hyp;
     if (o.arm === 'reach') { hxp = sw * .55 + B * .42; hyp = -B * .8; }
@@ -9838,10 +9841,11 @@ const ART = (() => {
     f += L('M9.6 .6 Q10.9 2.2 9.5 2.9', dk(norm(o.skin), .35), 1.4);
     if (!o.beard) f += L('M4.4 5.6 Q6.2 7.2 8 5.6', '#6a2a22', 1.6);
     if (o.cheek) f += `<ellipse cx="5.5" cy="3.6" rx="1.8" ry="1" fill="#ff7a7a" opacity=".35"/>`;
-    if (o.topHair) f += P(o.topHair, o.hairC); if (o.beard) f += P(o.beard, o.hairC);
+    if (o.topHair) f += P(o.topHair, o.hairC); if (o.beard) f += P(o.beard, o.beardC || o.hairC); if (o.xHead) f += o.xHead(K);
     g += `<g transform="translate(${B * .02} ${hc}) scale(${r / 10})">${f}</g>`;
     if (o.halo) g = `<circle cx="${B * .02}" cy="${hc - r * .1}" r="${r * 1.55}" fill="url(#halog)"/><circle cx="${B * .02}" cy="${hc - r * .1}" r="${r * 1.3}" fill="none" stroke="#ffd54a" stroke-width="3.4" vector-effect="non-scaling-stroke"/>` + g;
     if (o.arm !== 'up') g += A;
+    if (o.xHand && o.arm !== 'reach') g += o.xHand(K, hxp, hyp, B);
     K.defs.push('<radialGradient id="halog"><stop offset=".45" stop-color="#ffe680" stop-opacity=".7"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></radialGradient>');
     const Wd = B * 1.05 + r * .7, top = B + r * 2.6 + 6;
     return { K, body:g, vb:[-Wd, -top, Wd * 2, top + 9], ht:B + r * 1.9 };
@@ -9910,6 +9914,73 @@ const ART = (() => {
     if (!c.fem && seed % 3 === 0) o.beard = 'M-3.6 4 Q-3 11 3 11.2 Q8.8 10.6 9.4 4 Q6 6.8 2.6 6.6 Q-.6 6.6 -3.6 4Z';
     return o;
   }
+  // ---------- les 14 serviteurs (et tout personnage décrit à l'ancienne) en cartoon ----------
+  const HAIR = {
+    long:{ top:'M-10.2 2 Q-11 -11.5 1 -11.6 Q10.6 -11.2 10 -2 Q6.5 -7.6 0 -6.4 Q-5 -5.6 -6 3.5Z', back:'M-9 -3 Q-12.5 10 -8 19 L2 17 Q-1 9 3 3Z' },
+    longW:{ top:'M-10.4 3 Q-11.4 -12 1 -12 Q11 -11.6 10.6 -1 Q7 -7.6 0 -7 Q-5.6 -6.4 -6.4 4Z', back:'M-10 -2 Q-14 8 -11 16 Q-13 20 -8 23 L1 21 Q-3 12 2 4Z' },
+    curly:{ top:'M-10 2 Q-11.6 -6 -7 -10 Q-4 -13.4 0 -11.4 Q4 -13.6 7 -10.6 Q10.6 -8.6 10 -3 Q6.6 -7 1 -6.6 Q-5 -6 -6.4 3Z' },
+    bald:{ top:'M-10 3 Q-10.6 -7 -5 -9.4 L-4 -6.6 Q-7 -3.6 -6.4 3.5Z' },
+    braids:{ top:'M-10.4 3 Q-11.4 -12 1 -12 Q11 -11.6 10.6 -1 Q7 -7.6 0 -7 Q-5.6 -6.4 -6.4 4Z', back:'M-10 -2 Q-13 10 -10 24 L-6 24 L-6 6 L-3 24 L1 24 Q-2 12 2 4Z' },
+    short:{ top:'M-10 3 Q-11 -10 1 -11 Q10 -11 10.4 -3 Q7 -7 1 -6.6 Q-5 -6.2 -6 3.5Z' },
+  };
+  const BEARD = { true:'M-4.5 3.5 Q-3.5 12.5 3 12.6 Q9.6 11.6 9.8 3 Q6 7.2 2.4 7 Q-1.6 7 -4.5 3.5Z', long:'M-4.5 3.5 Q-4.5 17 3 18.5 Q10.5 16 9.8 3 Q6 7.2 2.4 7 Q-1.6 7 -4.5 3.5Z', short:'M-3.6 4 Q-3 10 3 10.4 Q8.8 10 9.4 4 Q6 6.8 2.6 6.6 Q-.6 6.6 -3.6 4Z' };
+  const VEIL = { top:'M-11.6 4 Q-12.4 -13 1 -12.6 Q11.6 -12.4 11.4 -2 L8.6 -2.4 Q6.6 -8 0 -8 Q-6.2 -7.6 -7 4Z', back:'M-11.6 2 Q-13 13 -10 21 L-2 20 Q-6 12 -6.5 4Z' };
+  const heroCache = new WeakMap();
+  function heroLook(c) {
+    let o = heroCache.get(c); if (o) return o;
+    o = { skin:c.skin || '#c68e61', shoe:c.kicks || c.shoe || '#5a3a22', hairC:c.hair || '#2a1a10', brow:c.hair || '#2a1a10', halo:!!c.halo, cheek:!!c.fem };
+    if (c.pants) { o.top = c.jacket || c.top || '#888888'; o.pants = c.pants; } else { o.robe = c.robe || c.top || '#888888'; if (c.belt) o.belt = c.belt; }
+    if (c.sash) o.sash = c.sash;
+    const hs = c.veil ? null : (c.hairStyle || (c.fem ? 'longW' : 'short'));
+    if (c.veil) { o.topHair = VEIL.top; o.backHair = VEIL.back; o.hairC = c.veil; }
+    else if (HAIR[hs]) { o.topHair = HAIR[hs].top; if (HAIR[hs].back) o.backHair = HAIR[hs].back; }
+    if (c.beard) { o.beard = BEARD[c.beard] || BEARD.true; if (c.beardSolid) o.beardC = c.beardSolid; }
+    if (c.name === 'Jésus') { Object.assign(o, JESUS); delete o.belt; if (c.sash) o.sash = c.sash; } // Jésus garde son dessin, plus les tenues gagnées
+    // ce qui se porte dans le dos
+    const back = [];
+    if (c.cloak) back.push((K, B, r, hc, sw) => K.P(`M${-sw * .55} ${-B + 2} Q${-sw * 1.15} ${-B * .5} ${-sw * 1.0} -2 L${sw * .1} -2 Q${-sw * .25} ${-B * .5} ${sw * .3} ${-B + 2}Z`, c.cloak));
+    if (c.staff) back.push((K, B, r, hc, sw) => K.L(`M${-sw * .78} 0 L${-sw * .72} ${hc - r * 1.6} Q${-sw * .7} ${hc - r * 2.3} ${-sw * .3} ${hc - r * 2.1}`, '#5a3418', 5) + K.L(`M${-sw * .78} 0 L${-sw * .72} ${hc - r * 1.6} Q${-sw * .7} ${hc - r * 2.3} ${-sw * .3} ${hc - r * 2.1}`, '#9a6a3a', 3));
+    if (c.hoodie) back.push((K, B, r, hc) => K.E(B * .02 - r * .45, hc + r * .35, r * 1.05, r * 1.0, c.top));
+    if (back.length) o.xBack = (K, B, r, hc, sw) => back.map(f => f(K, B, r, hc, sw)).join('');
+    // ce qui se porte sur le corps
+    const body = [];
+    if (c.jacketOpen || c.vest) body.push((K, B, r, hc, sw, hem) => K.P(`M${-sw * .14} ${-B + 3} L${sw * .14} ${-B + 3} L${sw * .1} ${hem} L${-sw * .1} ${hem}Z`, c.top, { w:.6 }));
+    if (c.vest) body.push((K, B, r, hc, sw, hem) => K.P(`M${-sw * .38} ${-B + 6} L${-sw * .06} ${-B * .55} L${-sw * .1} ${-B * .42} L${-sw * .42} ${-B * .44}Z M${sw * .38} ${-B + 6} L${sw * .06} ${-B * .55} L${sw * .1} ${-B * .42} L${sw * .42} ${-B * .44}Z`, c.vest, { w:.7 }));
+    if (c.tie) body.push((K, B, r, hc, sw) => K.P(`M${-sw * .05} ${-B + 4} L${sw * .05} ${-B + 4} L${sw * .08} ${-B * .55} L0 ${-B * .48} L${-sw * .08} ${-B * .55}Z`, c.tie, { w:.6 }));
+    if (c.pocketSq) body.push((K, B, r, hc, sw) => K.P(`M${sw * .2} ${-B * .78} L${sw * .34} ${-B * .78} L${sw * .3} ${-B * .72} L${sw * .24} ${-B * .72}Z`, c.pocketSq, { flat:1, noline:1 }));
+    if (c.camo) body.push((K, B, r, hc, sw, hem) => [[-.2, -.8, .12], [.15, -.65, .1], [-.1, -.5, .09], [.2, -.9, .08]].map(([x, y, s2]) => `<ellipse cx="${x * B}" cy="${y * B}" rx="${s2 * B}" ry="${s2 * B * .6}" fill="#3a4a24" opacity=".8"/>`).join('') + `<ellipse cx="${-.05 * B}" cy="${-.72 * B}" rx="${.07 * B}" ry="${.04 * B}" fill="#8a8a5a" opacity=".8"/>`);
+    if (c.stripes) body.push((K, B, r, hc, sw, hem) => [-.18, 0, .18].map(x => K.L(`M${x * sw} ${-B + 6} L${x * sw * 1.4} ${hem - 3}`, c.stripes, 2.4)).join(''));
+    if (c.leaves) body.push((K, B, r, hc, sw, hem) => [[-.15, -.75], [.18, -.6], [-.2, -.35], [.12, -.2], [0, -.48]].map(([x, y]) => `<ellipse cx="${x * B}" cy="${y * B}" rx="${.07 * B}" ry="${.035 * B}" fill="#2e6a24" transform="rotate(-30 ${x * B} ${y * B})"/>`).join(''));
+    if (c.coins) body.push((K, B, r, hc, sw) => [-.5, -.25, 0, .25, .5].map(x => `<circle cx="${x * sw}" cy="${-B * .46}" r="${B * .03 + .8}" fill="#ffd040" stroke="#a87a10" stroke-width=".8" vector-effect="non-scaling-stroke"/>`).join(''));
+    if (c.mandarin) body.push((K, B, r, hc, sw) => K.P(`M${-sw * .16} ${-B + 1} L${sw * .16} ${-B + 1} L${sw * .14} ${-B + 6} L${-sw * .14} ${-B + 6}Z`, '#e8e0cc', { w:.6 }) + [-.75, -.62, -.49].map(y => `<circle cx="0" cy="${y * B}" r="1.4" fill="#c9a227"/>`).join(''));
+    if (c.kaftan) body.push((K, B, r, hc, sw, hem) => K.L(`M${-sw * .2} ${-B + 3} L0 ${-B * .74} L${sw * .2} ${-B + 3} M0 ${-B * .74} L0 ${hem - 4}`, '#d4a52a', 2));
+    if (c.trim) body.push((K, B, r, hc, sw, hem) => K.L(`M${-B * .28} ${hem - 2} L${B * .3} ${hem - 2}`, c.trim, 2.6));
+    if (c.cross || c.chain) body.push((K, B, r, hc, sw) => K.L(`M${-sw * .16} ${-B + 4} L0 ${-B * .7} L${sw * .16} ${-B + 4}`, '#ffd040', 1.4) + K.P(`M${-1.2} ${-B * .7} L1.2 ${-B * .7} L1.2 ${-B * .7 + 3} L3.4 ${-B * .7 + 3} L3.4 ${-B * .7 + 5.4} L1.2 ${-B * .7 + 5.4} L1.2 ${-B * .7 + 10} L-1.2 ${-B * .7 + 10} L-1.2 ${-B * .7 + 5.4} L-3.4 ${-B * .7 + 5.4} L-3.4 ${-B * .7 + 3} L-1.2 ${-B * .7 + 3}Z`, '#ffd040', { w:.6 }));
+    if (c.dogtag) body.push((K, B, r, hc, sw) => K.L(`M${-sw * .14} ${-B + 4} L0 ${-B * .72} L${sw * .14} ${-B + 4}`, '#c8c8c8', 1.2) + K.P(`M-2.6 ${-B * .72} L2.6 ${-B * .72} L2.6 ${-B * .72 + 6} L-2.6 ${-B * .72 + 6}Z`, '#d8d8d8', { w:.6 }));
+    if (c.print) body.push((K, B, r, hc, sw) => `<text x="0" y="${-B * .62}" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="bold" font-size="${B * .075}" fill="#ffffff">${c.print}</text>`);
+    if (c.gypsy && !c.coins) body.push(() => '');
+    if (body.length) o.xBody = (...a) => body.map(f => f(...a)).join('');
+    // ce qui se porte sur la tête (repère de la tête : rayon 10, visage vers la droite)
+    const head = [];
+    if (c.band) head.push(K => K.P('M-9.8 -6 Q0 -10 9.8 -6 L9.6 -3.4 Q0 -7.4 -9.6 -3.4Z', '#d62020', { w:.7 }));
+    if (c.kufi) head.push(K => K.P('M-9.2 -4.6 L-8.8 -11.4 Q0 -14.6 8.8 -11.4 L9.2 -4.6 Q0 -7.6 -9.2 -4.6Z', c.kufi, { w:.8 }) + K.L('M-8.6 -8 Q0 -11 8.6 -8', '#d4a52a', 1.2));
+    if (c.beanie) head.push(K => K.P('M-10.4 -1 Q-11.4 -15 0 -15.4 Q11.4 -15 10.4 -1 Q0 -4.4 -10.4 -1Z', c.beanie, { w:.8 }) + K.P('M-10.6 -2.6 Q0 -6.6 10.6 -2.6 L10.6 .4 Q0 -3.6 -10.6 .4Z', mix(norm(c.beanie), '#ffffff', .18), { w:.6 }));
+    if (c.hat === 'cap') head.push(K => K.P('M-9.8 -3 Q-10.2 -14 0 -14 Q9.8 -13.6 9.8 -3Z', '#d62020', { w:.8 }) + K.P('M6 -4.6 Q14 -5.8 17.6 -3 Q12 -1.6 6 -2.4Z', '#a81818', { w:.7 }));
+    if (c.hat === 'helmet') head.push(K => K.P('M-11.4 0 Q-12.4 -16 0 -16.2 Q12.4 -16 11.4 0 Q0 -3.4 -11.4 0Z', '#4f5e32', { w:.9 }) + K.L('M-6 0 Q-4 8 2 9', '#2a2016', 1.2));
+    if (c.crown) head.push(K => K.P('M-7.4 -9 L-7.4 -17 L-3.6 -12.6 L0 -18.4 L3.6 -12.6 L7.4 -17 L7.4 -9Z', '#ffd040', { w:.8 }) + '<circle cx="0" cy="-12" r="1.3" fill="#e0203a"/>');
+    if (c.shades) head.push(K => K.P('M.8 -2.8 L5.2 -2.8 L4.8 1.2 L1.2 1.2Z M6.2 -2.8 L10 -2.8 L9.6 .8 L6.6 .8Z', '#111111', { flat:1, w:.6 }) + K.L('M5.2 -2 L6.2 -2', '#111111', 1.2));
+    if (c.hoops) head.push(K => '<circle cx="-6" cy="5.6" r="2.2" fill="none" stroke="#ffd040" stroke-width="1.6" vector-effect="non-scaling-stroke"/>');
+    if (c.flower) head.push(K => [0, 1.26, 2.52, 3.78, 5.04].map(a => `<circle cx="${-7 + Math.cos(a) * 2.2}" cy="${-8 + Math.sin(a) * 2.2}" r="1.6" fill="#ff8ab0"/>`).join('') + '<circle cx="-7" cy="-8" r="1.1" fill="#ffd040"/>');
+    if (head.length) o.xHead = K => head.map(f => f(K)).join('');
+    // ce qui se tient dans la main
+    const hand = [];
+    if (c.harp) hand.push((K, x, y) => K.P(`M${x + 2} ${y + 6} L${x + 2} ${y - 14} Q${x + 14} ${y - 12} ${x + 12} ${y + 6}Z`, '#d4a52a', { w:.8 }) + K.L(`M${x + 5} ${y - 11} L${x + 5} ${y + 5} M${x + 8} ${y - 10} L${x + 8} ${y + 5}`, '#fff6d0', .8));
+    if (c.mic) hand.push((K, x, y) => K.L(`M${x + 1} ${y + 2} L${x + 4} ${y - 8}`, '#222', 2.4) + K.E(x + 4.6, y - 10, 2.6, 2.6, '#555'));
+    if (c.book || c.bible) hand.push((K, x, y) => K.P(`M${x - 2} ${y - 6} L${x + 9} ${y - 6} L${x + 9} ${y + 6} L${x - 2} ${y + 6}Z`, c.bible ? '#1a1a2a' : '#7a3a1a', { w:.8 }) + (c.bible ? K.L(`M${x + 3.5} ${y - 3} L${x + 3.5} ${y + 3} M${x + 1.5} ${y - 1} L${x + 5.5} ${y - 1}`, '#ffd040', 1) : ''));
+    if (c.wheat) hand.push((K, x, y) => [-4, 0, 4].map(d => K.L(`M${x} ${y + 4} L${x + d} ${y - 14}`, '#c8a040', 1.2) + `<ellipse cx="${x + d}" cy="${y - 16}" rx="1.6" ry="4" fill="#e8c050"/>`).join(''));
+    if (hand.length) o.xHand = (K, x, y, B) => hand.map(f => f(K, x, y, B)).join('');
+    heroCache.set(c, o); return o;
+  }
   const looks = new WeakMap(); let nid = 1;
   const idOf = c => { let i = looks.get(c); if (!i) { i = nid++; looks.set(c, i); } return i; };
   const fr = () => Math.floor(levelT / 7) % 4; // 4 temps de marche
@@ -9923,7 +9994,8 @@ const ART = (() => {
     if (p.inv > 0 && Math.floor(p.inv / 4) % 2 && p.inv < 110) return;
     const S = STY[mode], moving = Math.abs(p.vx) > .4 && !p.air;
     let pose = 'idle', step = 0; if (p.punch > 0) pose = 'reach'; else if (lift) pose = 'idle'; else if (p.air) pose = 'jump'; else if (moving) { step = [1, 0, -1, 0][fr()]; pose = 'w' + step; }
-    const s = sprite(mode + '|hero|' + pose, () => person(S, Object.assign({}, JESUS, { arm:pose === 'reach' ? 'reach' : pose === 'jump' ? 'up' : 'down', step, swing:step, jump:pose === 'jump' })));
+    const c = typeof withOutfit === 'function' ? withOutfit(hero()) : hero(), look = heroLook(c); // avec les tenues gagnées (couronnes)
+    const s = sprite(mode + '|hero' + idOf(c) + '|' + pose, () => person(S, Object.assign({}, look, { arm:pose === 'reach' ? 'reach' : pose === 'jump' ? 'up' : 'down', step, swing:step, jump:pose === 'jump' })));
     blit(s, p.x + p.w / 2 - cam, p.y + p.h - (lift || 0), p.h * 1.12, p.face, 0);
   }
   let frame = [];
@@ -9954,7 +10026,13 @@ const ART = (() => {
   }
   const hero3D = () => !(typeof L1C === 'function' && L1C()) && !!(p.mount || p.ride > 0 || (x17 && x17.k === 'samar' && x17.man && x17.man.carry)); // hors dessin : à cheval, en char ou portant le blessé, la 3D garde le héros
   const on = () => gameMode === 'plat';
-  return { on, draw2D, grab, hero3D };
+  function drawLook(c, X, Y, Ht, face, pose) { // pose : 'idle', 'walk', 'jump', 'reach'
+    const S = STY[mode], look = heroLook(c); let step = 0, ps = pose;
+    if (pose === 'walk') { step = [1, 0, -1, 0][Math.floor(Date.now() / 120) % 4]; ps = 'w' + step; }
+    const s = sprite(mode + '|look' + idOf(c) + '|' + ps, () => person(S, Object.assign({}, look, { arm:pose === 'reach' ? 'reach' : pose === 'jump' ? 'up' : 'down', step, swing:step, jump:pose === 'jump' })));
+    return blit(s, X, Y, Ht, face, 0);
+  }
+  return { on, draw2D, grab, hero3D, drawLook, heroLook };
 })();
 // cacher les personnages 3D remplacés
 { const s0 = g3SyncAll; g3SyncAll = function () { s0(); if (!ART.on()) return;
@@ -10901,6 +10979,14 @@ const SUF = (() => {
 { const b0 = buildLevel; buildLevel = function (n) { const r = b0.apply(this, arguments); try { SUF.build(n); } catch (e) { console.error(e); } return r; }; }
 { const u0 = update; update = function () { u0(); if (state === 'play' && gameMode === 'plat') SUF.update(); }; }
 
+// ================== Lot 28 : tous les serviteurs en cartoon, partout (écran de choix, 2e joueur, paraboles…) ==================
+{ const d0 = drawHeroP; drawHeroP = function (c, x, y, f, a, punch) {
+  if (typeof ART === 'undefined' || !ART.drawLook || !c) return d0.apply(this, arguments);
+  if (typeof withOutfit === 'function') c = withOutfit(c);
+  const pose = punch ? 'reach' : a && a.air ? 'jump' : a && a.k >= 0 ? 'walk' : 'idle';
+  try { if (ART.drawLook(c, x + 18 - cam, y + 60, 60 * 1.12, f || 1, pose)) return; } catch (e) { console.error(e); }
+  return d0.apply(this, arguments); // l'image n'est pas encore prête : l'ancien dessin, juste pour cette image
+}; }
 buildLevel(0); placePlayer(); loop();
 </script>
 </body>
