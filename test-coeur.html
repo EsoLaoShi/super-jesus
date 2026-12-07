@@ -12316,7 +12316,14 @@ const M3 = (() => {
     { f:'Forteresse de l\'Avidité', sym:'$', W:6, H:6, hp:280, every:480, sold:12, fogs:5, obs:3 },
     { f:'Forteresse de la Peur', sym:'!', W:7, H:7, hp:460, every:400, sold:14, fogs:7, obs:5 },
     { f:'Forteresse de l\'Orgueil', sym:'♛', W:8, H:8, hp:520, every:350, sold:16, fogs:9, obs:7 },
+    /* nouveaux niveaux choisis le 7 déc. 2026 (planche n° 4, 7, 10, 11) : chacun a UNE règle à lui */
+    { f:'Forteresse de la Colère', sym:'♨', W:8, H:8, hp:560, every:360, sold:16, fogs:6, obs:3, rule:'braise', spread:480 },
+    { f:'Forteresse de la Honte', sym:'⊘', W:8, H:8, hp:420, every:350, sold:16, fogs:5, obs:3, rule:'captifs' },
+    { f:'Forteresse de l\'Idolâtrie', sym:'♜', W:8, H:8, hp:520, every:340, sold:16, fogs:6, obs:2, rule:'idoles' },
+    { f:'Trône de l\'Accusateur', sym:'☠', W:8, H:8, hp:700, every:330, sold:18, fogs:6, obs:2, rule:'geant' },
   ];
+  const RULE_MSG = { braise:['Les braises de la colère s\'étendent !', 'Relie des Chantres 🎵 à côté pour les éteindre'], captifs:['Fais descendre les captifs jusqu\'en bas', 'Tant qu\'il en reste, tes coups comptent moitié'],
+    idoles:['Chaque idole protège la forteresse', 'Relie 3 serviteurs à côté d\'une idole : 3 fois, elle tombe'], geant:['L\'Accusateur marche sur le plateau', 'Finis une chaîne à côté de son point qui brille !'] };
   const FOES = [
     { k:'fleches', n:'Flèches enflammées', ic:'🏹', d:'Tue des soldats', w:35 },
     { k:'mensonge', n:'Mensonges', ic:'💬', d:'Bloque des cases', w:20 },
@@ -12410,9 +12417,65 @@ const M3 = (() => {
     let i = 0; for (let n = 0; n < L.fogs; n++) { const [c, r] = all[i++]; G.cell[r][c].fog = 1; } // les alliés cachés
     for (let n = 0; n < L.obs; n++) { const [c, r] = all[i++]; const C = G.cell[r][c]; C.p = null; C.ob = { k:n % 4 === 3 ? 'demon' : 'pensee', hp:n % 4 === 3 ? 2 : 1, lie:LIES[rnd(LIES.length)] }; }
     G.msg = { t:'Relie du doigt 3 serviteurs pareils ou plus', t2:'6 = David · 9 = Élie · 12 = Moïse', life:330 };
+    ruleSetup(L);
     for (const k in SPR) delete SPR[k]; clearInputs(); sfx('ok'); go('cmatch'); }
-  function kindAt(c, r) { const C = inMask(c, r) && G.cell[r][c]; return C && C.p && !C.ob && !C.fog ? C.p.k : null; }
-  const movable = (c, r) => { const C = inMask(c, r) && G.cell[r][c]; return C && C.p && !C.ob && !C.fog && !C.ch; };
+  function kindAt(c, r) { const C = inMask(c, r) && G.cell[r][c]; return C && C.p && !C.ob && !C.fog && !C.fire && !C.boss && !C.p.cap ? C.p.k : null; }
+  const movable = (c, r) => { const C = inMask(c, r) && G.cell[r][c]; return C && C.p && !C.ob && !C.fog && !C.ch && !C.fire && !C.boss && !C.p.cap; };
+  const FIXD = C => C.ob || C.fog || C.ch || C.fire || C.boss; /* cases qui ne tombent pas */
+  // ---------- les règles des nouveaux niveaux ----------
+  function ruleSetup(L) { const rule = L.rule; if (!rule) return; G.rule = rule; G.msg = { t:RULE_MSG[rule][0], t2:RULE_MSG[rule][1], life:420 };
+    const wipe = C => { C.fog = 0; C.ob = null; C.ch = 0; };
+    if (rule === 'braise') { G.fireT = L.spread; for (const [c, r] of [[3, 3], [4, 3], [3, 4]]) { const C = G.cell[r][c]; wipe(C); if (!C.p) C.p = newPiece(); C.fire = 1; } }
+    if (rule === 'captifs') { for (const c of [0, 1, 3, 4, 6, 7]) { const C = G.cell[0][c]; wipe(C); C.p = newPiece(); C.p.cap = true; } }
+    if (rule === 'idoles') { for (const [c, r] of [[1, 2], [6, 2], [2, 5], [5, 5]]) { const C = G.cell[r][c]; wipe(C); C.p = null; C.ob = { k:'idole', hp:3 }; } }
+    if (rule === 'geant') { G.boss = { c:3, r:2, w:0, wt:150, mt:480, hit:0, px:3, py:2 }; for (const [c, r] of bossCells()) { const C = G.cell[r][c]; wipe(C); C.p = null; C.boss = true; } } }
+  function bossCells() { const B = G.boss; return [[B.c, B.r], [B.c + 1, B.r], [B.c, B.r + 1], [B.c + 1, B.r + 1]]; }
+  const idols = () => { let n = 0; for (const row of G.cell) for (const C of row) if (C && C.ob && C.ob.k === 'idole') n++; return n; };
+  const caps = () => { let n = 0; for (const row of G.cell) for (const C of row) if (C && C.p && C.p.cap) n++; return n; };
+  function hitMult() { let m = 1; if (G.rule === 'captifs' && caps()) m *= .5; if (G.rule === 'idoles') m *= 1 - .2 * idols(); return m; }
+  function spread() { G.fireT = G.L.spread; const fires = [], cand = []; let tot = 0;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const C = G.cell[r][c]; if (!C) continue; tot++; if (C.fire) fires.push([c, r]); }
+    for (const [c, r] of fires) for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = c + dc, y = r + dr; if (movable(x, y) && !G.cell[y][x].p.sp) cand.push([x, y]); }
+    if (!fires.length) { for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (movable(c, r)) cand.push([c, r]); }
+    if (fires.length >= tot * .35 || !cand.length) { G.sold = Math.max(0, G.sold - 2); G.hurt = 30; pop('🔥 ' + tr('La colère brûle') + ' : −2 ' + tr('soldats'), 290, 772, '#ffb070'); checkEnd(); return; }
+    const [c, r] = cand[rnd(cand.length)]; G.cell[r][c].fire = 1; G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); G.sold = Math.max(0, G.sold - 1); G.hurt = 20;
+    pop('🔥 −1 ' + tr('soldat'), cx(c), cy(r) - 14, '#ffb070'); sfx('hurt'); checkEnd(); }
+  function douse(list) { let n = 0; for (const [c, r] of list) { const C = inMask(c, r) && G.cell[r][c]; if (C && C.fire) { C.fire = 0; n++; G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); } } return n; }
+  function freeCaps() { let n = 0; for (let c = 0; c < COLS; c++) { const C = G.cell[ROWS - 1][c]; if (C && C.p && C.p.cap) { C.p = null; n++; G.sold += 2; G.solMax += 2; G.freed++;
+      G.fx.push({ k:'free', x:cx(c), y:cy(ROWS - 1), t:0 }); G.shots.push({ x:cx(c), y:cy(ROWS - 1), tx:200, ty:778, t:0, col:'#fff3c4', army:true }); pop('🕊️ ' + tr('Captif libéré !') + ' +2', cx(c), cy(ROWS - 1) - 14, '#fff3c4'); } }
+    if (n) { sfx('win'); if (!caps()) pop(tr('Tous libres : tes coups comptent plein !'), 200, 420, '#ffe08a'); fall(); G.phase = 'fall'; G.pt = 0; } return n; }
+  function bossMove() { const B = G.boss; const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => B.c + dx >= 0 && B.c + dx + 1 < COLS && B.r + dy >= 0 && B.r + dy + 1 < ROWS);
+    const [dx, dy] = dirs[rnd(dirs.length)], old = bossCells(); for (const [c, r] of old) G.cell[r][c].boss = false; B.c += dx; B.r += dy; let st = 0;
+    for (const [c, r] of bossCells()) { const C = G.cell[r][c]; if (C.p && !C.fog) st++; C.p = null; C.fog = 0; C.ob = null; C.ch = 0; C.fire = 0; C.boss = true; }
+    for (const [c, r] of old) { const C = G.cell[r][c]; if (!C.boss) C.p = null; }
+    if (st) { const k = KINDS.reduce((a, q) => G.res[q] > G.res[a] ? q : a, 'P'), n = Math.min(G.res[k], st); G.res[k] -= n; pop('👹 ' + tr('L\'Accusateur écrase') + ' ' + st + ' ' + tr('serviteurs'), 200, Y0 - 14, '#ff9ab0'); }
+    sfx('hurt'); B.mt = 420; fall(); G.phase = 'fall'; G.pt = 0; }
+  function ruleTick() { if (G.end) return; const idle = G.phase === 'idle' && !G.path.length;
+    if (G.rule === 'braise') { if (G.fireT > 0) G.fireT--; else if (idle) spread(); }
+    if (G.boss) { const B = G.boss; B.px += (B.c - B.px) * .15; B.py += (B.r - B.py) * .15; if (B.hit) B.hit--; if (--B.wt <= 0) { B.w = (B.w + 1 + rnd(3)) % 4; B.wt = 150; } if (B.mt > 0) B.mt--; else if (idle) bossMove(); } }
+  function bossHit(path) { const B = G.boss; if (!B) return; const last = path[path.length - 1], cells = bossCells(), near = q => Math.max(Math.abs(q[0] - last[0]), Math.abs(q[1] - last[1])) === 1;
+    if (!cells.some(near)) return; const weak = near(cells[B.w]), n = Math.round((3 + path.length) * (weak ? 3 : 1)); B.hit = 14;
+    damage(n, cx(last[0]), cy(last[1]), weak ? '#ffe08a' : '#ffb0c8', 0); G.fx.push({ k:'boom', x:X0 + (B.c + 1) * CS, y:Y0 + (B.r + 1) * CS, t:0 });
+    pop(weak ? '⚡ ' + tr('Point faible !') + ' ×3' : '⚔ ' + tr('Coup sur l\'Accusateur'), X0 + (B.c + 1) * CS, Y0 + B.r * CS - 8, weak ? '#ffe08a' : '#ffd0e0'); if (weak) sfx('win'); }
+  function ruleDraw(part) { if (!G.rule) return; const t = G.t;
+    if (!part) { if (G.boss) { const B = G.boss, x = X0 + (B.px + 1) * CS + (B.hit ? Math.sin(B.hit * 2) * 3 : 0), y = Y0 + (B.py + 1) * CS;
+      czGlow(x, y, CS * 1.5, '200,30,60', .45 + .1 * Math.sin(t / 8)); ctx.save(); rrPath(ctx, x - CS + 3, y - CS + 3, CS * 2 - 6, CS * 2 - 6, CS * .4); const g = ctx.createRadialGradient(x, y - CS * .3, 2, x, y, CS * 1.3); g.addColorStop(0, '#5a1424'); g.addColorStop(1, '#1a060c'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(255,120,140,.6)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+      emo('👹', x, y + Math.sin(t / 10) * 2, CS * 1.45); emo('👑', x, y - CS * .9, CS * .5);
+      const [wc, wr] = bossCells()[B.w], wx = X0 + (wc - B.c + B.px) * CS + CS / 2, wy = Y0 + (wr - B.r + B.py) * CS + CS / 2, k = .6 + .4 * Math.sin(t / 5);
+      czGlow(wx, wy, CS * .55, '255,220,110', .5 * k); ring(wx, wy, CS * .3, 'rgba(255,230,140,' + k + ')', 2.5); ring(wx, wy, CS * .42 + 3 * k, 'rgba(255,230,140,' + (k * .5) + ')', 1.5);
+      const s = Math.ceil(B.mt / 60); if (B.mt < 180) txt('👣 ' + s, x, y + CS * 1.05, 10, '#ffb0c0', 'center'); } return; }
+    const bx = 168, by = 86; let ic = '', lab = '';
+    if (G.rule === 'braise') { let n = 0; for (const row of G.cell) for (const C of row) if (C && C.fire) n++; ic = '🔥'; lab = n + ' · ' + Math.ceil(G.fireT / 60) + ' s'; }
+    else if (G.rule === 'captifs') { const n = caps(); ic = '🙈'; lab = n ? n + ' · ÷2' : '✓'; }
+    else if (G.rule === 'idoles') { const n = idols(); ic = '🗿'; lab = n ? '−' + (n * 20) + ' %' : '✓'; }
+    else if (G.rule === 'geant') { ic = '👹'; lab = ''; }
+    if (!ic) return; ctx.beginPath(); ctx.arc(bx, by, 14, 0, TAU); ctx.fillStyle = 'rgba(20,10,30,.9)'; ctx.fill(); ctx.strokeStyle = '#c8902e'; ctx.lineWidth = 1.2; ctx.stroke(); emo(ic, bx, by + 1, 15);
+    if (lab) txt(lab, bx, by + 26, 9.5, '#ffe9b0', 'center', PRM.serif); }
+  function fireTile(x, y) { const h = CS / 2 - 2; ctx.save(); rrPath(ctx, x - h, y - h, h * 2, h * 2, CS * .2); const g = ctx.createLinearGradient(0, y - h, 0, y + h); g.addColorStop(0, 'rgba(255,154,58,.85)'); g.addColorStop(1, 'rgba(168,38,14,.9)'); ctx.fillStyle = g; ctx.fill(); ctx.restore(); czGlow(x, y, CS * .7, '255,140,40', .35 + .1 * Math.sin(G.t / 5 + x)); }
+  function capDraw(k, x, y, s) { ctx.save(); ctx.filter = 'grayscale(1) brightness(.8)'; piece(k, x, y, s); ctx.restore(); const h = CS * .42; ctx.strokeStyle = '#a8a8b8'; ctx.lineWidth = Math.max(1.5, CS * .06);
+    for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(x + i * h * .6, y - h); ctx.lineTo(x + i * h * .6, y + h); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(x - h, y - h); ctx.lineTo(x + h, y - h); ctx.stroke(); }
+  function idolDraw(O, x, y) { const h = CS / 2 - 2; ctx.save(); ctx.translate(x, y); rrPath(ctx, -h, -h, h * 2, h * 2, CS * .2); const g = ctx.createLinearGradient(0, -h, 0, h); g.addColorStop(0, O.hit ? '#d8d0c0' : '#8a8070'); g.addColorStop(1, '#3a342a'); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+    czGlow(x, y - CS * .1, CS * .55, '255,200,90', .15); emo('🗿', x, y - CS * .06, CS * .62); for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x - CS * .2 + i * CS * .2, y + CS * .36, CS * .07, 0, TAU); ctx.fillStyle = i < O.hp ? '#ffd36a' : 'rgba(255,255,255,.2)'; ctx.fill(); } }
   // ---------- relier du doigt (demande du 7 déc. 2026) : des cases qui se touchent, sans sauter, diagonales comprises ----------
   const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
   const adj = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) === 1;
@@ -12439,7 +12502,7 @@ const M3 = (() => {
   function charge(g) { const tot = KINDS.reduce((a, k) => a + (g[k] || 0), 0);
     for (const H of HER) { const was = G.hc[H.k]; G.hc[H.k] = Math.min(H.need, was + (H.from === '*' ? tot : (g[H.from] || 0) + (g.A || 0) / 2));
       if (was < H.need && G.hc[H.k] >= H.need) { pop(H.ic + ' ' + tr(H.n) + ' ' + tr('est prêt !'), RX(HER.indexOf(H)), 538, '#ffe08a'); sfx('ok'); } } }
-  function clearCells(list) { G.clear = []; for (const [c, r] of list) { const C = G.cell[r][c]; if (!C || !C.p || C.ob) continue; C.ch = 0; G.clear.push({ c, r, k:C.p.k }); C.p = null; } G.phase = 'clear'; G.pt = 0; }
+  function clearCells(list) { G.clear = []; for (const [c, r] of list) { const C = G.cell[r][c]; if (!C || !C.p || C.ob || C.p.cap || C.boss) continue; C.ch = 0; C.fire = 0; G.clear.push({ c, r, k:C.p.k }); C.p = null; } G.phase = 'clear'; G.pt = 0; }
   function useHero(i) { const H = HER[i]; if (!H || G.end) return;
     if (G.hc[H.k] < H.need) { G.msg = { t:H.ic + ' ' + tr(H.n) + ' — ' + tr(H.p), t2:tr(H.d) + ' · ' + (H.from === '*' ? tr('se charge avec tous les serviteurs') : tr('se charge avec les') + ' ' + tr(INFO[H.from].n + 's')), life:200 }; sfx('blip'); return; }
     if (G.phase !== 'idle' || G.path.length) return; G.hc[H.k] = 0; G.quiet = true; const hx = RX(i); G.fx.push({ k:'hero', h:H.k, x:hx, t:0 }); pop(H.ic + ' ' + tr(H.p) + ' !', 200, 470, '#ffe08a'); sfx('bless');
@@ -12449,13 +12512,13 @@ const M3 = (() => {
     else if (H.k === 'jacques') { damage(40 + G.lv * 12, hx, 572, '#bfe6ff', 0); G.fx.push({ k:'bolt', t:0 }); }
     else if (H.k === 'jean') { const got = G.solMax - G.sold; G.sold = G.solMax; G.shield += 2; pop('+' + got + ' ' + tr('soldats guéris') + ' · 🛡×2', 250, 772, '#c8ffc8'); G.fx.push({ k:'shield', x:200, y:775, t:0 }); }
     else if (H.k === 'paul') { let n = 6; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const C = G.cell[r][c]; if (C.ch) { C.ch = 0; G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); } if (C.fog && n > 0) { reveal(c, r); n--; } } G.fx.push({ k:'quake', t:0 }); }
-    else if (H.k === 'jesus') { damage(Math.round(G.fort.max * .3), 200, 560, '#fff3c4', 0); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const C = G.cell[r][c]; C.ch = 0; if (C.ob) { C.ob.hp = 1; hitOb(c, r, 1); } }
+    else if (H.k === 'jesus') { damage(Math.round(G.fort.max * .3), 200, 560, '#fff3c4', 0); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const C = G.cell[r][c]; C.ch = 0; C.fire = 0; if (C.ob) { C.ob.hp = 1; hitOb(c, r, 1); } }
       G.sold = G.solMax; G.foeT += 600; G.fx.push({ k:'flash', t:0 }); G.fx.push({ k:'flash', t:-12 }); if (G.phase === 'idle') { fall(); G.phase = 'fall'; G.pt = 0; } }
     G.quiet = false; }
   function pathEnd() { const P = G.path; G.path = []; if (P.length >= 3 && G.phase === 'idle' && !G.end) resolveChain(P); }
   function resolveChain(path) { const n = path.length, k = G.cell[path[0][1]][path[0][0]].p.k, key = (c, r) => c + ',' + r, last = path[n - 1], made = specFor(n);
     const kill = new Map(); path.forEach(([c, r]) => kill.set(key(c, r), [c, r])); if (made) kill.delete(key(last[0], last[1]));
-    const extra = new Map(), hitCell = (x, y) => { if (!inMask(x, y)) return; const C = G.cell[y][x]; if (C.ob) { hitOb(x, y, 1); return; } if (C.fog) { reveal(x, y); return; } if (C.p && !kill.has(key(x, y)) && !(made && x === last[0] && y === last[1])) extra.set(key(x, y), [x, y]); };
+    const extra = new Map(), hitCell = (x, y) => { if (!inMask(x, y)) return; const C = G.cell[y][x]; if (C.boss) return; if (C.fire) { douse([[x, y]]); return; } if (C.p && C.p.cap) return; if (C.ob) { hitOb(x, y, 1); return; } if (C.fog) { reveal(x, y); return; } if (C.p && !kill.has(key(x, y)) && !(made && x === last[0] && y === last[1])) extra.set(key(x, y), [x, y]); };
     for (const [c, r] of path) { const s = G.cell[r][c].p.sp; if (!s) continue; // un spécial pris dans la chaîne se déclenche
       if (s === 'david') { for (let x = 0; x < COLS; x++) hitCell(x, r); G.fx.push({ k:'beam', y:cy(r), t:0 }); pop('🪨 ' + tr('David') + ' : ' + tr('toute la ligne !'), 200, cy(r) - 16, '#fff3c4'); }
       else if (s === 'elie') { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) hitCell(c + dx, r + dy); G.fx.push({ k:'fire', x:cx(c), y:cy(r), t:0 }); pop('🔥 ' + tr('Élie') + ' : ' + tr('le feu du ciel !'), cx(c), cy(r) - 16, '#ffd08a'); }
@@ -12470,16 +12533,18 @@ const M3 = (() => {
     for (const [x, y] of near.values()) { const C = G.cell[y][x]; if (C.fog) reveal(x, y); if (C.ob) hitOb(x, y, 1); if (C.ch) { C.ch = 0; G.fx.push({ k:'free', x:cx(x), y:cy(y), t:0 }); } }
     G.clear = []; for (const [c, r] of [...kill.values(), ...extra.values()]) { const C = G.cell[r][c]; if (!C || !C.p || C.ob) continue; C.ch = 0; G.clear.push({ c, r, k:C.p.k }); C.p = null; }
     if (made) { const C = G.cell[last[1]][last[0]]; C.p = { k, sp:made.k, oy:0, sc:.3 }; G.fx.push({ k:'free', x:cx(last[0]), y:cy(last[1]), t:0 }); pop('✨ ' + tr(made.nm) + ' !', cx(last[0]), cy(last[1]) - 30, '#ffe08a'); }
+    if (k === 'C' && G.rule === 'braise') { const L = []; for (const [c, r] of path) for (const [dc, dr] of N8) L.push([c + dc, r + dr]); const nd = douse(L); if (nd) pop('🎵 ' + nd + ' ' + tr('braises éteintes'), cx(last[0]), cy(last[1]) - 30, '#e0d0ff'); }
+    bossHit(path);
     sfx('bless'); G.phase = 'clear'; G.pt = 0; G.chains++; return true; }
   function reveal(c, r) { const C = G.cell[r][c]; if (!C.fog) return; C.fog = 0; const k = C.p ? C.p.k : 'P'; G.sold++; G.solMax++; G.freed++; G.res[k]++;
     if (!G.quiet) pop('+1 allié', cx(c), cy(r) - 14, INFO[k].rim[0]); G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); G.shots.push({ x:cx(c), y:cy(r), tx:200, ty:778, t:0, col:INFO[k].rim[1], army:true }); }
-  function hitOb(c, r, n) { const C = G.cell[r][c]; if (!C.ob) return; C.ob.hp -= n; C.ob.hit = 10; if (C.ob.hp <= 0) { G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); if (!G.quiet) pop(C.ob.k === 'demon' ? 'Démon chassé !' : 'Pensée renversée', cx(c), cy(r) - 14, '#e8d0ff'); C.ob = null; C.p = null; } }
+  function hitOb(c, r, n) { const C = G.cell[r][c]; if (!C.ob) return; C.ob.hp -= n; C.ob.hit = 10; if (C.ob.hp <= 0) { G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); if (C.ob.k === 'idole') { G.fx.push({ k:'boom', x:cx(c), y:cy(r), t:0 }); pop('🗿 ' + tr('Idole renversée !'), cx(c), cy(r) - 14, '#ffe08a'); sfx('win'); } else if (!G.quiet) pop(C.ob.k === 'demon' ? 'Démon chassé !' : 'Pensée renversée', cx(c), cy(r) - 14, '#e8d0ff'); C.ob = null; C.p = null; } }
   function damage(n, x, y, col, delay) { G.shots.push({ x, y, tx:FX, ty:FY - 10, t:-(delay || 0), col, n:Math.max(1, Math.round(n)) }); }
   function pop(t, x, y, col) { for (let i = 0; i < 4; i++) if (G.pops.some(q => q.life > 40 && Math.abs(q.x - x) < 90 && Math.abs(q.y - y) < 14)) y -= 16; G.pops.push({ t, x, y, col, life:80 }); }
   // ---------- gravité ----------
   function fall() { let moved = false;
-    for (let c = 0; c < COLS; c++) { let r = ROWS - 1; while (r >= 0) { if (!inMask(c, r) || G.cell[r][c].ob || G.cell[r][c].fog || G.cell[r][c].ch) { r--; continue; }
-        let top = r; while (top - 1 >= 0 && inMask(c, top - 1) && !G.cell[top - 1][c].ob && !G.cell[top - 1][c].fog && !G.cell[top - 1][c].ch) top--;
+    for (let c = 0; c < COLS; c++) { let r = ROWS - 1; while (r >= 0) { if (!inMask(c, r) || FIXD(G.cell[r][c])) { r--; continue; }
+        let top = r; while (top - 1 >= 0 && inMask(c, top - 1) && !FIXD(G.cell[top - 1][c])) top--;
         const open = top === 0 || !inMask(c, top - 1);
         const ps = []; for (let y = r; y >= top; y--) if (G.cell[y][c].p) ps.push({ p:G.cell[y][c].p, y });
         for (let y = r, i = 0; y >= top; y--, i++) { const C = G.cell[y][c]; if (i < ps.length) { const q = ps[i]; C.p = q.p; if (q.y !== y) { q.p.oy = (q.y - y) * CS; moved = true; } } else { C.p = newPiece(); C.p.oy = open ? -(i - ps.length + 1) * CS - 10 : 0; C.p.sc = open ? 1 : .1; moved = true; } }
@@ -12494,17 +12559,18 @@ const M3 = (() => {
     const kinds = KINDS.filter(k => R[k] >= 3), unity = kinds.length >= 3 ? 1.25 : 1, boost = (1 + G.sold / 80) * unity; let dmg = 0, d = 0;
     KINDS.forEach((k, i) => { if (R[k] > 0) for (let j = 0; j < Math.min(R[k], 6); j++) G.fx.push({ k:'march', kind:k, x:RX(i) + (j - 2.5) * 6, y:RY, t:-(d++) * 2 }); });
     if (R.P) dmg += R.P * 1.2;
-    if (R.A) { dmg += R.A * .6; let n = Math.floor(R.A / 2); for (let r = 0; r < ROWS && n > 0; r++) for (let c = 0; c < COLS && n > 0; c++) if (inMask(c, r) && G.cell[r][c].ob) { G.cell[r][c].ob.hp = 1; hitOb(c, r, 1); n--; } }
+    if (R.A) { dmg += R.A * .6; let n = Math.floor(R.A / 2); for (let r = 0; r < ROWS && n > 0; r++) for (let c = 0; c < COLS && n > 0; c++) if (inMask(c, r) && G.cell[r][c].ob) { if (G.cell[r][c].ob.k === 'idole') continue; G.cell[r][c].ob.hp = 1; hitOb(c, r, 1); n--; } }
     if (R.V) { let n = Math.max(1, Math.floor(R.V / 3)); for (let r = 0; r < ROWS && n > 0; r++) for (let c = 0; c < COLS && n > 0; c++) if (inMask(c, r) && G.cell[r][c].fog) { reveal(c, r); n--; } dmg += R.V * .3; }
     if (R.S) { const h = Math.max(1, Math.floor(R.S / 3)); const got = Math.min(h, Math.max(0, G.solMax - G.sold)); G.sold += got; if (got) pop('+' + got + ' ' + tr('soldats guéris'), 290, 772, '#c8ffc8');
       let n = Math.ceil(R.S / 2); for (let r = 0; r < ROWS && n > 0; r++) for (let c = 0; c < COLS && n > 0; c++) if (inMask(c, r) && G.cell[r][c].ch) { G.cell[r][c].ch = 0; G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); n--; } dmg += R.S * .3; }
-    if (R.C) { G.shield += (R.C >= 3 ? 1 : 0) + Math.floor(R.C / 8); G.foeT += R.C * 14; dmg += R.C * .3; if (R.C >= 3) G.fx.push({ k:'shield', x:200, y:775, t:0 }); }
+    if (R.C) { if (G.rule === 'braise') { const L = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (G.cell[r][c] && G.cell[r][c].fire) L.push([c, r]); douse(L.slice(0, Math.ceil(R.C / 2))); }
+      G.shield += (R.C >= 3 ? 1 : 0) + Math.floor(R.C / 8); G.foeT += R.C * 14; dmg += R.C * .3; if (R.C >= 3) G.fx.push({ k:'shield', x:200, y:775, t:0 }); }
     const AL = allies(); let py = 470; if (AL.all) G.cine = { i:0, t:0, L:[{ all:true, n:'Pentecôte', d:'tout le plateau s\'enflamme : ×1,5' }] }; else if (AL.L.length) G.cine = { i:0, t:0, L:AL.L.map(x => ({ a:x.a, b:x.b, n:x.n, d:x.d })) };
     for (const x of AL.L) { pop('★ ' + tr(x.n) + ' !', 200, py, '#ffe08a'); py += 18;
       if (x.n === 'Percée') { dmg += 18 + G.lv * 8; G.fx.push({ k:'boom', x:FX, y:FY, t:0 }); }
       else if (x.n === 'Restauration') { const got = G.solMax - G.sold; G.sold = G.solMax; if (got) pop('+' + got + ' ' + tr('soldats guéris'), 290, 772, '#c8ffc8'); G.fx.push({ k:'shield', x:200, y:775, t:0 }); }
       else if (x.n === 'Mission') { let n = 5; for (let r = 0; r < ROWS && n > 0; r++) for (let c = 0; c < COLS && n > 0; c++) if (G.cell[r][c].fog) { reveal(c, r); n--; } if (n) { G.sold += n; G.solMax += n; } }
-      else if (x.n === 'Trompettes') { for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (G.cell[r][c].ob) { G.cell[r][c].ob.hp = 1; hitOb(c, r, 1); } } }
+      else if (x.n === 'Trompettes') { for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (G.cell[r][c].ob) { if (G.cell[r][c].ob.k === 'idole') continue; G.cell[r][c].ob.hp = 1; hitOb(c, r, 1); } } }
     if (AL.all) { dmg *= 1.5; pop('🔥 ' + tr('Pentecôte !'), 200, py, '#ffb070'); for (let i = 0; i < 6; i++) G.fx.push({ k:'boom', x:40 + i * 64, y:410, t:-i * 3 }); }
     G.quiet = false; dmg *= boost; damage(dmg, 200, 725, '#f5c45a', 1); G.path = [];
     const top = KINDS.reduce((a, k) => R[k] > R[a] ? k : a, 'P');
@@ -12526,9 +12592,10 @@ const M3 = (() => {
     if (G.cine) { const C = G.cine; C.t++; if (C.t === 30) sfx(C.L[C.i].all ? 'flame' : 'win'); if (C.t >= CINE_T) { C.i++; C.t = 0; if (C.i >= C.L.length) G.cine = null; } return; } // le jeu s'arrête pendant la scène d'alliance
     if (G.phase === 'clear') { G.pt += .09; if (G.pt >= 1) { G.clear = []; fall(); G.phase = 'fall'; G.pt = 0; } }
     else if (G.phase === 'fall') { let busy = false; const sp = Math.max(6, CS / 4); for (const row of G.cell) for (const C of row) if (C && C.p) { if (C.p.oy) { C.p.oy = C.p.oy < 0 ? Math.min(0, C.p.oy + sp) : Math.max(0, C.p.oy - sp); busy = true; } if (C.p.sc !== 1) { C.p.sc += (1 - C.p.sc) * .25; if (Math.abs(C.p.sc - 1) < .02) C.p.sc = 1; else busy = true; } }
-      if (!busy) { G.phase = 'idle'; if (!anyMove()) shuffle(); } }
+      if (!busy) { G.phase = 'idle'; if (!(G.rule === 'captifs' && freeCaps()) && !anyMove()) shuffle(); } }
+    ruleTick();
     if (!G.end) { if (G.foeT > 0) G.foeT--; else if ((G.phase === 'idle' && !G.path.length) || G.next.k === 'fleches' || G.next.k === 'accusation' || G.next.k === 'rempart') foeAct(); }
-    for (const s of G.shots) { s.t += .045; if (s.t >= 1 && !s.done) { s.done = true; if (s.n) { G.fort.hp = Math.max(0, G.fort.hp - s.n); G.fort.hit = 12; G.fort.shake = 10; pop('−' + s.n, FX + rnd(30) - 15, 96, '#fff'); checkEnd(); } } }
+    for (const s of G.shots) { s.t += .045; if (s.t >= 1 && !s.done) { s.done = true; if (s.n) { const n2 = Math.max(1, Math.round(s.n * hitMult())); G.fort.hp = Math.max(0, G.fort.hp - n2); G.fort.hit = 12; G.fort.shake = 10; pop('−' + n2, FX + rnd(30) - 15, 96, '#fff'); checkEnd(); } } }
     G.shots = G.shots.filter(s => s.t < 1.15); for (const f of G.fx) f.t++; G.fx = G.fx.filter(f => f.t < 45); for (const p of G.pops) { p.life--; p.y -= .35; } G.pops = G.pops.filter(p => p.life > 0);
     if (G.fort.hit) G.fort.hit--; if (G.fort.shake) G.fort.shake--; if (G.hurt) G.hurt--; if (G.msg) G.msg.life--; if (G.end) G.end.t++;
     for (const row of G.cell) for (const C of row) if (C && C.ob) { if (C.ob.hit) C.ob.hit--; if (C.ob.born) C.ob.born--; }
@@ -12543,16 +12610,16 @@ const M3 = (() => {
     ctx.save(); ctx.beginPath(); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (inMask(c, r)) ctx.rect(X0 + c * CS - 2, Y0 + r * CS - 2, CS + 4, CS + 4); ctx.clip();
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const C = inMask(c, r) && G.cell[r][c]; if (!C) continue;
       if (C.ob) { const x = cx(c), y = cy(r), b = (C.ob.born ? 1 - C.ob.born / 30 : 1) * s0, sh = C.ob.hit ? Math.sin(C.ob.hit) * 2 : 0;
-        if (C.ob.k === 'demon') { czGlow(x, y, 22 * s0, '170,60,200', .4); czSpirit(x + sh, y + 7 * s0, 1.25 * b, G.L.sym, t * 3 + c, !!C.ob.hit); for (let i = 0; i < C.ob.hp; i++) cCirc(x - 4 * s0 + i * 8 * s0, y - 15 * s0, 2.5 * s0, '#ff7ab0', 0); }
+        if (C.ob.k === 'idole') idolDraw(C.ob, x + sh, y); else if (C.ob.k === 'demon') { czGlow(x, y, 22 * s0, '170,60,200', .4); czSpirit(x + sh, y + 7 * s0, 1.25 * b, G.L.sym, t * 3 + c, !!C.ob.hit); for (let i = 0; i < C.ob.hp; i++) cCirc(x - 4 * s0 + i * 8 * s0, y - 15 * s0, 2.5 * s0, '#ff7ab0', 0); }
         else { ctx.save(); ctx.translate(x + sh, y); ctx.scale(b, b); const g = ctx.createRadialGradient(-5, -6, 2, 0, 0, 19); g.addColorStop(0, '#6a3a90'); g.addColorStop(1, '#2a1240'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(-6, 2, 11, 0, TAU); ctx.arc(6, 2, 11, 0, TAU); ctx.arc(0, -6, 12, 0, TAU); ctx.fill();
           ctx.strokeStyle = 'rgba(200,140,255,.6)'; ctx.lineWidth = 1; ctx.stroke(); ctx.font = 'bold 6.4px ' + PRM.serif; ctx.fillStyle = '#ecd8ff'; ctx.textAlign = 'center'; const w = tr(C.ob.lie).split(' '), hh = Math.ceil(w.length / 2); ctx.fillText(w.slice(0, hh).join(' '), 0, -1); ctx.fillText(w.slice(hh).join(' '), 0, 6); ctx.restore(); }
         continue; }
-      if (!C.p) continue; const x = cx(c), y = cy(r) + (C.p.oy || 0); if (y < Y0 - CS) continue;
+      if (!C.p || C.boss) continue; const x = cx(c), y = cy(r) + (C.p.oy || 0); if (y < Y0 - CS) continue; if (C.fire) fireTile(x, y);
       const sel = G.path.some(q => q[0] === c && q[1] === r); const s = s0 * (C.p.sc || 1) * (sel ? 1.12 + .04 * Math.sin(t / 4) : 1);
       if (C.fog) { ctx.save(); const g = ctx.createRadialGradient(x - h * .2, y - h * .3, 1, x, y, h * 1.2); g.addColorStop(0, 'rgba(240,232,250,.98)'); g.addColorStop(1, 'rgba(165,155,195,.98)'); ctx.fillStyle = g; rrPath(ctx, x - h, y - h, h * 2, h * 2, h * .4); ctx.fill();
         ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); txt('?', x, y + CS * .17, CS * .45, '#6a5a8a', 'center', PRM.serif); continue; }
-      if (sel) czGlow(x, y, CS * .75, '255,245,200', .55); if (C.p.sp) { czGlow(x, y, CS * .85, '255,214,110', .45 + .15 * Math.sin(t / 6)); spr(C.p.sp + C.p.k, x, y, s * 1.08); } else piece(C.p.k, x, y, s);
-      if (C.ch) { ctx.save(); ctx.strokeStyle = '#b8b8c8'; ctx.lineWidth = Math.max(1.5, CS * .09); ctx.setLineDash([CS * .12, CS * .08]); ctx.beginPath(); ctx.moveTo(x - h, y - h * .6); ctx.lineTo(x + h, y + h * .6); ctx.moveTo(x + h, y - h * .6); ctx.lineTo(x - h, y + h * .6); ctx.stroke(); ctx.restore(); emo('🔒', x + h * .55, y - h * .55, CS * .32); } }
+      if (sel) czGlow(x, y, CS * .75, '255,245,200', .55); if (C.p.sp) { czGlow(x, y, CS * .85, '255,214,110', .45 + .15 * Math.sin(t / 6)); spr(C.p.sp + C.p.k, x, y, s * 1.08); } else if (C.p.cap) capDraw(C.p.k, x, y, s); else piece(C.p.k, x, y, s);
+      if (C.ch) { ctx.save(); ctx.strokeStyle = '#b8b8c8'; ctx.lineWidth = Math.max(1.5, CS * .09); ctx.setLineDash([CS * .12, CS * .08]); ctx.beginPath(); ctx.moveTo(x - h, y - h * .6); ctx.lineTo(x + h, y + h * .6); ctx.moveTo(x + h, y - h * .6); ctx.lineTo(x - h, y + h * .6); ctx.stroke(); ctx.restore(); emo('🔒', x + h * .55, y - h * .55, CS * .32); } if (C.fire) emo('🔥', x + h * .5, y + h * .45, CS * .36); }
     for (const q of G.clear) { const k = G.pt, x = cx(q.c), y = cy(q.r); ctx.save(); ctx.globalAlpha = 1 - k; piece(q.k, x, y, s0 * (1 + k * .6)); ctx.restore(); czGlow(x, y, CS * (.5 + k * .5), '255,240,200', .6 * (1 - k)); }
     ctx.restore(); }
   function pathDraw() { const P = G.path; if (!P.length) return; const col = INFO[G.pk].rim;
@@ -12700,7 +12767,7 @@ const M3 = (() => {
       ctx.globalAlpha = a * Math.min(1, (t - 38) / 10); txt(tr(it.d), 200, y + 46, 14, '#fff3c4', 'center', PRM.serif);
       if (!it.all) txt(tr(INFO[it.a].n) + ' + ' + tr(INFO[it.b].n), 200, cy0 - 92, 13, '#e8d8ff', 'center', PRM.serif); else txt(tr('Les 5 serviteurs ensemble'), 200, cy0 - 150, 13, '#e8d8ff', 'center', PRM.serif); }
     ctx.restore(); }
-  function draw() { if (!G) return; bake();  ctx.setTransform(2, 0, 0, 2, 0, 0); bg(); board(); pieces(); hint(); pathDraw(); fortress(); enemy(); heroBar(); reserves(); attackBtn(); army(); hud(); effects(); cineDraw(); endScreen(); }
+  function draw() { if (!G) return; bake();  ctx.setTransform(2, 0, 0, 2, 0, 0); bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress(); ruleDraw(1); enemy(); heroBar(); reserves(); attackBtn(); army(); hud(); effects(); cineDraw(); endScreen(); }
   // ---------- commandes : glisser ou toucher ----------
   const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 800]; };
   const cellAt = (X, Y) => { const c = Math.floor((X - X0) / CS), r = Math.floor((Y - Y0) / CS); return inMask(c, r) ? [c, r] : null; };
@@ -12773,6 +12840,13 @@ MODES[1][1] = 'Rassemble les serviteurs, attaque la forteresse';
   ['Percée', 'Breakthrough', 'Avance'], ['Restauration', 'Restoration', 'Restauración'], ['Mission', 'Mission', 'Misión'], ['Trompettes', 'Trumpets', 'Trompetas'], ['Pentecôte !', 'Pentecost!', '¡Pentecostés!'],
   ['Aujourd\'hui le salut est entré dans cette maison', 'Today salvation has come to this house', 'Hoy ha venido la salvación a esta casa'], ['Luc 19:9', 'Luke 19:9', 'Lucas 19:9'],
   ['Garde ton cœur plus que toute autre chose', 'Above all else, guard your heart', 'Sobre toda cosa guardada, guarda tu corazón'], ['Proverbes 4:23', 'Proverbs 4:23', 'Proverbios 4:23'],
+  ['Forteresse de la Colère', 'Fortress of Anger', 'Fortaleza de la Ira'], ['Forteresse de la Honte', 'Fortress of Shame', 'Fortaleza de la Vergüenza'], ['Forteresse de l\'Idolâtrie', 'Fortress of Idolatry', 'Fortaleza de la Idolatría'], ['Trône de l\'Accusateur', 'Throne of the Accuser', 'Trono del Acusador'],
+  ['Les braises de la colère s\'étendent !', 'The embers of anger are spreading!', '¡Las brasas de la ira se extienden!'], ['Relie des Chantres 🎵 à côté pour les éteindre', 'Link Worship singers 🎵 next to them to put them out', 'Une Cantores 🎵 al lado para apagarlas'],
+  ['Fais descendre les captifs jusqu\'en bas', 'Bring the captives down to the bottom', 'Baja a los cautivos hasta abajo'], ['Tant qu\'il en reste, tes coups comptent moitié', 'While any remain, your hits count half', 'Mientras quede alguno, tus golpes valen la mitad'],
+  ['Chaque idole protège la forteresse', 'Each idol protects the fortress', 'Cada ídolo protege la fortaleza'], ['Relie 3 serviteurs à côté d\'une idole : 3 fois, elle tombe', 'Link 3 servants next to an idol: 3 times and it falls', 'Une 3 siervos junto a un ídolo: 3 veces y cae'],
+  ['L\'Accusateur marche sur le plateau', 'The Accuser walks across the board', 'El Acusador camina por el tablero'], ['Finis une chaîne à côté de son point qui brille !', 'End a chain next to his glowing weak spot!', '¡Termina una cadena junto a su punto brillante!'],
+  ['La colère brûle', 'Anger burns', 'La ira quema'], ['soldat', 'soldier', 'soldado'], ['Captif libéré !', 'Captive freed!', '¡Cautivo liberado!'], ['Tous libres : tes coups comptent plein !', 'All free: your hits count in full!', '¡Todos libres: tus golpes valen completo!'],
+  ['L\'Accusateur écrase', 'The Accuser crushes', 'El Acusador aplasta'], ['serviteurs', 'servants', 'siervos'], ['Point faible !', 'Weak spot!', '¡Punto débil!'], ['Coup sur l\'Accusateur', 'Hit on the Accuser', 'Golpe al Acusador'], ['braises éteintes', 'embers put out', 'brasas apagadas'], ['Idole renversée !', 'Idol toppled!', '¡Ídolo derribado!'],
   ['Tourne ton téléphone à la verticale pour ce mode', 'Turn your phone upright for this mode', 'Pon el teléfono en vertical para este modo']];
   for (const [fr, en, es] of T39) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
 
