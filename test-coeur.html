@@ -60,6 +60,8 @@
   }
   /* plus de bouton ▲ sur téléphone (demande du 3 déc. 2026) : on saute en poussant le joystick vers le haut */
   .pad .jump, .pad .acts .jump { display:none !important; }
+  /* pas de boutons de combat sur les menus (choix du serviteur, choix du mode…) : demande du 7 déc. 2026 */
+  body:not(.playing) .pad { display:none !important; }
 </style>
 <style>
   /* ----- Lot 12 : plein écran, joystick, boutons discrets posés sur le jeu ----- */
