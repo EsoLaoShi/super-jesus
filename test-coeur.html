@@ -12322,6 +12322,45 @@ const M3 = (() => {
     { f:'Forteresse de l\'Idolâtrie', sym:'♜', W:8, H:8, hp:520, every:340, sold:16, fogs:6, obs:2, rule:'idoles' },
     { f:'Trône de l\'Accusateur', sym:'☠', W:8, H:8, hp:700, every:330, sold:18, fogs:6, obs:2, rule:'geant' },
   ];
+
+  /* paroles de vie : à chaque coup qui frappe la forteresse, une parole qui s'oppose à elle (demande du 7 déc. 2026) — [texte, référence] en fr / en / es */
+  const PAROLES = [
+    [ [['Ne vous amassez pas des trésors sur la terre', 'Mt 6.19'], ['Do not store up treasures on earth', 'Mt 6:19'], ['No acumuléis tesoros en la tierra', 'Mt 6:19']],
+      [['Il y a plus de bonheur à donner qu\'à recevoir', 'Ac 20.35'], ['It is more blessed to give than to receive', 'Acts 20:35'], ['Más bienaventurado es dar que recibir', 'Hch 20:35']],
+      [['Mon Dieu pourvoira à tous vos besoins', 'Ph 4.19'], ['My God will supply all your needs', 'Phil 4:19'], ['Mi Dios suplirá todo lo que os falta', 'Fil 4:19']],
+      [['Cherchez d\'abord le royaume de Dieu', 'Mt 6.33'], ['Seek first the kingdom of God', 'Mt 6:33'], ['Buscad primeramente el reino de Dios', 'Mt 6:33']] ],
+    [ [['L\'amour bannit la crainte. Christ est avec toi.', '1 Jn 4.18'], ['Love casts out fear. Christ is with you.', '1 Jn 4:18'], ['El amor echa fuera el temor. Cristo está contigo.', '1 Jn 4:18']],
+      [['Ne crains rien, car je suis avec toi', 'Es 41.10'], ['Do not fear, for I am with you', 'Is 41:10'], ['No temas, porque yo estoy contigo', 'Is 41:10']],
+      [['Je suis avec vous tous les jours', 'Mt 28.20'], ['I am with you always', 'Mt 28:20'], ['Yo estoy con vosotros todos los días', 'Mt 28:20']],
+      [['Dieu nous a donné un esprit de force, d\'amour et de sagesse', '2 Tm 1.7'], ['God gave us a spirit of power, love and self-control', '2 Tim 1:7'], ['Dios nos dio espíritu de poder, de amor y de dominio propio', '2 Tim 1:7']] ],
+    [ [['Dieu fait grâce aux humbles', 'Jc 4.6'], ['God gives grace to the humble', 'Jas 4:6'], ['Dios da gracia a los humildes', 'Stg 4:6']],
+      [['Heureux les doux, car ils hériteront la terre', 'Mt 5.5'], ['Blessed are the meek, for they will inherit the earth', 'Mt 5:5'], ['Bienaventurados los mansos, porque heredarán la tierra', 'Mt 5:5']],
+      [['Que celui qui se glorifie se glorifie dans le Seigneur', '1 Co 1.31'], ['Let the one who boasts boast in the Lord', '1 Cor 1:31'], ['El que se gloría, gloríese en el Señor', '1 Co 1:31']],
+      [['Christ s\'est humilié lui-même', 'Ph 2.8'], ['Christ humbled himself', 'Phil 2:8'], ['Cristo se humilló a sí mismo', 'Fil 2:8']] ],
+    [ [['Une réponse douce calme la fureur', 'Pr 15.1'], ['A gentle answer turns away wrath', 'Prov 15:1'], ['La blanda respuesta quita la ira', 'Pr 15:1']],
+      [['Que le soleil ne se couche pas sur votre colère', 'Ep 4.26'], ['Do not let the sun go down on your anger', 'Eph 4:26'], ['No se ponga el sol sobre vuestro enojo', 'Ef 4:26']],
+      [['Heureux ceux qui procurent la paix', 'Mt 5.9'], ['Blessed are the peacemakers', 'Mt 5:9'], ['Bienaventurados los pacificadores', 'Mt 5:9']],
+      [['L\'amour est patient, il est plein de bonté', '1 Co 13.4'], ['Love is patient, love is kind', '1 Cor 13:4'], ['El amor es sufrido, es benigno', '1 Co 13:4']] ],
+    [ [['Il n\'y a aucune condamnation pour ceux qui sont en Christ', 'Rm 8.1'], ['There is no condemnation for those who are in Christ', 'Rom 8:1'], ['Ninguna condenación hay para los que están en Cristo', 'Ro 8:1']],
+      [['Ceux qui le regardent sont rayonnants de joie', 'Ps 34.6'], ['Those who look to him are radiant', 'Ps 34:5'], ['Los que miran a él son alumbrados', 'Sal 34:5']],
+      [['Si quelqu\'un est en Christ, il est une nouvelle création', '2 Co 5.17'], ['If anyone is in Christ, he is a new creation', '2 Cor 5:17'], ['Si alguno está en Cristo, nueva criatura es', '2 Co 5:17']],
+      [['Je ne te condamne pas non plus. Va.', 'Jn 8.11'], ['Neither do I condemn you. Go.', 'Jn 8:11'], ['Ni yo te condeno. Vete.', 'Jn 8:11']] ],
+    [ [['Tu n\'auras pas d\'autres dieux devant ma face', 'Ex 20.3'], ['You shall have no other gods before me', 'Ex 20:3'], ['No tendrás dioses ajenos delante de mí', 'Ex 20:3']],
+      [['Petits enfants, gardez-vous des idoles', '1 Jn 5.21'], ['Little children, keep yourselves from idols', '1 Jn 5:21'], ['Hijitos, guardaos de los ídolos', '1 Jn 5:21']],
+      [['Tu aimeras le Seigneur ton Dieu de tout ton cœur', 'Mt 22.37'], ['Love the Lord your God with all your heart', 'Mt 22:37'], ['Amarás al Señor tu Dios con todo tu corazón', 'Mt 22:37']],
+      [['Je suis le chemin, la vérité et la vie', 'Jn 14.6'], ['I am the way, the truth and the life', 'Jn 14:6'], ['Yo soy el camino, la verdad y la vida', 'Jn 14:6']] ],
+    [ [['Ils l\'ont vaincu par le sang de l\'Agneau', 'Ap 12.11'], ['They overcame him by the blood of the Lamb', 'Rev 12:11'], ['Le vencieron por la sangre del Cordero', 'Ap 12:11']],
+      [['Qui accusera les élus de Dieu ? C\'est Dieu qui justifie !', 'Rm 8.33'], ['Who will accuse God\'s chosen? It is God who justifies!', 'Rom 8:33'], ['¿Quién acusará a los escogidos de Dios? ¡Dios es el que justifica!', 'Ro 8:33']],
+      [['Nous sommes plus que vainqueurs par celui qui nous a aimés', 'Rm 8.37'], ['We are more than conquerors through him who loved us', 'Rom 8:37'], ['Somos más que vencedores por medio de aquel que nos amó', 'Ro 8:37']],
+      [['Résistez au diable, et il fuira loin de vous', 'Jc 4.7'], ['Resist the devil, and he will flee from you', 'Jas 4:7'], ['Resistid al diablo, y huirá de vosotros', 'Stg 4:7']] ] ];
+  function parole() { const L = PAROLES[G.lv] || PAROLES[0], i = G.pv || 0, p = L[i % L.length], q = p[LANG === 'en' ? 1 : LANG === 'es' ? 2 : 0]; G.pv = i + 1; G.verse = { t:0, txt:q[0], ref:q[1] }; }
+  function lines2(t, w) { const W = t.split(' '); let a = '', i = 0; for (; i < W.length; i++) { const b = a ? a + ' ' + W[i] : W[i]; if (ctx.measureText(b).width > w && a) break; a = b; } return [a, W.slice(i).join(' ')]; }
+  function verseDraw() { const V = G.verse; if (!V || V.t < 16) return; const t = V.t - 16, a = Math.min(1, t / 12, (VERSE_T - 16 - t) / 20); if (a <= 0) return; const y = 200, s = 1 + .12 * Math.max(0, 1 - t / 10);
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(200, y); ctx.scale(s, s); ctx.translate(-200, -y); czGlow(200, y, 190, '255,230,160', .35);
+    ctx.font = 'italic bold 14.5px ' + PRM.serif; const [l1, l2] = lines2('« ' + V.txt + ' »', 340), h = l2 ? 64 : 48;
+    glass(14, y - h / 2, 372, h, 16, true); ctx.textAlign = 'center'; ctx.fillStyle = '#fff6dc'; ctx.shadowColor = 'rgba(255,210,120,.8)'; ctx.shadowBlur = 8;
+    ctx.fillText(l1, 200, y - h / 2 + 21); if (l2) ctx.fillText(l2, 200, y - h / 2 + 39); ctx.shadowBlur = 0; ctx.font = 'bold 11px ' + PRM.serif; ctx.fillStyle = '#f5c45a'; ctx.fillText('— ' + V.ref, 200, y + h / 2 - 8); ctx.restore(); }
+  const VERSE_T = 246; // environ 4 secondes, le temps de lire
   const RULE_MSG = { braise:['Les braises de la colère s\'étendent !', 'Relie des Chantres 🎵 à côté pour les éteindre'], captifs:['Fais descendre les captifs jusqu\'en bas', 'Tant qu\'il en reste, tes coups comptent moitié'],
     idoles:['Chaque idole protège la forteresse', 'Relie 3 serviteurs à côté d\'une idole : 3 fois, elle tombe'], geant:['L\'Accusateur marche sur le plateau', 'Finis une chaîne à côté de son point qui brille !'] };
   const FOES = [
@@ -12610,9 +12649,9 @@ const M3 = (() => {
     if (G.held.length && G.phase === 'idle' && !G.end && G.holdT > 0 && --G.holdT <= 0 && !G.path.length) releaseHeld();
     ruleTick();
     if (!G.end) { if (G.foeT > 0) G.foeT--; else if ((G.phase === 'idle' && !G.path.length) || G.next.k === 'fleches' || G.next.k === 'accusation' || G.next.k === 'rempart') foeAct(); }
-    for (const s of G.shots) { s.t += .045; if (s.t >= 1 && !s.done) { s.done = true; if (s.n) { const n2 = Math.max(1, Math.round(s.n * hitMult())); G.fort.hp = Math.max(0, G.fort.hp - n2); G.fort.hit = 12; G.fort.shake = 10; if (s.big) { G.impact = { t:0, n:n2, uni:s.uni }; G.shake = 22; sfx('flame'); } pop('−' + n2, FX + rnd(30) - 15, 96, '#fff'); checkEnd(); } } }
+    for (const s of G.shots) { s.t += .045; if (s.t >= 1 && !s.done) { s.done = true; if (s.n) { const n2 = Math.max(1, Math.round(s.n * hitMult())); G.fort.hp = Math.max(0, G.fort.hp - n2); G.fort.hit = 12; G.fort.shake = 10; if (s.big) { G.impact = { t:0, n:n2, uni:s.uni }; G.shake = 22; sfx('flame'); parole(); } pop('−' + n2, FX + rnd(30) - 15, 96, '#fff'); checkEnd(); } } }
     G.shots = G.shots.filter(s => s.t < 1.15); for (const f of G.fx) f.t++; G.fx = G.fx.filter(f => f.t < 45); for (const p of G.pops) { p.life--; p.y -= .35; } G.pops = G.pops.filter(p => p.life > 0);
-    if (G.impact && ++G.impact.t > 64) G.impact = null; if (G.shake) G.shake--; if (G.foeAnim) G.foeAnim--; if (G.fort.hit) G.fort.hit--; if (G.fort.shake) G.fort.shake--; if (G.hurt) G.hurt--; if (G.msg) G.msg.life--; if (G.end) G.end.t++;
+    if (G.impact && ++G.impact.t > 64) G.impact = null; if (G.verse && ++G.verse.t > VERSE_T) G.verse = null; if (G.shake) G.shake--; if (G.foeAnim) G.foeAnim--; if (G.fort.hit) G.fort.hit--; if (G.fort.shake) G.fort.shake--; if (G.hurt) G.hurt--; if (G.msg) G.msg.life--; if (G.end) G.end.t++;
     for (const row of G.cell) for (const C of row) if (C && C.ob) { if (C.ob.hit) C.ob.hit--; if (C.ob.born) C.ob.born--; }
     G.hint = G.phase === 'idle' && !G.path.length && !G.held.length ? G.hint + 1 : 0; if (!G.hint) G.hp = null; }
   function shuffle() { const ps = []; for (const row of G.cell) for (const C of row) if (C && C.p && !C.fog && !C.ob && !C.ch) ps.push(C.p); for (let i = ps.length - 1; i > 0; i--) { const j = rnd(i + 1); [ps[i], ps[j]] = [ps[j], ps[i]]; }
@@ -12840,7 +12879,7 @@ const M3 = (() => {
     if (al) txt('★', x - 30, y - 30, 14, '#ffe08a', 'center'); }
   function tripleDraw() { const f = G.fx.find(q => q.k === 'triple'); if (!f) return; const k = f.t / 45, a = k < .2 ? k / .2 : 1 - Math.max(0, (k - .6) / .4), y = BT + 150;
     ctx.save(); ctx.globalAlpha = a; czGlow(200, y, 150, '255,220,120', .5); glass(40, y - 24, 320, 48, 24); txt(tr('TRIPLE CHEMIN !'), 200, y + 9, 26 * (1 + .15 * Math.max(0, 1 - k * 4)), '#ffe08a', 'center', PRM.serif); ctx.restore(); }
-  function impactDraw() { tripleDraw(); const I = G.impact; if (!I) return; const t = I.t, k = t / 64, x = FX, y = FY - 4;
+  function impactDraw() { tripleDraw(); const I = G.impact; if (!I) { verseDraw(); return; } const t = I.t, k = t / 64, x = FX, y = FY - 4;
     if (t < 10) { ctx.fillStyle = 'rgba(255,250,230,' + (1 - t / 10) * .8 + ')'; ctx.fillRect(-20, -20, 440, 840); }
     for (let i = 0; i < 3; i++) ring(x, y, 20 + k * (170 + i * 70), '#ffd86a', 6 * (1 - k), Math.max(0, 1 - k * 1.4 - i * .15));
     ctx.save(); ctx.translate(x, y); for (let i = 0; i < 18; i++) { ctx.rotate(TAU / 18); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(70 + k * 200, -8); ctx.lineTo(70 + k * 200, 8); ctx.closePath(); ctx.fillStyle = 'rgba(255,230,150,' + (.3 * (1 - k)) + ')'; ctx.fill(); } ctx.restore();
@@ -12848,7 +12887,7 @@ const M3 = (() => {
     for (let i = 0; i < 16; i++) { const an = i / 16 * TAU + 1, dd = k * (90 + (i % 4) * 30); ctx.save(); ctx.translate(x + Math.cos(an) * dd * 1.4, y + Math.sin(an) * dd * .7 + k * k * 70); ctx.rotate(k * 8 + i); ctx.fillStyle = i % 2 ? '#55347a' : '#f5c45a'; ctx.fillRect(-4, -4, 8, 8); ctx.restore(); }
     const sc = t < 8 ? .5 + t / 8 * .9 : 1.4 - Math.min(.4, (t - 8) / 20); ctx.save(); ctx.globalAlpha = Math.min(1, (64 - t) / 18); ctx.translate(200, 196 - k * 16); ctx.scale(sc, sc); ctx.textAlign = 'center';
     ctx.font = 'bold 40px ' + PRM.serif; ctx.lineWidth = 6; ctx.strokeStyle = '#3a1408'; ctx.strokeText('−' + I.n, 0, 0); ctx.fillStyle = '#ffe08a'; ctx.fillText('−' + I.n, 0, 0);
-    const sub = I.uni ? tr('ATTAQUE UNIE !') : tr('ATTAQUE !'); ctx.font = 'bold 15px ' + PRM.serif; ctx.lineWidth = 4; ctx.strokeText(sub, 0, 22); ctx.fillStyle = '#fff'; ctx.fillText(sub, 0, 22); ctx.restore(); }
+    const sub = I.uni ? tr('ATTAQUE UNIE !') : tr('ATTAQUE !'); ctx.font = 'bold 15px ' + PRM.serif; ctx.lineWidth = 4; ctx.strokeText(sub, 0, 22); ctx.fillStyle = '#fff'; ctx.fillText(sub, 0, 22); ctx.restore(); verseDraw(); }
   // ---------- commandes : glisser ou toucher ----------
   const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 800]; };
   const cellAt = (X, Y) => { const c = Math.floor((X - X0) / CS), r = Math.floor((Y - Y0) / CS); return inMask(c, r) ? [c, r] : null; };
