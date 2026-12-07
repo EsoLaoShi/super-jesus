@@ -2422,8 +2422,9 @@ setInterval(() => {
   while (nextT < AC.currentTime + 0.15) {
     const i = mStep % S.mel.length;
     if (S.mel[i]) tone(mf(S.mel[i]), dt * 0.9, S.lead, 0.045, nextT, 0, musicBus);
-    if (S.bass[i]) tone(mf(S.bass[i]), dt * 1.7, 'triangle', 0.13, nextT, 0, musicBus);
-    if (S.drums) { if (i % 2) noise(0.03, 0.035, 8000, nextT, musicBus); if (i % 8 === 0) tone(120, 0.12, 'sine', 0.2, nextT, 45, musicBus); }
+    if (S.bass[i]) tone(mf(S.bass[i]), dt * 1.7, 'triangle', S.bv || 0.13, nextT, 0, musicBus);
+    if (S.drums === 'soft') { if (i % 4 === 2) noise(0.05, 0.018, 5000, nextT, musicBus); if (i % 8 === 0) tone(90, 0.18, 'sine', 0.09, nextT, 45, musicBus); } // batterie douce (ballade)
+    else if (S.drums) { if (i % 2) noise(0.03, 0.035, 8000, nextT, musicBus); if (i % 8 === 0) tone(120, 0.12, 'sine', 0.2, nextT, 45, musicBus); }
     mStep++; nextT += dt;
   }
 }, 25);
@@ -12907,7 +12908,13 @@ const M3 = (() => {
 { const p0 = newPointer; newPointer = function (e) { if (state === 'cmatch') { M3.down(e); return true; } return p0(e); }; }
 { const c0 = canPause; canPause = function () { return c0() || (!helpOn && state === 'cmatch'); }; } // Fight of Heart peut se mettre en pause (demande du 7 déc. 2026)
 { const n0 = newMenu; newMenu = function (k) { if (state === 'cmatch') { if (k === 'Escape') pauseOn(); else if (k === ' ' || k === 'Enter') M3.attack(); else if (k >= '1' && k <= '5') M3.useHero(+k - 1); return true; } return n0(k); }; }
-{ const s0 = pickSong; pickSong = function () { if (state === 'cmatch') return 'garden'; return s0(); }; }
+SONGS.larmes = { bpm:124, lead:'square', drums:true, // « Larmes qui dansent » : mélancolique et vivante, choisie le 7 déc. 2026 pour Fight of Heart
+  mel: [69,0,72,76,0,76,74,72,72,0,71,69,0,0,65,0,67,0,72,0,76,0,74,72,71,0,0,67,71,0,74,0,76,0,77,76,74,0,72,0,74,0,72,71,69,0,72,0,74,0,72,0,71,0,69,0,76,0,74,0,71,0,68,0],
+  bass:[45,0,57,45,0,45,57,0,41,0,53,41,0,41,53,0,48,0,60,48,0,48,60,0,43,0,55,43,0,43,55,0,45,0,57,45,0,45,57,0,41,0,53,41,0,41,53,0,38,0,50,38,0,38,50,0,40,0,52,40,0,40,52,44] };
+SONGS.eaux = { bpm:112, lead:'triangle', drums:'soft', bv:.06, // « Eaux paisibles » (Ps 23) en ballade, batterie douce : choisie le 7 déc. 2026 pour Fight of Heart
+  mel: [72,0,0,0,69,0,72,0,76,0,0,0,74,0,72,0,74,0,0,72,70,0,0,0,69,0,0,0,65,0,67,0,69,0,0,0,72,0,74,0,77,0,0,0,74,0,72,0,70,0,0,69,67,0,0,0,65,0,0,0,0,0,0,0],
+  bass:[53,0,0,60,65,0,60,0,57,0,0,64,69,0,64,0,58,0,0,65,70,0,65,0,53,0,0,60,65,0,60,0,50,0,0,57,62,0,57,0,58,0,0,65,70,0,65,0,60,0,0,67,72,0,67,0,53,0,0,60,65,0,60,0] };
+{ const s0 = pickSong; pickSong = function () { if (state === 'cmatch') return 'eaux'; return s0(); }; }
 // ---- Écran vertical pour le grand cœur (demande du 7 déc. 2026) : le canevas passe en 400 × 800 pendant ce mode, puis revient en 800 × 400 ----
 const M3V = (() => { let on = false;
   const st = document.createElement('style'); st.textContent = `
