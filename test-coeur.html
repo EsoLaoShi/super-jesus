@@ -12671,7 +12671,7 @@ const M3 = (() => {
         continue; }
       if (!C.p || C.boss) continue; const x = cx(c), y = cy(r) + (C.p.oy || 0); if (y < Y0 - CS) continue; if (C.fire) fireTile(x, y);
       const sel = G.path.some(q => q[0] === c && q[1] === r) || inHeld(c, r); const s = s0 * (C.p.sc || 1) * (sel ? 1.12 + .04 * Math.sin(t / 4) : 1);
-      if (C.fog) { ctx.save(); const g = ctx.createRadialGradient(x - h * .2, y - h * .3, 1, x, y, h * 1.2); g.addColorStop(0, 'rgba(240,232,250,.98)'); g.addColorStop(1, 'rgba(165,155,195,.98)'); ctx.fillStyle = g; rrPath(ctx, x - h, y - h, h * 2, h * 2, h * .4); ctx.fill();
+      if (C.fog) { ctx.save(); const g = ctx.createRadialGradient(x - h * .2, y - h * .3, 1, x, y, h * 1.2); g.addColorStop(0, NUIT ? 'rgba(150,142,168,.98)' : 'rgba(240,232,250,.98)'); g.addColorStop(1, NUIT ? 'rgba(98,90,120,.98)' : 'rgba(165,155,195,.98)'); /* mode nuit : les cases « ? » ne doivent pas éblouir */ ctx.fillStyle = g; rrPath(ctx, x - h, y - h, h * 2, h * 2, h * .4); ctx.fill();
         ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); txt('?', x, y + CS * .17, CS * .45, '#6a5a8a', 'center', PRM.serif); continue; }
       if (sel) czGlow(x, y, CS * .75, '255,245,200', .55); if (C.p.sp) { czGlow(x, y, CS * .85, '255,214,110', .45 + .15 * Math.sin(t / 6)); spr(C.p.sp + C.p.k, x, y, s * 1.08); } else if (C.p.cap) capDraw(C.p.k, x, y, s); else piece(C.p.k, x, y, s);
       if (C.ch) { ctx.save(); ctx.strokeStyle = '#b8b8c8'; ctx.lineWidth = Math.max(1.5, CS * .09); ctx.setLineDash([CS * .12, CS * .08]); ctx.beginPath(); ctx.moveTo(x - h, y - h * .6); ctx.lineTo(x + h, y + h * .6); ctx.moveTo(x + h, y - h * .6); ctx.lineTo(x - h, y + h * .6); ctx.stroke(); ctx.restore(); emo('🔒', x + h * .55, y - h * .55, CS * .32); } if (C.fire) emo('🔥', x + h * .5, y + h * .45, CS * .36); }
@@ -12798,7 +12798,7 @@ const M3 = (() => {
       else if (f.k === 'bolt') { if (f.t < 20) { ctx.save(); ctx.strokeStyle = '#eaf6ff'; ctx.lineWidth = 4; ctx.shadowColor = '#9ad8ff'; ctx.shadowBlur = 14; ctx.beginPath(); ctx.moveTo(FX + 30, 0); ctx.lineTo(FX - 8, 60); ctx.lineTo(FX + 14, 72); ctx.lineTo(FX - 4, FY + 20); ctx.stroke(); ctx.restore(); } }
       else if (f.k === 'quake') { ctx.fillStyle = 'rgba(255,240,200,' + (.25 * (1 - k)) + ')'; ctx.fillRect(X0, Y0 + Math.sin(f.t) * 3, COLS * CS, ROWS * CS); }
       else if (f.k === 'hero') { const kk = Math.min(1, f.t / 30); const H0 = [f.x, HY]; czGlow(H0[0], H0[1] - kk * 140, 40, '255,240,190', .6 * (1 - kk)); spr('h' + f.h, H0[0] + (200 - H0[0]) * kk, H0[1] - kk * 150, .9 + kk * 1.4); }
-      else if (f.k === 'flash') { ctx.fillStyle = 'rgba(255,240,200,' + (.25 * (1 - k)) + ')'; ctx.fillRect(0, 0, 400, 800); }
+      else if (f.k === 'flash') { ctx.fillStyle = 'rgba(255,240,200,' + ((NUIT ? .07 : .25) * (1 - k)) + ')'; ctx.fillRect(0, 0, 400, 800); }
       else if (f.k === 'arrow') { const kk = Math.min(1, f.t / 14); emo('🔥', lerp(f.x - 20, f.x, kk), lerp(f.y - 90, f.y, kk), 13); }
       else if (f.k === 'charge') { const kk = Math.min(1, f.t / 36); for (let i = 0; i < f.n; i++) { const x0 = 30 + (i * 26) % 340, y0 = AY + 18 - (i % 2) * 5, e0 = Math.max(0, Math.min(1, (kk - i * .02) / .8)), e = e0 * e0 * (3 - 2 * e0);
           if (e >= 1) continue; const X = x0 + (FX - x0) * e * .85, Y = y0 + (FY - y0) * e - Math.sin(e * Math.PI) * 26; czGlow(X, Y - 8, 16, '255,214,110', .55 * e); ctx.save(); ctx.translate(X, Y); ctx.scale(.62, .62); czSoldier(0, 0, SOLD_ORDER[i % SOLD_ORDER.length], G.t + i * 5, { dir:'right', i, walk:G.t / 2 + i }); ctx.restore(); } }
@@ -12881,7 +12881,7 @@ const M3 = (() => {
   function tripleDraw() { const f = G.fx.find(q => q.k === 'triple'); if (!f) return; const k = f.t / 45, a = k < .2 ? k / .2 : 1 - Math.max(0, (k - .6) / .4), y = BT + 150;
     ctx.save(); ctx.globalAlpha = a; czGlow(200, y, 150, '255,220,120', .5); glass(40, y - 24, 320, 48, 24); txt(tr('TRIPLE CHEMIN !'), 200, y + 9, 26 * (1 + .15 * Math.max(0, 1 - k * 4)), '#ffe08a', 'center', PRM.serif); ctx.restore(); }
   function impactDraw() { tripleDraw(); const I = G.impact; if (!I) { verseDraw(); return; } const t = I.t, k = t / 64, x = FX, y = FY - 4;
-    if (t < 10) { ctx.fillStyle = 'rgba(255,250,230,' + (1 - t / 10) * .8 + ')'; ctx.fillRect(-20, -20, 440, 840); }
+    if (t < 10) { ctx.fillStyle = 'rgba(255,250,230,' + (1 - t / 10) * (NUIT ? .2 : .8) + ')'; ctx.fillRect(-20, -20, 440, 840); }
     for (let i = 0; i < 3; i++) ring(x, y, 20 + k * (170 + i * 70), '#ffd86a', 6 * (1 - k), Math.max(0, 1 - k * 1.4 - i * .15));
     ctx.save(); ctx.translate(x, y); for (let i = 0; i < 18; i++) { ctx.rotate(TAU / 18); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(70 + k * 200, -8); ctx.lineTo(70 + k * 200, 8); ctx.closePath(); ctx.fillStyle = 'rgba(255,230,150,' + (.3 * (1 - k)) + ')'; ctx.fill(); } ctx.restore();
     czGlow(x, y, 60 + k * 90, '255,240,190', .9 * (1 - k));
@@ -12906,6 +12906,20 @@ const M3 = (() => {
 })();
 { const d0 = drawNewStates; drawNewStates = function () { if (state === 'cmatch') { M3.update(); if (state === 'cmatch') M3.draw(); return true; } return d0(); }; }
 { const p0 = newPointer; newPointer = function (e) { if (state === 'cmatch') { M3.down(e); return true; } return p0(e); }; }
+/* mode nuit (demande du 7 déc. 2026) : image moins lumineuse, plus chaude (moins de lumière bleue), flashs adoucis ; bouton dans le menu Pause, choix gardé */
+var NUIT = false;
+{ const st = document.createElement('style'); st.textContent = `
+    html.nuit canvas { filter:brightness(.7) contrast(.9) sepia(.42) saturate(.8); }
+    html.nuit, html.nuit body { background:#0c0712 !important; }
+    html.nuit #pausemenu button { filter:brightness(.75) sepia(.3); }
+    html.nuit h1, html.nuit .ui { opacity:.55; }
+    #pausemenu button.nuitb { background:rgba(30,22,48,.92); border-color:rgba(255,214,150,.45); color:#f3dfb8; }`; document.head.appendChild(st);
+  const b = document.createElement('button'); b.className = 'nuitb'; pauseMenu.insertBefore(b, pauseMenu.querySelector('.quit'));
+  const label = () => { b.textContent = tr(NUIT ? '☀️  Mode jour' : '🌙  Mode nuit'); };
+  window.setNuit = on => { NUIT = !!on; document.documentElement.classList.toggle('nuit', NUIT); try { localStorage.setItem('sj-nuit', NUIT ? '1' : '0'); } catch (e) {} label(); };
+  try { setNuit(localStorage.getItem('sj-nuit') === '1'); } catch (e) { label(); }
+  b.addEventListener('click', e => { e.stopPropagation(); setNuit(!NUIT); sfx('ok'); });
+  const pt0 = pauseTexts; pauseTexts = function () { pt0(); label(); }; }
 { const c0 = canPause; canPause = function () { return c0() || (!helpOn && state === 'cmatch'); }; } // Fight of Heart peut se mettre en pause (demande du 7 déc. 2026)
 { const n0 = newMenu; newMenu = function (k) { if (state === 'cmatch') { if (k === 'Escape') pauseOn(); else if (k === ' ' || k === 'Enter') M3.attack(); else if (k >= '1' && k <= '5') M3.useHero(+k - 1); return true; } return n0(k); }; }
 SONGS.larmes = { bpm:124, lead:'square', drums:true, // « Larmes qui dansent » : mélancolique et vivante, choisie le 7 déc. 2026 pour Fight of Heart
@@ -12976,7 +12990,7 @@ MODES[1][1] = 'Rassemble les serviteurs, attaque la forteresse';
   ['L\'Accusateur marche sur le plateau', 'The Accuser walks across the board', 'El Acusador camina por el tablero'], ['Finis une chaîne à côté de son point qui brille !', 'End a chain next to his glowing weak spot!', '¡Termina una cadena junto a su punto brillante!'],
   ['La colère brûle', 'Anger burns', 'La ira quema'], ['soldat', 'soldier', 'soldado'], ['Captif libéré !', 'Captive freed!', '¡Cautivo liberado!'], ['Tous libres : tes coups comptent plein !', 'All free: your hits count in full!', '¡Todos libres: tus golpes valen completo!'],
   ['L\'Accusateur écrase', 'The Accuser crushes', 'El Acusador aplasta'], ['serviteurs', 'servants', 'siervos'], ['Point faible !', 'Weak spot!', '¡Punto débil!'], ['Coup sur l\'Accusateur', 'Hit on the Accuser', 'Golpe al Acusador'], ['braises éteintes', 'embers put out', 'brasas apagadas'], ['Idole renversée !', 'Idol toppled!', '¡Ídolo derribado!'], ['Chemins', 'Paths', 'Caminos'], ['TRIPLE CHEMIN !', 'TRIPLE PATH!', '¡TRIPLE CAMINO!'], ['bonus ×1,5', 'bonus ×1.5', 'bonus ×1,5'],
-  ['ATTAQUE UNIE !', 'UNITED ATTACK!', '¡ATAQUE UNIDO!'], ['ATTAQUE !', 'ATTACK!', '¡ATAQUE!'],
+  ['ATTAQUE UNIE !', 'UNITED ATTACK!', '¡ATAQUE UNIDO!'], ['🌙  Mode nuit', '🌙  Night mode', '🌙  Modo noche'], ['☀️  Mode jour', '☀️  Day mode', '☀️  Modo día'], ['ATTAQUE !', 'ATTACK!', '¡ATAQUE!'],
   ['Tourne ton téléphone à la verticale pour ce mode', 'Turn your phone upright for this mode', 'Pon el teléfono en vertical para este modo']];
   for (const [fr, en, es] of T39) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
 
