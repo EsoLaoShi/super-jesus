@@ -12332,7 +12332,12 @@ const M3 = (() => {
     { k:'rempart', n:'Rempart', ic:'🧱', d:'La forteresse se répare', w:15 },
   ];
   const LIES = ['Tu ne vaux rien', 'Garde tout', 'Personne ne t\'aime', 'Tu es seul', 'C\'est trop tard', 'J\'ai peur', 'Tu as échoué', 'Dieu t\'a oublié'];
-  const FX = 104, FY = 132, RY = 636, RX = i => 46 + i * 77; // repères de l'écran vertical (400 × 800)
+  const FX = 200, FY = 112, RY = 740, RX = i => 36 + i * 56, HX = i => 46 + i * 77, HY = 674, AY = 262; /* nouvelle disposition (7 déc. 2026) : forteresse en long en haut, ennemis, armée en face, plateau, héros, réserves + bouton rond */ // repères de l'écran vertical (400 × 800)
+  /* cases agrandies au maximum (demande du 7 déc. 2026) : le haut (forteresse, ennemi) et le bas (héros, réserves, ATTAQUER, armée) sont dessinés un peu plus petits */
+  const K1 = 1, K2 = 1, BT = 298, BH = 344;
+  const mp = (x, y) => [x, y];
+  const unBot = (x, y) => [x, y];
+  function zone(ay, k, fn) { ctx.save(); ctx.translate(200, ay); ctx.scale(k, k); ctx.translate(-200, -ay); fn(); ctx.restore(); }
   let G = null, COLS = 1, ROWS = 1, CS = 30, X0 = 0, Y0 = 0, MASK = [];
   const inMask = (c, r) => r >= 0 && r < ROWS && c >= 0 && c < COLS && MASK[r][c] === '#';
   const cx = c => X0 + c * CS + CS / 2, cy = r => Y0 + r * CS + CS / 2;
@@ -12406,7 +12411,7 @@ const M3 = (() => {
   function newPiece(k) { return { k:k || KINDS[rnd(KINDS.length)], oy:0, sc:1 }; }
   function pickFoe() { let t = rnd(100); for (const f of FOES) { if (t < f.w) return f; t -= f.w; } return FOES[0]; }
   function start(lv) { if (lv == null) { try { lv = loadJ('sj-m3', {}).lv || 0; } catch (e) { lv = 0; } } lv = Math.max(0, Math.min(LV.length - 1, lv)); const L = LV[lv];
-    MASK = Array.from({ length:L.H }, () => '#'.repeat(L.W)); /* plateau carré (demande du 7 déc. 2026) */ ROWS = MASK.length; COLS = MASK[0].length; CS = Math.min(384 / COLS, 300 / ROWS); X0 = 200 - COLS * CS / 2; Y0 = 228 + (300 - ROWS * CS) / 2;
+    MASK = Array.from({ length:L.H }, () => '#'.repeat(L.W)); /* plateau carré (demande du 7 déc. 2026) */ ROWS = MASK.length; COLS = MASK[0].length; CS = Math.min(384 / COLS, BH / ROWS); X0 = 200 - COLS * CS / 2; Y0 = BT + (BH - ROWS * CS) / 2;
     G = { lv, L, t:0, fort:{ hp:L.hp, max:L.hp, hit:0, shake:0 }, res:{}, sold:L.sold, solMax:L.sold, shield:0, foeT:L.every + 240, next:FOES[0], hurt:0,
       path:[], pk:null, phase:'idle', pt:0, clear:[], fx:[], pops:[], shots:[], freed:0, end:null, hint:0, msg:null, chains:0, attacks:0, hc:{ pierre:0, jacques:0, jean:0, paul:0, jesus:0 } };
     for (const k of KINDS) G.res[k] = 0;
@@ -12437,12 +12442,12 @@ const M3 = (() => {
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const C = G.cell[r][c]; if (!C) continue; tot++; if (C.fire) fires.push([c, r]); }
     for (const [c, r] of fires) for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = c + dc, y = r + dr; if (movable(x, y) && !G.cell[y][x].p.sp) cand.push([x, y]); }
     if (!fires.length) { for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (movable(c, r)) cand.push([c, r]); }
-    if (fires.length >= tot * .35 || !cand.length) { G.sold = Math.max(0, G.sold - 2); G.hurt = 30; pop('🔥 ' + tr('La colère brûle') + ' : −2 ' + tr('soldats'), 290, 772, '#ffb070'); checkEnd(); return; }
+    if (fires.length >= tot * .35 || !cand.length) { G.sold = Math.max(0, G.sold - 2); G.hurt = 30; pop('🔥 ' + tr('La colère brûle') + ' : −2 ' + tr('soldats'), 290, 252, '#ffb070'); checkEnd(); return; }
     const [c, r] = cand[rnd(cand.length)]; G.cell[r][c].fire = 1; G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); G.sold = Math.max(0, G.sold - 1); G.hurt = 20;
     pop('🔥 −1 ' + tr('soldat'), cx(c), cy(r) - 14, '#ffb070'); sfx('hurt'); checkEnd(); }
   function douse(list) { let n = 0; for (const [c, r] of list) { const C = inMask(c, r) && G.cell[r][c]; if (C && C.fire) { C.fire = 0; n++; G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); } } return n; }
   function freeCaps() { let n = 0; for (let c = 0; c < COLS; c++) { const C = G.cell[ROWS - 1][c]; if (C && C.p && C.p.cap) { C.p = null; n++; G.sold += 2; G.solMax += 2; G.freed++;
-      G.fx.push({ k:'free', x:cx(c), y:cy(ROWS - 1), t:0 }); G.shots.push({ x:cx(c), y:cy(ROWS - 1), tx:200, ty:778, t:0, col:'#fff3c4', army:true }); pop('🕊️ ' + tr('Captif libéré !') + ' +2', cx(c), cy(ROWS - 1) - 14, '#fff3c4'); } }
+      G.fx.push({ k:'free', x:cx(c), y:cy(ROWS - 1), t:0 }); G.shots.push({ x:cx(c), y:cy(ROWS - 1), tx:200, ty:AY, t:0, col:'#fff3c4', army:true }); pop('🕊️ ' + tr('Captif libéré !') + ' +2', cx(c), cy(ROWS - 1) - 14, '#fff3c4'); } }
     if (n) { sfx('win'); if (!caps()) pop(tr('Tous libres : tes coups comptent plein !'), 200, 420, '#ffe08a'); fall(); G.phase = 'fall'; G.pt = 0; } return n; }
   function bossMove() { const B = G.boss; const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => B.c + dx >= 0 && B.c + dx + 1 < COLS && B.r + dy >= 0 && B.r + dy + 1 < ROWS);
     const [dx, dy] = dirs[rnd(dirs.length)], old = bossCells(); for (const [c, r] of old) G.cell[r][c].boss = false; B.c += dx; B.r += dy; let st = 0;
@@ -12464,7 +12469,7 @@ const M3 = (() => {
       const [wc, wr] = bossCells()[B.w], wx = X0 + (wc - B.c + B.px) * CS + CS / 2, wy = Y0 + (wr - B.r + B.py) * CS + CS / 2, k = .6 + .4 * Math.sin(t / 5);
       czGlow(wx, wy, CS * .55, '255,220,110', .5 * k); ring(wx, wy, CS * .3, 'rgba(255,230,140,' + k + ')', 2.5); ring(wx, wy, CS * .42 + 3 * k, 'rgba(255,230,140,' + (k * .5) + ')', 1.5);
       const s = Math.ceil(B.mt / 60); if (B.mt < 180) txt('👣 ' + s, x, y + CS * 1.05, 10, '#ffb0c0', 'center'); } return; }
-    const bx = 168, by = 86; let ic = '', lab = '';
+    const bx = 360, by = 84; let ic = '', lab = '';
     if (G.rule === 'braise') { let n = 0; for (const row of G.cell) for (const C of row) if (C && C.fire) n++; ic = '🔥'; lab = n + ' · ' + Math.ceil(G.fireT / 60) + ' s'; }
     else if (G.rule === 'captifs') { const n = caps(); ic = '🙈'; lab = n ? n + ' · ÷2' : '✓'; }
     else if (G.rule === 'idoles') { const n = idols(); ic = '🗿'; lab = n ? '−' + (n * 20) + ' %' : '✓'; }
@@ -12501,16 +12506,16 @@ const M3 = (() => {
     P.push(q); sfx('blip'); }
   function charge(g) { const tot = KINDS.reduce((a, k) => a + (g[k] || 0), 0);
     for (const H of HER) { const was = G.hc[H.k]; G.hc[H.k] = Math.min(H.need, was + (H.from === '*' ? tot : (g[H.from] || 0) + (g.A || 0) / 2));
-      if (was < H.need && G.hc[H.k] >= H.need) { pop(H.ic + ' ' + tr(H.n) + ' ' + tr('est prêt !'), RX(HER.indexOf(H)), 538, '#ffe08a'); sfx('ok'); } } }
+      if (was < H.need && G.hc[H.k] >= H.need) { pop(H.ic + ' ' + tr(H.n) + ' ' + tr('est prêt !'), HX(HER.indexOf(H)), 646, '#ffe08a'); sfx('ok'); } } }
   function clearCells(list) { G.clear = []; for (const [c, r] of list) { const C = G.cell[r][c]; if (!C || !C.p || C.ob || C.p.cap || C.boss) continue; C.ch = 0; C.fire = 0; G.clear.push({ c, r, k:C.p.k }); C.p = null; } G.phase = 'clear'; G.pt = 0; }
   function useHero(i) { const H = HER[i]; if (!H || G.end) return;
     if (G.hc[H.k] < H.need) { G.msg = { t:H.ic + ' ' + tr(H.n) + ' — ' + tr(H.p), t2:tr(H.d) + ' · ' + (H.from === '*' ? tr('se charge avec tous les serviteurs') : tr('se charge avec les') + ' ' + tr(INFO[H.from].n + 's')), life:200 }; sfx('blip'); return; }
-    if (G.phase !== 'idle' || G.path.length) return; G.hc[H.k] = 0; G.quiet = true; const hx = RX(i); G.fx.push({ k:'hero', h:H.k, x:hx, t:0 }); pop(H.ic + ' ' + tr(H.p) + ' !', 200, 470, '#ffe08a'); sfx('bless');
+    if (G.phase !== 'idle' || G.path.length) return; G.hc[H.k] = 0; G.quiet = true; const hx = HX(i); G.fx.push({ k:'hero', h:H.k, x:hx, t:0 }); pop(H.ic + ' ' + tr(H.p) + ' !', 200, 470, '#ffe08a'); sfx('bless');
     if (H.k === 'pierre') { const cnt = {}; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (movable(c, r)) { const q = G.cell[r][c].p.k; cnt[q] = (cnt[q] || 0) + 1; }
       const k = KINDS.reduce((a, q) => (cnt[q] || 0) > (cnt[a] || 0) ? q : a, 'P'), L = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (movable(c, r) && G.cell[r][c].p.k === k && !G.cell[r][c].p.sp) L.push([c, r]);
       G.res[k] += L.length; pop('+' + L.length + ' ' + tr(INFO[k].n + 's'), RX(KINDS.indexOf(k)), RY - 26, INFO[k].rim[0]); for (const [c, r] of L) G.shots.push({ x:cx(c), y:cy(r), tx:RX(KINDS.indexOf(k)), ty:RY, t:-Math.random() * .4, col:INFO[k].rim[1], army:true }); clearCells(L); }
-    else if (H.k === 'jacques') { damage(40 + G.lv * 12, hx, 572, '#bfe6ff', 0); G.fx.push({ k:'bolt', t:0 }); }
-    else if (H.k === 'jean') { const got = G.solMax - G.sold; G.sold = G.solMax; G.shield += 2; pop('+' + got + ' ' + tr('soldats guéris') + ' · 🛡×2', 250, 772, '#c8ffc8'); G.fx.push({ k:'shield', x:200, y:775, t:0 }); }
+    else if (H.k === 'jacques') { damage(40 + G.lv * 12, hx, 650, '#bfe6ff', 0); G.fx.push({ k:'bolt', t:0 }); }
+    else if (H.k === 'jean') { const got = G.solMax - G.sold; G.sold = G.solMax; G.shield += 2; pop('+' + got + ' ' + tr('soldats guéris') + ' · 🛡×2', 250, 252, '#c8ffc8'); G.fx.push({ k:'shield', x:200, y:AY, t:0 }); }
     else if (H.k === 'paul') { let n = 6; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const C = G.cell[r][c]; if (C.ch) { C.ch = 0; G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); } if (C.fog && n > 0) { reveal(c, r); n--; } } G.fx.push({ k:'quake', t:0 }); }
     else if (H.k === 'jesus') { damage(Math.round(G.fort.max * .3), 200, 560, '#fff3c4', 0); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const C = G.cell[r][c]; C.ch = 0; C.fire = 0; if (C.ob) { C.ob.hp = 1; hitOb(c, r, 1); } }
       G.sold = G.solMax; G.foeT += 600; G.fx.push({ k:'flash', t:0 }); G.fx.push({ k:'flash', t:-12 }); if (G.phase === 'idle') { fall(); G.phase = 'fall'; G.pt = 0; } }
@@ -12537,7 +12542,7 @@ const M3 = (() => {
     bossHit(path);
     sfx('bless'); G.phase = 'clear'; G.pt = 0; G.chains++; return true; }
   function reveal(c, r) { const C = G.cell[r][c]; if (!C.fog) return; C.fog = 0; const k = C.p ? C.p.k : 'P'; G.sold++; G.solMax++; G.freed++; G.res[k]++;
-    if (!G.quiet) pop('+1 allié', cx(c), cy(r) - 14, INFO[k].rim[0]); G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); G.shots.push({ x:cx(c), y:cy(r), tx:200, ty:778, t:0, col:INFO[k].rim[1], army:true }); }
+    if (!G.quiet) pop('+1 allié', cx(c), cy(r) - 14, INFO[k].rim[0]); G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); G.shots.push({ x:cx(c), y:cy(r), tx:200, ty:AY, t:0, col:INFO[k].rim[1], army:true }); }
   function hitOb(c, r, n) { const C = G.cell[r][c]; if (!C.ob) return; C.ob.hp -= n; C.ob.hit = 10; if (C.ob.hp <= 0) { G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); if (C.ob.k === 'idole') { G.fx.push({ k:'boom', x:cx(c), y:cy(r), t:0 }); pop('🗿 ' + tr('Idole renversée !'), cx(c), cy(r) - 14, '#ffe08a'); sfx('win'); } else if (!G.quiet) pop(C.ob.k === 'demon' ? 'Démon chassé !' : 'Pensée renversée', cx(c), cy(r) - 14, '#e8d0ff'); C.ob = null; C.p = null; } }
   function damage(n, x, y, col, delay) { G.shots.push({ x, y, tx:FX, ty:FY - 10, t:-(delay || 0), col, n:Math.max(1, Math.round(n)) }); }
   function pop(t, x, y, col) { for (let i = 0; i < 4; i++) if (G.pops.some(q => q.life > 40 && Math.abs(q.x - x) < 90 && Math.abs(q.y - y) < 14)) y -= 16; G.pops.push({ t, x, y, col, life:80 }); }
@@ -12561,32 +12566,32 @@ const M3 = (() => {
     if (R.P) dmg += R.P * 1.2;
     if (R.A) { dmg += R.A * .6; let n = Math.floor(R.A / 2); for (let r = 0; r < ROWS && n > 0; r++) for (let c = 0; c < COLS && n > 0; c++) if (inMask(c, r) && G.cell[r][c].ob) { if (G.cell[r][c].ob.k === 'idole') continue; G.cell[r][c].ob.hp = 1; hitOb(c, r, 1); n--; } }
     if (R.V) { let n = Math.max(1, Math.floor(R.V / 3)); for (let r = 0; r < ROWS && n > 0; r++) for (let c = 0; c < COLS && n > 0; c++) if (inMask(c, r) && G.cell[r][c].fog) { reveal(c, r); n--; } dmg += R.V * .3; }
-    if (R.S) { const h = Math.max(1, Math.floor(R.S / 3)); const got = Math.min(h, Math.max(0, G.solMax - G.sold)); G.sold += got; if (got) pop('+' + got + ' ' + tr('soldats guéris'), 290, 772, '#c8ffc8');
+    if (R.S) { const h = Math.max(1, Math.floor(R.S / 3)); const got = Math.min(h, Math.max(0, G.solMax - G.sold)); G.sold += got; if (got) pop('+' + got + ' ' + tr('soldats guéris'), 290, 252, '#c8ffc8');
       let n = Math.ceil(R.S / 2); for (let r = 0; r < ROWS && n > 0; r++) for (let c = 0; c < COLS && n > 0; c++) if (inMask(c, r) && G.cell[r][c].ch) { G.cell[r][c].ch = 0; G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); n--; } dmg += R.S * .3; }
     if (R.C) { if (G.rule === 'braise') { const L = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (G.cell[r][c] && G.cell[r][c].fire) L.push([c, r]); douse(L.slice(0, Math.ceil(R.C / 2))); }
-      G.shield += (R.C >= 3 ? 1 : 0) + Math.floor(R.C / 8); G.foeT += R.C * 14; dmg += R.C * .3; if (R.C >= 3) G.fx.push({ k:'shield', x:200, y:775, t:0 }); }
+      G.shield += (R.C >= 3 ? 1 : 0) + Math.floor(R.C / 8); G.foeT += R.C * 14; dmg += R.C * .3; if (R.C >= 3) G.fx.push({ k:'shield', x:200, y:AY, t:0 }); }
     const AL = allies(); let py = 470; if (AL.all) G.cine = { i:0, t:0, L:[{ all:true, n:'Pentecôte', d:'tout le plateau s\'enflamme : ×1,5' }] }; else if (AL.L.length) G.cine = { i:0, t:0, L:AL.L.map(x => ({ a:x.a, b:x.b, n:x.n, d:x.d })) };
     for (const x of AL.L) { pop('★ ' + tr(x.n) + ' !', 200, py, '#ffe08a'); py += 18;
       if (x.n === 'Percée') { dmg += 18 + G.lv * 8; G.fx.push({ k:'boom', x:FX, y:FY, t:0 }); }
-      else if (x.n === 'Restauration') { const got = G.solMax - G.sold; G.sold = G.solMax; if (got) pop('+' + got + ' ' + tr('soldats guéris'), 290, 772, '#c8ffc8'); G.fx.push({ k:'shield', x:200, y:775, t:0 }); }
+      else if (x.n === 'Restauration') { const got = G.solMax - G.sold; G.sold = G.solMax; if (got) pop('+' + got + ' ' + tr('soldats guéris'), 290, 252, '#c8ffc8'); G.fx.push({ k:'shield', x:200, y:AY, t:0 }); }
       else if (x.n === 'Mission') { let n = 5; for (let r = 0; r < ROWS && n > 0; r++) for (let c = 0; c < COLS && n > 0; c++) if (G.cell[r][c].fog) { reveal(c, r); n--; } if (n) { G.sold += n; G.solMax += n; } }
       else if (x.n === 'Trompettes') { for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (G.cell[r][c].ob) { if (G.cell[r][c].ob.k === 'idole') continue; G.cell[r][c].ob.hp = 1; hitOb(c, r, 1); } } }
     if (AL.all) { dmg *= 1.5; pop('🔥 ' + tr('Pentecôte !'), 200, py, '#ffb070'); for (let i = 0; i < 6; i++) G.fx.push({ k:'boom', x:40 + i * 64, y:410, t:-i * 3 }); }
-    G.quiet = false; dmg *= boost; damage(dmg, 200, 725, '#f5c45a', 1); G.path = [];
+    G.quiet = false; dmg *= boost; G.shots.push({ x:200, y:AY, tx:FX, ty:FY - 6, t:-.85, col:'#f5c45a', n:Math.max(1, Math.round(dmg)), big:true, uni:unity > 1 || AL.L.length > 0 }); G.fx.push({ k:'charge', t:0, n:Math.min(14, G.sold) }); G.path = [];
     const top = KINDS.reduce((a, k) => R[k] > R[a] ? k : a, 'P');
     pop(tr(INFO[top].att) + (unity > 1 ? ' — ' + tr('unie') + ' !' : ' !'), 200, 420, '#fff3c4');
     for (const k of KINDS) R[k] = 0; G.attacks++; if (G.phase === 'idle') { fall(); G.phase = 'fall'; G.pt = 0; } sfx('bless'); G.fx.push({ k:'flash', t:0 }); }
   // ---------- l'ennemi attaque en temps réel ----------
   function foeAct() { const f = G.next, lv = G.lv;
-    G.shots.push({ x:FX, y:FY - 10, tx:200, ty:f.k === 'fleches' ? 775 : f.k === 'accusation' ? RY : 410, t:0, col:'#b070e0', foe:true });
+    G.shots.push({ x:FX, y:FY - 10, tx:200, ty:f.k === 'fleches' ? AY : f.k === 'accusation' ? RY : 410, t:0, col:'#b070e0', foe:true });
     pop(f.ic + ' ' + tr(f.n) + ' !', 200, 252, '#ffb0c8'); sfx('hurt');
-    if (f.k === 'fleches') { if (G.shield > 0) { G.shield--; pop(tr('Bouclier de louange !'), 290, 772, '#e0d0ff'); } else { const n = 2 + lv + Math.floor(G.t / 2400); G.sold = Math.max(0, G.sold - n); G.hurt = 30; pop('−' + n + ' ' + tr('soldats'), 290, 772, '#ff8a8a'); for (let i = 0; i < 5; i++) G.fx.push({ k:'arrow', x:200 + (i - 2) * 40, y:780, t:-i * 3 }); } }
+    if (f.k === 'fleches') { if (G.shield > 0) { G.shield--; pop(tr('Bouclier de louange !'), 290, 252, '#e0d0ff'); } else { const n = 2 + lv + Math.floor(G.t / 2400); G.sold = Math.max(0, G.sold - n); G.hurt = 30; pop('−' + n + ' ' + tr('soldats'), 290, 252, '#ff8a8a'); for (let i = 0; i < 5; i++) G.fx.push({ k:'arrow', x:200 + (i - 2) * 40, y:AY, t:-i * 3 }); } }
     else if (f.k === 'mensonge' || f.k === 'chaines') { const L = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (movable(c, r)) L.push([c, r]);
       for (let n = 0; n < (f.k === 'mensonge' ? 1 + lv : 2 + lv) && L.length; n++) { const [c, r] = L.splice(rnd(L.length), 1)[0], C = G.cell[r][c];
         if (f.k === 'mensonge') { C.p = null; C.ob = { k:'pensee', hp:1, lie:LIES[rnd(LIES.length)], born:30 }; } else C.ch = 1; } }
     else if (f.k === 'accusation') { const k = KINDS.reduce((a, k) => G.res[k] > G.res[a] ? k : a, 'P'), n = Math.ceil(G.res[k] / 2); G.res[k] -= n; if (n) pop('−' + n + ' ' + tr(INFO[k].n), RX(KINDS.indexOf(k)), RY - 26, '#ff9ab0'); }
     else if (f.k === 'rempart') { const n = 20 + lv * 8; G.fort.hp = Math.min(G.fort.max, G.fort.hp + n); pop('+' + n, FX, 96, '#d8b0ff'); }
-    G.next = pickFoe(); G.foeT = G.L.every - Math.min(150, Math.floor(G.t / 30)); checkEnd(); }
+    G.foeAnim = 26; G.next = pickFoe(); G.foeT = G.L.every - Math.min(150, Math.floor(G.t / 30)); checkEnd(); }
   // ---------- mise à jour ----------
   function update() { if (!G) return; G.t++; if (G.t === 20 || G.t === 90) for (const k in SPR) delete SPR[k]; /* les images finissent parfois de se charger après le 1er dessin */
     if (G.cine) { const C = G.cine; C.t++; if (C.t === 30) sfx(C.L[C.i].all ? 'flame' : 'win'); if (C.t >= CINE_T) { C.i++; C.t = 0; if (C.i >= C.L.length) G.cine = null; } return; } // le jeu s'arrête pendant la scène d'alliance
@@ -12595,9 +12600,9 @@ const M3 = (() => {
       if (!busy) { G.phase = 'idle'; if (!(G.rule === 'captifs' && freeCaps()) && !anyMove()) shuffle(); } }
     ruleTick();
     if (!G.end) { if (G.foeT > 0) G.foeT--; else if ((G.phase === 'idle' && !G.path.length) || G.next.k === 'fleches' || G.next.k === 'accusation' || G.next.k === 'rempart') foeAct(); }
-    for (const s of G.shots) { s.t += .045; if (s.t >= 1 && !s.done) { s.done = true; if (s.n) { const n2 = Math.max(1, Math.round(s.n * hitMult())); G.fort.hp = Math.max(0, G.fort.hp - n2); G.fort.hit = 12; G.fort.shake = 10; pop('−' + n2, FX + rnd(30) - 15, 96, '#fff'); checkEnd(); } } }
+    for (const s of G.shots) { s.t += .045; if (s.t >= 1 && !s.done) { s.done = true; if (s.n) { const n2 = Math.max(1, Math.round(s.n * hitMult())); G.fort.hp = Math.max(0, G.fort.hp - n2); G.fort.hit = 12; G.fort.shake = 10; if (s.big) { G.impact = { t:0, n:n2, uni:s.uni }; G.shake = 22; sfx('flame'); } pop('−' + n2, FX + rnd(30) - 15, 96, '#fff'); checkEnd(); } } }
     G.shots = G.shots.filter(s => s.t < 1.15); for (const f of G.fx) f.t++; G.fx = G.fx.filter(f => f.t < 45); for (const p of G.pops) { p.life--; p.y -= .35; } G.pops = G.pops.filter(p => p.life > 0);
-    if (G.fort.hit) G.fort.hit--; if (G.fort.shake) G.fort.shake--; if (G.hurt) G.hurt--; if (G.msg) G.msg.life--; if (G.end) G.end.t++;
+    if (G.impact && ++G.impact.t > 64) G.impact = null; if (G.shake) G.shake--; if (G.foeAnim) G.foeAnim--; if (G.fort.hit) G.fort.hit--; if (G.fort.shake) G.fort.shake--; if (G.hurt) G.hurt--; if (G.msg) G.msg.life--; if (G.end) G.end.t++;
     for (const row of G.cell) for (const C of row) if (C && C.ob) { if (C.ob.hit) C.ob.hit--; if (C.ob.born) C.ob.born--; }
     G.hint = G.phase === 'idle' && !G.path.length ? G.hint + 1 : 0; if (!G.hint) G.hp = null; }
   function shuffle() { const ps = []; for (const row of G.cell) for (const C of row) if (C && C.p && !C.fog && !C.ob && !C.ch) ps.push(C.p); for (let i = ps.length - 1; i > 0; i--) { const j = rnd(i + 1); [ps[i], ps[j]] = [ps[j], ps[i]]; }
@@ -12647,7 +12652,7 @@ const M3 = (() => {
   function bg() { const g = ctx.createLinearGradient(0, 0, 0, 800); g.addColorStop(0, '#2e1848'); g.addColorStop(.45, '#24123c'); g.addColorStop(1, '#120a20'); ctx.fillStyle = g; ctx.fillRect(0, 0, 400, 800);
     for (const [x, y, r, a] of [[200, 230, 220, .28], [60, 420, 170, .2], [360, 600, 180, .2], [200, 790, 260, .3]]) { const R = ctx.createRadialGradient(x, y, 10, x, y, r); R.addColorStop(0, 'rgba(150,80,210,' + a + ')'); R.addColorStop(1, 'rgba(150,80,210,0)'); ctx.fillStyle = R; ctx.fillRect(0, 0, 400, 800); }
     // silhouettes : tours et rochers dans la brume
-    ctx.fillStyle = 'rgba(20,10,36,.75)'; ctx.beginPath(); ctx.moveTo(188, 225); ctx.lineTo(188, 120); ctx.lineTo(194, 120); ctx.lineTo(198, 70); ctx.lineTo(202, 120); ctx.lineTo(208, 120); ctx.lineTo(208, 225); ctx.fill();
+    ctx.fillStyle = 'rgba(20,10,36,.75)'; /* la tour du milieu est retirée : la forteresse est maintenant en long en haut */
     ctx.beginPath(); ctx.moveTo(0, 560); ctx.lineTo(0, 300); ctx.lineTo(10, 290); ctx.lineTo(18, 330); ctx.lineTo(30, 380); ctx.lineTo(26, 450); ctx.lineTo(38, 520); ctx.lineTo(30, 560); ctx.fill();
     ctx.beginPath(); ctx.moveTo(400, 560); ctx.lineTo(400, 330); ctx.lineTo(388, 350); ctx.lineTo(372, 420); ctx.lineTo(378, 480); ctx.lineTo(366, 560); ctx.fill();
     ctx.beginPath(); ctx.moveTo(0, 800); ctx.lineTo(0, 700); ctx.quadraticCurveTo(80, 660, 160, 700); ctx.quadraticCurveTo(260, 650, 400, 690); ctx.lineTo(400, 800); ctx.fill();
@@ -12693,10 +12698,10 @@ const M3 = (() => {
     const AL = allies(); if (AL.all) { czGlow(330, 612, 50, '255,160,80', .3 + .15 * Math.sin(G.t / 4)); txt('🔥 ' + tr('Pentecôte !'), 382, 616, 11, '#ffb070', 'right', PRM.serif); }
     else if (AL.L.length) { czGlow(330, 612, 50, '255,220,120', .25 + .12 * Math.sin(G.t / 4)); txt('★ ' + AL.L.map(x => tr(x.n)).join(' + '), 382, 616, 10.5, '#ffe08a', 'right', PRM.serif); }
     else txt(tot ? '→ ' + tr(INFO[top].att) : '🔗 ' + tr('Relie pour rassembler'), 382, 616, 9.5, tot ? INFO[top].rim[0] : '#c8b8e0', 'right', PRM.serif, false);
-    ctx.strokeStyle = 'rgba(232,184,80,.25)'; ctx.lineWidth = 1; ctx.beginPath(); for (let i = 1; i < 5; i++) { const x = (RX(i - 1) + RX(i)) / 2; ctx.moveTo(x, 626); ctx.lineTo(x, 676); } ctx.stroke();
+    ctx.strokeStyle = 'rgba(232,184,80,.25)'; ctx.lineWidth = 1; ctx.beginPath(); for (let i = 1; i < 5; i++) { const x = (RX(i - 1) + RX(i)) / 2 + 0; ctx.moveTo(x, 626); ctx.lineTo(x, 676); } ctx.stroke();
     KINDS.forEach((k, i) => { const x = RX(i), on = R[k] > 0; if (on && k === top) czGlow(x, RY, 24, '255,230,160', .25); shield(k, x, RY, .95, on);
       txt(tr(INFO[k].n), x, 660, 10, '#fff', 'center', PRM.serif); txt(String(R[k]), x, 676, 13, R[k] >= NEED ? '#ffe08a' : on ? '#fff3c4' : '#e0d8ec', 'center', PRM.serif); if (R[k] >= NEED) txt('★', x + 16, 674, 9, '#ffe08a', 'center'); }); }
-  function heroBar() { HER.forEach((H, i) => { const x = RX(i), y = 562, v = G.hc[H.k] / H.need, full = v >= 1;
+  function heroBar() { HER.forEach((H, i) => { const x = HX(i), y = 562, v = G.hc[H.k] / H.need, full = v >= 1;
       if (full || H.k === 'jesus') czGlow(x, y, 30, '255,210,110', (full ? .45 : .2) + .2 * Math.sin(G.t / 5 + i));
       ctx.save(); if (!full) ctx.globalAlpha = .82 + .18 * v; spr('f' + H.k, x, y - 1, 1.02); ctx.restore();
       ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(232,184,80,.35)'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(x, y, 20, 0, TAU); ctx.stroke();
@@ -12720,9 +12725,9 @@ const M3 = (() => {
     let fogs = 0, obs = 0; for (const row of G.cell) for (const C of row) if (C) { if (C.fog) fogs++; if (C.ob) obs++; }
     txt(tr('Niveau') + ' ' + (G.lv + 1), 330, 32, 10.5, '#fff', 'right', PRM.serif); ctx.fillStyle = 'rgba(232,184,80,.5)'; ctx.fillRect(335, 19, 1, 16); txt('❔' + fogs + ' ☁' + obs, 383, 32, 10.5, '#fff', 'right');
     frame(9, 10, 76, 34, 17, { glow:.2 }); txt('‹  ' + tr('Menu'), 47, 32, 13, '#f3e6c4', 'center', PRM.serif); }
-  function effects() { for (const s of G.shots) { if (s.t < 0) continue; const k = Math.min(1, s.t), x = lerp(s.x, s.tx, k) + Math.sin(k * Math.PI) * (s.army ? 0 : 40), y = lerp(s.y, s.ty, k); if (k >= 1) continue;
+  function effects() { for (const s of G.shots) { if (s.t < 0) continue; const k = Math.min(1, s.t), A = mp(s.x, s.y), B = mp(s.tx, s.ty), x = lerp(A[0], B[0], k) + Math.sin(k * Math.PI) * (s.army ? 0 : 40), y = lerp(A[1], B[1], k); if (k >= 1) continue;
       czGlow(x, y, s.n ? 22 : 12, s.foe ? '180,100,240' : '255,230,160', .7); cCirc(x, y, s.n ? 6 : 3.5, s.col, 0); cCirc(x, y, 2, '#fff', 0); }
-    for (const f of G.fx) { const k = f.t / 45; if (f.t < 0) continue;
+    for (const f0 of G.fx) { const k = f0.t / 45; if (f0.t < 0) continue; const f = f0.x != null && f0.y != null ? Object.assign({}, f0, { x:mp(f0.x, f0.y)[0], y:mp(f0.x, f0.y)[1] }) : f0;
       if (f.k === 'free') { ring(f.x, f.y, 6 + k * 26, '#fff3c4', 3 * (1 - k), 1 - k); czGlow(f.x, f.y, 16 + k * 18, '255,240,190', .6 * (1 - k)); }
       else if (f.k === 'shield') { ring(f.x, f.y, 20 + k * 60, '#d8c0ff', 4 * (1 - k), 1 - k); }
       else if (f.k === 'beam') { ctx.fillStyle = 'rgba(255,250,220,' + (.7 * (1 - k)) + ')'; ctx.fillRect(X0, f.y - CS * .4 * (1 - k), COLS * CS, CS * .8 * (1 - k)); }
@@ -12732,11 +12737,13 @@ const M3 = (() => {
       else if (f.k === 'sea') { ctx.fillStyle = 'rgba(120,200,255,' + (.55 * (1 - k)) + ')'; ctx.fillRect(f.x - CS * 1.5, Y0, CS * 3, ROWS * CS); ctx.fillStyle = 'rgba(40,110,200,' + (.6 * (1 - k)) + ')'; ctx.fillRect(f.x - CS * 1.5 - 10 * k, Y0, 10, ROWS * CS); ctx.fillRect(f.x + CS * 1.5 + 10 * k - 10, Y0, 10, ROWS * CS); }
       else if (f.k === 'bolt') { if (f.t < 20) { ctx.save(); ctx.strokeStyle = '#eaf6ff'; ctx.lineWidth = 4; ctx.shadowColor = '#9ad8ff'; ctx.shadowBlur = 14; ctx.beginPath(); ctx.moveTo(FX + 30, 0); ctx.lineTo(FX - 8, 60); ctx.lineTo(FX + 14, 72); ctx.lineTo(FX - 4, FY + 20); ctx.stroke(); ctx.restore(); } }
       else if (f.k === 'quake') { ctx.fillStyle = 'rgba(255,240,200,' + (.25 * (1 - k)) + ')'; ctx.fillRect(X0, Y0 + Math.sin(f.t) * 3, COLS * CS, ROWS * CS); }
-      else if (f.k === 'hero') { const kk = Math.min(1, f.t / 30); czGlow(f.x, 568 - kk * 140, 40, '255,240,190', .6 * (1 - kk)); spr('h' + f.h, f.x + (200 - f.x) * kk, 568 - kk * 150, .9 + kk * 1.4); }
+      else if (f.k === 'hero') { const kk = Math.min(1, f.t / 30); const H0 = [f.x, HY]; czGlow(H0[0], H0[1] - kk * 140, 40, '255,240,190', .6 * (1 - kk)); spr('h' + f.h, H0[0] + (200 - H0[0]) * kk, H0[1] - kk * 150, .9 + kk * 1.4); }
       else if (f.k === 'flash') { ctx.fillStyle = 'rgba(255,240,200,' + (.25 * (1 - k)) + ')'; ctx.fillRect(0, 0, 400, 800); }
       else if (f.k === 'arrow') { const kk = Math.min(1, f.t / 14); emo('🔥', lerp(f.x - 20, f.x, kk), lerp(f.y - 90, f.y, kk), 13); }
-      else if (f.k === 'march') { const kk = Math.min(1, f.t / 34); piece(f.kind, lerp(f.x, FX, kk) + Math.sin(kk * Math.PI) * 50, lerp(f.y, FY, kk), .55); } }
-    for (const p of G.pops) { ctx.save(); ctx.globalAlpha = Math.min(1, p.life / 20); txt(p.t, p.x, p.y, 12, p.col, 'center', PRM.serif); ctx.restore(); }
+      else if (f.k === 'charge') { const kk = Math.min(1, f.t / 36); for (let i = 0; i < f.n; i++) { const x0 = 30 + (i * 26) % 340, y0 = AY + 18 - (i % 2) * 5, e0 = Math.max(0, Math.min(1, (kk - i * .02) / .8)), e = e0 * e0 * (3 - 2 * e0);
+          if (e >= 1) continue; const X = x0 + (FX - x0) * e * .85, Y = y0 + (FY - y0) * e - Math.sin(e * Math.PI) * 26; czGlow(X, Y - 8, 16, '255,214,110', .55 * e); ctx.save(); ctx.translate(X, Y); ctx.scale(.62, .62); czSoldier(0, 0, SOLD_ORDER[i % SOLD_ORDER.length], G.t + i * 5, { dir:'right', i, walk:G.t / 2 + i }); ctx.restore(); } }
+      else if (f.k === 'march') { const kk = Math.min(1, f.t / 34); const T = mp(FX, FY); piece(f.kind, lerp(f.x, T[0], kk) + Math.sin(kk * Math.PI) * 50, lerp(f.y, T[1], kk), .55); } }
+    for (const p of G.pops) { const q = mp(p.x, p.y); ctx.save(); ctx.globalAlpha = Math.min(1, p.life / 20); txt(p.t, q[0], q[1], 12, p.col, 'center', PRM.serif); ctx.restore(); }
     if (G.msg && G.msg.life > 0) { ctx.save(); ctx.globalAlpha = Math.min(1, G.msg.life / 30); glass(12, 388, 376, G.msg.t2 ? 52 : 36, 12); if (G.msg.t2) txt(tr(G.msg.t2), 200, 430, 11.5, '#ffe08a', 'center', PRM.serif); txt(tr(G.msg.t), 200, 411, 12, '#fff3c4', 'center', PRM.serif); ctx.restore(); } }
   function endScreen() { if (!G.end) return; const e = G.end, k = Math.min(1, e.t / 30); ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = 'rgba(10,6,20,.72)'; ctx.fillRect(0, 0, 400, 800);
     prmGlass(24, 220, 352, 340, 20, null, true, true);
@@ -12767,15 +12774,68 @@ const M3 = (() => {
       ctx.globalAlpha = a * Math.min(1, (t - 38) / 10); txt(tr(it.d), 200, y + 46, 14, '#fff3c4', 'center', PRM.serif);
       if (!it.all) txt(tr(INFO[it.a].n) + ' + ' + tr(INFO[it.b].n), 200, cy0 - 92, 13, '#e8d8ff', 'center', PRM.serif); else txt(tr('Les 5 serviteurs ensemble'), 200, cy0 - 150, 13, '#e8d8ff', 'center', PRM.serif); }
     ctx.restore(); }
-  function draw() { if (!G) return; bake();  ctx.setTransform(2, 0, 0, 2, 0, 0); bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress(); ruleDraw(1); enemy(); heroBar(); reserves(); attackBtn(); army(); hud(); effects(); cineDraw(); endScreen(); }
+  function draw() { if (!G) return; bake(); ctx.setTransform(2, 0, 0, 2, 0, 0); if (G.shake) ctx.translate(Math.sin(G.t * 7) * G.shake * .3, Math.cos(G.t * 9) * G.shake * .25);
+    bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress2(); ruleDraw(1); foes(); army2(); ctx.save(); ctx.translate(200, HY); ctx.scale(.86, .86); ctx.translate(-200, -562); heroBar(); ctx.restore(); reserves2(); attackBtn2(); hud(); effects(); impactDraw(); cineDraw(); endScreen(); }
+  // ---------- nouvelle disposition (demande du 7 déc. 2026) ----------
+  function fortress2() { const F = G.fort, sh = F.shake ? Math.sin(F.shake * 2) * 3 : 0, t = G.t; frame(8, 56, 384, 98, 16, { orn:30 });
+    ctx.save(); rrPath(ctx, 12, 60, 376, 90, 13); ctx.clip(); const g = ctx.createLinearGradient(0, 60, 0, 150); g.addColorStop(0, '#3a1e58'); g.addColorStop(1, '#160a26'); ctx.fillStyle = g; ctx.fillRect(8, 56, 384, 98);
+    czGlow(200, 112, 170, F.hit ? '255,240,200' : '170,90,230', F.hit ? .7 : .4); ctx.fillStyle = 'rgba(20,8,32,.9)'; ctx.beginPath(); ctx.ellipse(200, 140, 190, 9, 0, 0, TAU); ctx.fill();
+    ctx.translate(sh, 0); const wall = (x, w, h) => { const q = ctx.createLinearGradient(0, 138 - h, 0, 138); q.addColorStop(0, '#55347a'); q.addColorStop(1, '#201034'); ctx.fillStyle = q; ctx.fillRect(x, 138 - h, w, h); for (let i = 0; i < w / 12; i++) ctx.fillRect(x + 2 + i * 12, 138 - h - 6, 7, 6); };
+    wall(30, 340, 28); wall(36, 34, 52); wall(330, 34, 52); wall(120, 26, 42); wall(254, 26, 42); wall(168, 64, 62);
+    ctx.strokeStyle = 'rgba(200,150,255,.25)'; ctx.lineWidth = .8; for (let r = 1; r < 4; r++) { ctx.beginPath(); ctx.moveTo(30, 138 - r * 8); ctx.lineTo(370, 138 - r * 8); ctx.stroke(); }
+    ctx.fillStyle = '#0e0618'; ctx.beginPath(); ctx.moveTo(189, 138); ctx.lineTo(189, 116); ctx.arc(200, 116, 11, Math.PI, 0); ctx.lineTo(211, 138); ctx.fill();
+    ctx.fillStyle = '#f5c45a'; ctx.shadowColor = 'rgba(255,200,90,.8)'; ctx.shadowBlur = 8; ctx.font = 'bold 20px ' + PRM.serif; ctx.textAlign = 'center'; ctx.fillText(G.L.sym, 200, 100); ctx.shadowBlur = 0; ctx.textAlign = 'left';
+    const d = 1 - F.hp / F.max; ctx.strokeStyle = 'rgba(255,230,160,.85)'; ctx.lineWidth = 1.5; for (let i = 0; i < Math.floor(d * 9); i++) { const x = 44 + i * 37; ctx.beginPath(); ctx.moveTo(x, 112); ctx.lineTo(x + 5, 120); ctx.lineTo(x - 2, 128); ctx.lineTo(x + 4, 136); ctx.stroke(); }
+    for (const x of [70, 146, 254, 330]) flame(x, 124, t + x); ctx.restore();
+    pill(100, 45, 200, 22, tr(G.L.f), '🛡'); cBar(30, 142, 270, 8, F.hp / F.max, '#a548e0'); txt(F.hp + ' / ' + F.max, 372, 150, 10.5, '#f3e6c4', 'right', PRM.serif); }
+  function foes() { const f = G.next, urgent = G.foeT < 180, sec = Math.ceil(G.foeT / 60), k = Math.min(1, G.foeT / G.L.every), t = G.t;
+    rrPath(ctx, 14, 160, 372, 22, 11); ctx.fillStyle = 'rgba(40,14,34,.88)'; ctx.fill(); ctx.strokeStyle = urgent ? 'rgba(255,110,140,' + (.6 + .4 * Math.sin(t / 3)) + ')' : 'rgba(255,120,170,.45)'; ctx.lineWidth = 1.2; ctx.stroke();
+    emo(f.ic, 29, 171, 12); txt(tr(f.n), 42, 175, 10.5, '#ffd0e0', 'left', PRM.serif); rrPath(ctx, 196, 166, 134, 10, 5); ctx.fillStyle = '#2a1222'; ctx.fill();
+    rrPath(ctx, 196, 166, Math.max(10, 134 * k), 10, 5); const B = ctx.createLinearGradient(0, 166, 0, 176); B.addColorStop(0, urgent ? '#ff8aa0' : '#ff9ac8'); B.addColorStop(1, urgent ? '#d8284a' : '#d84a8a'); ctx.fillStyle = B; ctx.fill();
+    txt(sec + ' s', 376, 176, 11, urgent ? '#ff9aac' : '#ffd0e0', 'right', PRM.serif);
+    const lunge = G.foeAnim ? Math.sin((26 - G.foeAnim) / 26 * Math.PI) * 12 : 0, knock = G.impact ? Math.max(0, 1 - G.impact.t / 30) * 18 : 0;
+    for (let i = 0; i < 7; i++) { const x = 42 + i * 52.7 + Math.sin(t / 3 + i * 2) * (urgent ? 4 : 2), y = 206 + Math.sin(t / 5 + i * 1.7) * 3 + lunge - knock; if (urgent) czGlow(x, y - 4, 20, '255,70,110', .18);
+      try { czSpirit(x, y, 1.05, G.L.sym, t * 3 + i * 9, !!(G.impact && G.impact.t < 22)); } catch (e) {} }
+    ctx.save(); const fl = ctx.createLinearGradient(0, 0, 400, 0); fl.addColorStop(0, 'rgba(255,214,110,0)'); fl.addColorStop(.5, 'rgba(255,214,110,.6)'); fl.addColorStop(1, 'rgba(255,214,110,0)'); ctx.strokeStyle = fl; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(14, 228); ctx.lineTo(386, 228); ctx.stroke(); ctx.restore(); diamond(200, 228, 3.5); }
+  function army2() { frame(8, 234, 384, 56, 12); const n = G.sold, low = n <= 4, ch = G.fx.some(f => f.k === 'charge' && f.t >= 0);
+    if (G.hurt) { ctx.save(); rrPath(ctx, 10, 236, 380, 52, 11); ctx.fillStyle = 'rgba(255,60,60,' + (G.hurt / 30 * .35) + ')'; ctx.fill(); ctx.restore(); }
+    txt('👥 ' + tr('Ton armée') + ' : ' + n, 20, 250, 11, low ? '#ff9a9a' : '#f5c45a', 'left', PRM.serif);
+    if (G.shield) { emo('🛡️', 330, 246, 11); txt('×' + G.shield, 342, 250, 10, '#e0d0ff', 'left'); }
+    ctx.beginPath(); ctx.arc(374, 248, 8, 0, TAU); ctx.fillStyle = '#1a1026'; ctx.fill(); ctx.strokeStyle = '#e8b850'; ctx.lineWidth = 1; ctx.stroke(); txt('i', 374, 252.5, 11, '#f5d98a', 'center', PRM.serif);
+    const m = Math.min(n, 24); for (let i = 0; i < m; i++) { if (ch && i < 14) continue; const row = i % 2, col = Math.floor(i / 2), x = 28 + col * 29 + row * 14, y = 284 - row * 5 + Math.sin(G.t / 4 + i) * .8;
+      ctx.save(); ctx.translate(x, y); ctx.scale(.6, .6); czSoldier(0, 0, SOLD_ORDER[i % SOLD_ORDER.length], G.t + i * 9, { dir:'right', i, walk:G.t / 8 + i }); ctx.restore(); }
+    if (n > 24) txt('+' + (n - 24), 384, 284, 9, '#f3e6c4', 'right'); }
+  function reserves2() { frame(8, 710, 290, 80, 14); const R = G.res, top = KINDS.reduce((a, k) => R[k] > R[a] ? k : a, 'P');
+    ctx.strokeStyle = 'rgba(232,184,80,.25)'; ctx.lineWidth = 1; ctx.beginPath(); for (let i = 1; i < 5; i++) { const x = (RX(i - 1) + RX(i)) / 2; ctx.moveTo(x, 722); ctx.lineTo(x, 780); } ctx.stroke();
+    KINDS.forEach((k, i) => { const x = RX(i), on = R[k] > 0; if (on && k === top) czGlow(x, RY, 24, '255,230,160', .25); shield(k, x, RY - 4, .95, on);
+      txt(String(R[k]), x, 776, 14, R[k] >= NEED ? '#ffe08a' : on ? '#fff3c4' : '#a898c0', 'center', PRM.serif); if (R[k] >= NEED) txt('★', x + 15, 773, 9, '#ffe08a', 'center'); }); }
+  function attackBtn2() { const tot = KINDS.reduce((a, k) => a + G.res[k], 0), ready = tot >= 3, AL = allies(), al = AL.all || AL.L.length, x = 348, y = 751, t = G.t;
+    const pr = G.fx.some(f => f.k === 'charge' && f.t >= 0 && f.t < 8) ? .9 : ready ? 1 + .035 * Math.sin(t / 4) : 1;
+    if (ready) { czGlow(x, y, 66, al ? '255,150,70' : '255,200,90', .45 + .15 * Math.sin(t / 5)); const q = (t % 36) / 36; ring(x, y, 42 + q * 14, al ? '#ffb070' : '#ffd66e', 2.5, 1 - q); }
+    ctx.save(); ctx.translate(x, y); ctx.scale(pr, pr); if (!ready) ctx.globalAlpha = .75; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(0, 0, 40, 0, TAU);
+    const g = ctx.createLinearGradient(0, -40, 0, 40); g.addColorStop(0, ready ? '#fff0b0' : '#e8d59a'); g.addColorStop(.5, ready ? '#f0be4a' : '#c8a050'); g.addColorStop(1, ready ? '#a8701c' : '#7a5a28'); ctx.fillStyle = g; ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff6d0'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 33, 0, TAU); ctx.strokeStyle = 'rgba(120,70,10,.5)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.beginPath(); ctx.ellipse(0, -18, 24, 10, 0, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fill();
+    emo('⚔️', 0, -7, 24); txt(tr('ATTAQUER'), 0, 19, 10, '#3a2408', 'center', PRM.serif); ctx.restore();
+    if (tot) { ctx.beginPath(); ctx.arc(x + 29, y - 31, 12, 0, TAU); ctx.fillStyle = al ? '#e0802a' : '#c43a3a'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); txt(String(tot), x + 29, y - 27, tot > 99 ? 9 : 11, '#fff', 'center'); }
+    if (al) txt('★', x - 30, y - 30, 14, '#ffe08a', 'center'); }
+  function impactDraw() { const I = G.impact; if (!I) return; const t = I.t, k = t / 64, x = FX, y = FY - 4;
+    if (t < 10) { ctx.fillStyle = 'rgba(255,250,230,' + (1 - t / 10) * .8 + ')'; ctx.fillRect(-20, -20, 440, 840); }
+    for (let i = 0; i < 3; i++) ring(x, y, 20 + k * (170 + i * 70), '#ffd86a', 6 * (1 - k), Math.max(0, 1 - k * 1.4 - i * .15));
+    ctx.save(); ctx.translate(x, y); for (let i = 0; i < 18; i++) { ctx.rotate(TAU / 18); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(70 + k * 200, -8); ctx.lineTo(70 + k * 200, 8); ctx.closePath(); ctx.fillStyle = 'rgba(255,230,150,' + (.3 * (1 - k)) + ')'; ctx.fill(); } ctx.restore();
+    czGlow(x, y, 60 + k * 90, '255,240,190', .9 * (1 - k));
+    for (let i = 0; i < 16; i++) { const an = i / 16 * TAU + 1, dd = k * (90 + (i % 4) * 30); ctx.save(); ctx.translate(x + Math.cos(an) * dd * 1.4, y + Math.sin(an) * dd * .7 + k * k * 70); ctx.rotate(k * 8 + i); ctx.fillStyle = i % 2 ? '#55347a' : '#f5c45a'; ctx.fillRect(-4, -4, 8, 8); ctx.restore(); }
+    const sc = t < 8 ? .5 + t / 8 * .9 : 1.4 - Math.min(.4, (t - 8) / 20); ctx.save(); ctx.globalAlpha = Math.min(1, (64 - t) / 18); ctx.translate(200, 196 - k * 16); ctx.scale(sc, sc); ctx.textAlign = 'center';
+    ctx.font = 'bold 40px ' + PRM.serif; ctx.lineWidth = 6; ctx.strokeStyle = '#3a1408'; ctx.strokeText('−' + I.n, 0, 0); ctx.fillStyle = '#ffe08a'; ctx.fillText('−' + I.n, 0, 0);
+    const sub = I.uni ? tr('ATTAQUE UNIE !') : tr('ATTAQUE !'); ctx.font = 'bold 15px ' + PRM.serif; ctx.lineWidth = 4; ctx.strokeText(sub, 0, 22); ctx.fillStyle = '#fff'; ctx.fillText(sub, 0, 22); ctx.restore(); }
   // ---------- commandes : glisser ou toucher ----------
   const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 800]; };
   const cellAt = (X, Y) => { const c = Math.floor((X - X0) / CS), r = Math.floor((Y - Y0) / CS); return inMask(c, r) ? [c, r] : null; };
   function down(e) { const [X, Y] = at(e); if (G.cine) { G.cine.t = Math.max(G.cine.t, CINE_T - 14); return; } if (G.end) { if (G.end.t > 30) { if (G.end.k === 'win') { if (G.lv < LV.length - 1) start(G.lv + 1); else go('mode'); } else start(G.lv); } return; }
     if (X < 80 && Y < 46) { go('mode'); return; }
-    if (X > 34 && X < 366 && Y > 686 && Y < 734) { attack(); return; }
-    if (Y > 740 && X > 355) { G.msg = { t:'Relie 3 serviteurs pareils ou plus, puis ATTAQUER', t2:'6 de chaque sorte = une alliance · héros pleins = pouvoir', life:300 }; return; }
-    if (Y > 538 && Y < 598) { const i = Math.round((X - 46) / 77); if (i >= 0 && i < 5 && Math.abs(X - RX(i)) < 34) { useHero(i); return; } }
+    const [bx, by] = unBot(X, Y);
+    if (Math.hypot(X - 348, Y - 751) < 46) { attack(); return; }
+    if (Math.hypot(X - 374, Y - 249) < 16) { G.msg = { t:'Relie 3 serviteurs pareils ou plus, puis ATTAQUER', t2:'6 de chaque sorte = une alliance · héros pleins = pouvoir', life:300 }; return; }
+    if (Y > 646 && Y < 708) { const i = Math.round((X - 46) / 77); if (i >= 0 && i < 5 && Math.abs(X - HX(i)) < 34) { useHero(i); return; } }
     const q = cellAt(X, Y); if (!q || G.phase !== 'idle' || !movable(q[0], q[1])) return; G.hint = 0; if (G.msg && G.msg.life > 20) G.msg.life = 20; G.path = [q]; G.pk = G.cell[q[1]][q[0]].p.k; sfx('ok'); }
   function move(e) { if (state !== 'cmatch' || !G || !G.path.length) return; const [X, Y] = at(e), c = Math.floor((X - X0) / CS), r = Math.floor((Y - Y0) / CS);
     if (!inMask(c, r) || Math.hypot(X - cx(c), Y - cy(r)) > CS * .46) return; pathAdd([c, r]); } // il faut passer près du centre : on n'attrape pas la voisine en diagonale par erreur
@@ -12847,6 +12907,7 @@ MODES[1][1] = 'Rassemble les serviteurs, attaque la forteresse';
   ['L\'Accusateur marche sur le plateau', 'The Accuser walks across the board', 'El Acusador camina por el tablero'], ['Finis une chaîne à côté de son point qui brille !', 'End a chain next to his glowing weak spot!', '¡Termina una cadena junto a su punto brillante!'],
   ['La colère brûle', 'Anger burns', 'La ira quema'], ['soldat', 'soldier', 'soldado'], ['Captif libéré !', 'Captive freed!', '¡Cautivo liberado!'], ['Tous libres : tes coups comptent plein !', 'All free: your hits count in full!', '¡Todos libres: tus golpes valen completo!'],
   ['L\'Accusateur écrase', 'The Accuser crushes', 'El Acusador aplasta'], ['serviteurs', 'servants', 'siervos'], ['Point faible !', 'Weak spot!', '¡Punto débil!'], ['Coup sur l\'Accusateur', 'Hit on the Accuser', 'Golpe al Acusador'], ['braises éteintes', 'embers put out', 'brasas apagadas'], ['Idole renversée !', 'Idol toppled!', '¡Ídolo derribado!'],
+  ['ATTAQUE UNIE !', 'UNITED ATTACK!', '¡ATAQUE UNIDO!'], ['ATTAQUE !', 'ATTACK!', '¡ATAQUE!'],
   ['Tourne ton téléphone à la verticale pour ce mode', 'Turn your phone upright for this mode', 'Pon el teléfono en vertical para este modo']];
   for (const [fr, en, es] of T39) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
 
