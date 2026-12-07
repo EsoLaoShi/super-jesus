@@ -434,7 +434,7 @@ TR_TPL.push([/^(\d+) captifs libérés !$/, ['{1} captives set free!', '¡{1} ca
 // textes du mode vue de haut
 for (const r of [
   ["CHOISIS TON MODE DE JEU", "CHOOSE YOUR GAME MODE", "ELIGE TU MODO DE JUEGO", "SCEGLI LA MODALITÀ DI GIOCO", "ESCOLHA SEU MODO DE JOGO", "PONA LOLENGE YA LISANO", "CHAGUA AINA YA MCHEZO", "اختر نمط اللعب"],
-  ["Plateforme", "Platform", "Plataformas", "Piattaforme", "Plataforma", "Plateforme", "Majukwaa", "منصات"],
+  ["Super Jésus", "Super Jesus", "Súper Jesús", "Super Gesù", "Super Jesus", "Super Jésus", "Super Yesu", "سوبر يسوع"],
   ["Vue de haut", "Top-down view", "Vista desde arriba", "Vista dall'alto", "Vista de cima", "Kotala uta likolo", "Mtazamo wa juu", "منظور علوي"],
   ["23 niveaux : cours, saute, vole", "23 levels: run, jump, fly", "23 niveles: corre, salta, vuela", "23 livelli: corri, salta, vola", "23 níveis: corra, pule, voe", "Biteni 23: kima, pumbwa, pepa", "Ngazi 23: kimbia, ruka, paa", "23 مرحلة: اركض، اقفز، طر"],
   ["Niveau d'essai : explore la Galilée", "Trial level: explore Galilee", "Nivel de prueba: explora Galilea", "Livello di prova: esplora la Galilea", "Nível de teste: explore a Galileia", "Eteni ya komeka: tambola na Galilaya", "Ngazi ya majaribio: chunguza Galilaya", "مرحلة تجريبية: استكشف الجليل"],
@@ -11107,7 +11107,7 @@ for (const [fr, en, es] of [
   ['En construction : le premier niveau arrive bientôt !', 'Under construction: the first level is coming soon!', 'En construcción: ¡el primer nivel llega pronto!'],
 ]) for (const [l, v] of [['en', en], ['es', es]]) { TR[l].set(fr, v); TRU[l].set(fr.toUpperCase(), v.toUpperCase()); }
 trCache.clear();
-MODES.length = 0; MODES.push(['Plateforme', '23 niveaux : cours, saute, vole'], ['Le Monde du Cœur', 'Stratégie : renverse les forteresses du cœur']);
+MODES.length = 0; MODES.push(['Super Jésus', '23 niveaux : cours, saute, vole'], ['Le Monde du Cœur', 'Stratégie : renverse les forteresses du cœur']);
 if (modeSel > 1) modeSel = 0;
 let coeurMsgT = 0;
 modeChoose = function (i) {
@@ -12296,6 +12296,402 @@ coeurCardArt = function (px, py, pw, ph, t) { const I = CZIMG.bg;
     ctx.restore(); return; }
   ctx.fillStyle = '#2a1640'; ctx.fillRect(px, py, pw, ph); };
 // les panneaux tactiles de la ville et la bulle de l'avare restent opaques : cityPanel garde « op »
+
+// ================== Lot 39 : le Monde du Cœur — grand cœur (100 cases et plus), réserves de serviteurs, bouton ATTAQUER, ennemi en temps réel (7 déc. 2026) ==================
+// On aligne 3 serviteurs pareils (ou plus) : ils rejoignent la réserve de leur sorte. On appuie sur ATTAQUER : chaque sorte réunie donne sa propre attaque
+// (prophétique, pastorale, évangélisation, apostolique, louange). Pendant ce temps la forteresse attaque toutes les quelques secondes : si l'armée tombe à 0, on perd.
+if (typeof SOLD !== 'undefined' && !SOLD.chantre) SOLD.chantre = { n:'Chantre', uni:'#8a4ad8', str:'#ffe08a', cheek:'#ff9ae0', rng:64, cd:50, dmg:6, role:'Louange' };
+const M3 = (() => {
+  const KINDS = ['P', 'S', 'V', 'A', 'C'];
+  const INFO = {
+    P:{ n:'Prophète', sol:'prophete', rim:['#d6e4ff', '#2f5fc4', '#16307a'], ic:'🦅', att:'Attaque prophétique', eff:'Frappe fort la forteresse' },
+    S:{ n:'Pasteur', sol:'pasteur', rim:['#dcf5d0', '#3f9a4a', '#1a5a24'], ic:'🐑', att:'Attaque pastorale', eff:'Guérit : rend des soldats' },
+    V:{ n:'Évangéliste', sol:'evangeliste', rim:['#ffe6c8', '#e8862a', '#8a4a10'], ic:'📯', att:'Annonce de l\'Évangile', eff:'Libère les alliés cachés' },
+    A:{ n:'Apôtre', sol:'apotre', rim:['#ffd6d6', '#c43a3a', '#701818'], ic:'🚩', att:'Attaque apostolique', eff:'Renverse mensonges et murs' },
+    C:{ n:'Chantre', sol:'chantre', rim:['#eadcff', '#8a4ad8', '#45207a'], ic:'🎵', att:'Louange', eff:'Bouclier, ralentit l\'ennemi' },
+  };
+  const LV = [
+    { f:'Forteresse de l\'Avidité', sym:'$', W:11, H:11, hp:340, every:450, sold:12, fogs:14, obs:8 },
+    { f:'Forteresse de la Peur', sym:'!', W:13, H:13, hp:460, every:400, sold:14, fogs:18, obs:12 },
+    { f:'Forteresse de l\'Orgueil', sym:'♛', W:15, H:15, hp:600, every:350, sold:16, fogs:24, obs:16 },
+  ];
+  const FOES = [
+    { k:'fleches', n:'Flèches enflammées', ic:'🏹', d:'Tue des soldats', w:35 },
+    { k:'mensonge', n:'Mensonges', ic:'💬', d:'Bloque des cases', w:20 },
+    { k:'chaines', n:'Chaînes', ic:'⛓', d:'Enchaîne des serviteurs', w:15 },
+    { k:'accusation', n:'Accusation', ic:'👉', d:'Vole ta plus grosse réserve', w:15 },
+    { k:'rempart', n:'Rempart', ic:'🧱', d:'La forteresse se répare', w:15 },
+  ];
+  const LIES = ['Tu ne vaux rien', 'Garde tout', 'Personne ne t\'aime', 'Tu es seul', 'C\'est trop tard', 'J\'ai peur', 'Tu as échoué', 'Dieu t\'a oublié'];
+  const FX = 104, FY = 132, RY = 642, RX = i => 46 + i * 77; // repères de l'écran vertical (400 × 800)
+  let G = null, COLS = 1, ROWS = 1, CS = 30, X0 = 0, Y0 = 0, MASK = [];
+  const inMask = (c, r) => r >= 0 && r < ROWS && c >= 0 && c < COLS && MASK[r][c] === '#';
+  const cx = c => X0 + c * CS + CS / 2, cy = r => Y0 + r * CS + CS / 2;
+  const rnd = n => Math.floor(Math.random() * n);
+  function heart(W, H) { let M = []; for (let r = 0; r < H; r++) { let s = ''; for (let c = 0; c < W; c++) { const u = ((c + .5) / W - .5) * 2.55, v = 1.32 - (r + .5) / H * 2.5; s += (u * u + v * v - 1) ** 3 - u * u * v ** 3 <= 0 ? '#' : '.'; } M.push(s); }
+    M = M.filter(s => s.includes('#')); const a = Math.min(...M.map(s => s.indexOf('#'))), b = Math.max(...M.map(s => s.lastIndexOf('#'))); return M.map(s => s.slice(a, b + 1)); }
+  // ---------- petits outils de dessin ----------
+  const TAU = Math.PI * 2, SAN = 'Trebuchet MS, sans-serif', lerp = (a, b, k) => a + (b - a) * k;
+  function txt(t, x, y, s, c, al, f, b) { ctx.font = (b === false ? '' : 'bold ') + s + 'px ' + (f || SAN); ctx.fillStyle = c; ctx.textAlign = al || 'left'; ctx.fillText(t, x, y); ctx.textAlign = 'left'; }
+  function glass(x, y, w, h, r, gold) { prmGlass(x, y, w, h, r, null, true, gold !== false); }
+  function emo(e, x, y, s) { ctx.fillStyle = '#000'; ctx.font = s + 'px "Apple Color Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, x, y); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; }
+  function ring(x, y, r, col, w, a) { ctx.save(); ctx.globalAlpha = a == null ? 1 : Math.max(0, a); ctx.strokeStyle = col; ctx.lineWidth = Math.max(.1, w || 2); ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, TAU); ctx.stroke(); ctx.restore(); }
+  // ---------- les médaillons (dessinés une fois, puis recopiés) ----------
+  function medal(k, x, y, R) { const I = INFO[k], P = I.rim, g = ctx;
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(x, y + 2.5, R, 0, TAU); g.fill();
+    let gr = g.createLinearGradient(x, y - R, x, y + R); gr.addColorStop(0, P[0]); gr.addColorStop(.55, P[1]); gr.addColorStop(1, P[2]); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+    gr = g.createRadialGradient(x - R * .3, y - R * .4, 1, x, y, R * .85); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.35, P[0]); gr.addColorStop(1, P[1]); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R * .8, 0, TAU); g.fill();
+    g.save(); g.beginPath(); g.arc(x, y, R * .8, 0, TAU); g.clip();
+    try { g.translate(x, y + R * 1.02); g.scale(R / 14.5, R / 14.5); czSoldier(0, 0, I.sol, 0, { dir:'right' }); if (k === 'C') emo('🎵', 7, -13, 8); } catch (e) {}
+    g.restore(); g.fillStyle = 'rgba(255,255,255,.38)'; g.beginPath(); g.ellipse(x - R * .32, y - R * .58, R * .36, R * .13, -.4, 0, TAU); g.fill();
+    g.save(); cCirc(x + R * .62, y + R * .62, R * .38, '#fffdf4', 0); g.strokeStyle = P[2]; g.lineWidth = 1; g.beginPath(); g.arc(x + R * .62, y + R * .62, R * .38, 0, TAU); g.stroke(); emo(I.ic, x + R * .62, y + R * .64, R * .5); g.restore(); }
+  const SPR = {};
+  // les héros (portraits dessinés avec ART.drawLook) ; Pierre, Jacques, Jean et Paul n'existaient pas : on leur fait une tenue
+  const LOOK = { david:'David', elie:'Élie', moise:'Moïse', jesus:'Jésus',
+    pierre:{ name:'Pierre', skin:'#c08a5e', hair:'#c8c0b4', top:'#2f5fa8', robe:'#9a7a50', belt:'#4a2e14', legs:'#c08a5e', shoe:'#6b4a2b', hairStyle:'curly', beard:'short' },
+    jacques:{ name:'Jacques', skin:'#b88458', hair:'#2a1a10', top:'#3f8a4a', robe:'#d8c8a0', belt:'#5a3a1a', legs:'#b88458', shoe:'#6b4a2b', hairStyle:'long', beard:'long' },
+    jean:{ name:'Jean', skin:'#d4a070', hair:'#6a3a1a', top:'#b3302e', robe:'#f0e4c8', belt:'#c9a227', legs:'#d4a070', shoe:'#7a4a22', hairStyle:'long' },
+    paul:{ name:'Paul', skin:'#b07a50', hair:'#3a2a1a', top:'#6a3a8a', robe:'#c8b090', belt:'#4a2e14', legs:'#b07a50', shoe:'#5a3a1a', hairStyle:'bald', beard:'long', book:true } };
+  const look = h => { const L = LOOK[h]; return typeof L === 'string' ? (CHARS.find(c => c.name === L) || CHARS[0]) : L; };
+  function heroMedal(h, rim, x, y, R, ic) { const g = ctx;
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(x, y + 2.5, R, 0, TAU); g.fill();
+    let gr = g.createLinearGradient(x, y - R, x, y + R); gr.addColorStop(0, '#fff6d0'); gr.addColorStop(.5, '#f2c460'); gr.addColorStop(1, '#a8701c'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+    gr = g.createRadialGradient(x - R * .3, y - R * .4, 1, x, y, R * .85); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.4, rim[0]); gr.addColorStop(1, rim[1]); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R * .8, 0, TAU); g.fill();
+    g.save(); g.beginPath(); g.arc(x, y, R * .8, 0, TAU); g.clip(); try { ART.drawLook(look(h), x, y + R * 2.6, R * 3.6, 1, 'idle'); } catch (e) {} g.restore();
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(x - R * .32, y - R * .6, R * .34, R * .12, -.4, 0, TAU); g.fill();
+    if (ic) { cCirc(x + R * .62, y + R * .62, R * .38, '#fffdf4', 0); emo(ic, x + R * .62, y + R * .64, R * .5); } }
+  function bakeOne(key, fn) { if (SPR[key]) return; ctx.save(); ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 44, 44); fn(); ctx.restore();
+    const c = document.createElement('canvas'); c.width = c.height = 88; c.getContext('2d').drawImage(cv, 0, 0, 88, 88, 0, 0, 88, 88); SPR[key] = c; }
+  function bake() { for (const k of KINDS) bakeOne(k, () => medal(k, 22, 22, 17));
+    for (const S of SPEC) for (const k of KINDS) bakeOne(S.k + k, () => heroMedal(S.k, INFO[k].rim, 22, 22, 17, INFO[k].ic));
+    for (const H of HER) bakeOne('h' + H.k, () => heroMedal(H.k, H.rim, 22, 22, 17, H.ic)); }
+  const spr = (key, x, y, s) => { const c = SPR[key]; if (c) ctx.drawImage(c, x - 22 * s, y - 22 * s, 44 * s, 44 * s); };
+  function piece(k, x, y, s) { const c = SPR[k]; if (c) ctx.drawImage(c, x - 22 * s, y - 22 * s, 44 * s, 44 * s); else medal(k, x, y, 17 * s); }
+  // ---------- la partie ----------
+  function newPiece(k) { return { k:k || KINDS[rnd(KINDS.length)], oy:0, sc:1 }; }
+  function pickFoe() { let t = rnd(100); for (const f of FOES) { if (t < f.w) return f; t -= f.w; } return FOES[0]; }
+  function start(lv) { if (lv == null) { try { lv = loadJ('sj-m3', {}).lv || 0; } catch (e) { lv = 0; } } lv = Math.max(0, Math.min(LV.length - 1, lv)); const L = LV[lv];
+    MASK = Array.from({ length:L.H }, () => '#'.repeat(L.W)); /* plateau carré (demande du 7 déc. 2026) */ ROWS = MASK.length; COLS = MASK[0].length; CS = Math.min(384 / COLS, 310 / ROWS); X0 = 200 - COLS * CS / 2; Y0 = 232 + (310 - ROWS * CS) / 2;
+    G = { lv, L, t:0, fort:{ hp:L.hp, max:L.hp, hit:0, shake:0 }, res:{}, sold:L.sold, solMax:L.sold, shield:0, foeT:L.every + 240, next:FOES[0], hurt:0,
+      path:[], pk:null, phase:'idle', pt:0, clear:[], fx:[], pops:[], shots:[], freed:0, end:null, hint:0, msg:null, chains:0, attacks:0, hc:{ pierre:0, jacques:0, jean:0, paul:0, jesus:0 } };
+    for (const k of KINDS) G.res[k] = 0;
+    G.cell = []; for (let r = 0; r < ROWS; r++) { G.cell.push([]); for (let c = 0; c < COLS; c++) G.cell[r].push(inMask(c, r) ? { p:null, fog:0, ob:null, ch:0 } : null); }
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (G.cell[r][c]) G.cell[r][c].p = newPiece();
+    const all = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (G.cell[r][c]) all.push([c, r]);
+    for (let i = all.length - 1; i > 0; i--) { const j = rnd(i + 1); [all[i], all[j]] = [all[j], all[i]]; }
+    let i = 0; for (let n = 0; n < L.fogs; n++) { const [c, r] = all[i++]; G.cell[r][c].fog = 1; } // les alliés cachés
+    for (let n = 0; n < L.obs; n++) { const [c, r] = all[i++]; const C = G.cell[r][c]; C.p = null; C.ob = { k:n % 4 === 3 ? 'demon' : 'pensee', hp:n % 4 === 3 ? 2 : 1, lie:LIES[rnd(LIES.length)] }; }
+    G.msg = { t:'Relie du doigt 3 serviteurs pareils ou plus', t2:'6 = David · 9 = Élie · 12 = Moïse', life:330 };
+    for (const k in SPR) delete SPR[k]; clearInputs(); sfx('ok'); go('cmatch'); }
+  function kindAt(c, r) { const C = inMask(c, r) && G.cell[r][c]; return C && C.p && !C.ob && !C.fog ? C.p.k : null; }
+  const movable = (c, r) => { const C = inMask(c, r) && G.cell[r][c]; return C && C.p && !C.ob && !C.fog && !C.ch; };
+  // ---------- relier du doigt (demande du 7 déc. 2026) : des cases qui se touchent, sans sauter, diagonales comprises ----------
+  const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  const adj = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) === 1;
+  // serviteurs spéciaux : une chaîne longue en laisse un au bout
+  const SPEC = [{ n:12, k:'moise', nm:'Moïse', ic:'🌊', d:'la mer s\'ouvre : 3 colonnes' }, { n:9, k:'elie', nm:'Élie', ic:'🔥', d:'le feu du ciel tombe autour de lui' }, { n:6, k:'david', nm:'David', ic:'🪨', d:'sa fronde traverse toute la ligne' }];
+  // les héros à charger (demande du 7 déc. 2026) : chacun se remplit avec une sorte de serviteurs (les Apôtres aident les 4 apôtres, tous aident Jésus)
+  const HER = [{ k:'pierre', n:'Pierre', ic:'🐟', p:'Pêche miraculeuse', d:'ramène toute une sorte dans tes réserves', from:'S', need:40, rim:['#d6e4ff', '#2f5fa8'] },
+    { k:'jacques', n:'Jacques', ic:'⚡', p:'Fils du tonnerre', d:'la foudre frappe la forteresse', from:'P', need:40, rim:['#dcf5d0', '#3f8a4a'] },
+    { k:'jean', n:'Jean', ic:'❤️', p:'L\'amour parfait', d:'toute l\'armée guérie + 2 boucliers', from:'C', need:40, rim:['#ffd6d6', '#b3302e'] },
+    { k:'paul', n:'Paul', ic:'⛓️', p:'Les chaînes tombent', d:'chaînes brisées, 6 alliés libérés', from:'V', need:40, rim:['#eadcff', '#6a3a8a'] },
+    { k:'jesus', n:'Jésus', ic:'✝️', p:'Tout est accompli', d:'frappe très fort, nettoie le plateau, guérit tout', from:'*', need:200, rim:['#fffbe8', '#e0b040'] }];
+  const specFor = n => SPEC.find(s => n >= s.n) || null;
+  function bestChain(lim) { let best = [], steps = 0;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { if (!movable(c, r)) continue; const k = G.cell[r][c].p.k, seen = new Set([c + ',' + r]), path = [[c, r]];
+      const dfs = () => { if (path.length > best.length) best = path.slice(); if (best.length >= lim || ++steps > 30000) return true; const [x, y] = path[path.length - 1];
+        for (const [dx, dy] of N8) { const X = x + dx, Y = y + dy, key = X + ',' + Y; if (seen.has(key) || !movable(X, Y) || G.cell[Y][X].p.k !== k) continue; seen.add(key); path.push([X, Y]); if (dfs()) return true; path.pop(); seen.delete(key); } return false; };
+      if (dfs()) return best; }
+    return best; }
+  const anyMove = () => bestChain(3).length >= 3;
+  function pathAdd(q) { const P = G.path, L = P[P.length - 1]; if (!L || (q[0] === L[0] && q[1] === L[1])) return;
+    if (P.length >= 2 && P[P.length - 2][0] === q[0] && P[P.length - 2][1] === q[1]) { P.pop(); sfx('blip'); return; } // on revient en arrière
+    if (!adj(L, q) || !movable(q[0], q[1]) || G.cell[q[1]][q[0]].p.k !== G.pk || P.some(p => p[0] === q[0] && p[1] === q[1])) return;
+    P.push(q); sfx('blip'); }
+  function charge(g) { const tot = KINDS.reduce((a, k) => a + (g[k] || 0), 0);
+    for (const H of HER) { const was = G.hc[H.k]; G.hc[H.k] = Math.min(H.need, was + (H.from === '*' ? tot : (g[H.from] || 0) + (g.A || 0) / 2));
+      if (was < H.need && G.hc[H.k] >= H.need) { pop(H.ic + ' ' + tr(H.n) + ' ' + tr('est prêt !'), RX(HER.indexOf(H)), 538, '#ffe08a'); sfx('ok'); } } }
+  function clearCells(list) { G.clear = []; for (const [c, r] of list) { const C = G.cell[r][c]; if (!C || !C.p || C.ob) continue; C.ch = 0; G.clear.push({ c, r, k:C.p.k }); C.p = null; } G.phase = 'clear'; G.pt = 0; }
+  function useHero(i) { const H = HER[i]; if (!H || G.end) return;
+    if (G.hc[H.k] < H.need) { G.msg = { t:H.ic + ' ' + tr(H.n) + ' — ' + tr(H.p), t2:tr(H.d) + ' · ' + (H.from === '*' ? tr('se charge avec tous les serviteurs') : tr('se charge avec les') + ' ' + tr(INFO[H.from].n + 's')), life:200 }; sfx('blip'); return; }
+    if (G.phase !== 'idle' || G.path.length) return; G.hc[H.k] = 0; G.quiet = true; const hx = RX(i); G.fx.push({ k:'hero', h:H.k, x:hx, t:0 }); pop(H.ic + ' ' + tr(H.p) + ' !', 200, 470, '#ffe08a'); sfx('bless');
+    if (H.k === 'pierre') { const cnt = {}; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (movable(c, r)) { const q = G.cell[r][c].p.k; cnt[q] = (cnt[q] || 0) + 1; }
+      const k = KINDS.reduce((a, q) => (cnt[q] || 0) > (cnt[a] || 0) ? q : a, 'P'), L = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (movable(c, r) && G.cell[r][c].p.k === k && !G.cell[r][c].p.sp) L.push([c, r]);
+      G.res[k] += L.length; pop('+' + L.length + ' ' + tr(INFO[k].n + 's'), RX(KINDS.indexOf(k)), RY - 26, INFO[k].rim[0]); for (const [c, r] of L) G.shots.push({ x:cx(c), y:cy(r), tx:RX(KINDS.indexOf(k)), ty:RY, t:-Math.random() * .4, col:INFO[k].rim[1], army:true }); clearCells(L); }
+    else if (H.k === 'jacques') { damage(40 + G.lv * 12, hx, 572, '#bfe6ff', 0); G.fx.push({ k:'bolt', t:0 }); }
+    else if (H.k === 'jean') { const got = G.solMax - G.sold; G.sold = G.solMax; G.shield += 2; pop('+' + got + ' ' + tr('soldats guéris') + ' · 🛡×2', 250, 772, '#c8ffc8'); G.fx.push({ k:'shield', x:200, y:775, t:0 }); }
+    else if (H.k === 'paul') { let n = 6; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const C = G.cell[r][c]; if (C.ch) { C.ch = 0; G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); } if (C.fog && n > 0) { reveal(c, r); n--; } } G.fx.push({ k:'quake', t:0 }); }
+    else if (H.k === 'jesus') { damage(Math.round(G.fort.max * .3), 200, 560, '#fff3c4', 0); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const C = G.cell[r][c]; C.ch = 0; if (C.ob) { C.ob.hp = 1; hitOb(c, r, 1); } }
+      G.sold = G.solMax; G.foeT += 600; G.fx.push({ k:'flash', t:0 }); G.fx.push({ k:'flash', t:-12 }); if (G.phase === 'idle') { fall(); G.phase = 'fall'; G.pt = 0; } }
+    G.quiet = false; }
+  function pathEnd() { const P = G.path; G.path = []; if (P.length >= 3 && G.phase === 'idle' && !G.end) resolveChain(P); }
+  function resolveChain(path) { const n = path.length, k = G.cell[path[0][1]][path[0][0]].p.k, key = (c, r) => c + ',' + r, last = path[n - 1], made = specFor(n);
+    const kill = new Map(); path.forEach(([c, r]) => kill.set(key(c, r), [c, r])); if (made) kill.delete(key(last[0], last[1]));
+    const extra = new Map(), hitCell = (x, y) => { if (!inMask(x, y)) return; const C = G.cell[y][x]; if (C.ob) { hitOb(x, y, 1); return; } if (C.fog) { reveal(x, y); return; } if (C.p && !kill.has(key(x, y)) && !(made && x === last[0] && y === last[1])) extra.set(key(x, y), [x, y]); };
+    for (const [c, r] of path) { const s = G.cell[r][c].p.sp; if (!s) continue; // un spécial pris dans la chaîne se déclenche
+      if (s === 'david') { for (let x = 0; x < COLS; x++) hitCell(x, r); G.fx.push({ k:'beam', y:cy(r), t:0 }); pop('🪨 ' + tr('David') + ' : ' + tr('toute la ligne !'), 200, cy(r) - 16, '#fff3c4'); }
+      else if (s === 'elie') { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) hitCell(c + dx, r + dy); G.fx.push({ k:'fire', x:cx(c), y:cy(r), t:0 }); pop('🔥 ' + tr('Élie') + ' : ' + tr('le feu du ciel !'), cx(c), cy(r) - 16, '#ffd08a'); }
+      else if (s === 'moise') { for (let y = 0; y < ROWS; y++) for (let x = c - 1; x <= c + 1; x++) hitCell(x, y); G.fx.push({ k:'sea', x:cx(c), t:0 }); pop('🌊 ' + tr('Moïse') + ' : ' + tr('la mer s\'ouvre !'), 200, cy(r) - 16, '#bfe6ff'); } }
+    G.res[k] += n; const byK = {}; for (const [x, y] of extra.values()) { const q = G.cell[y][x].p.k; G.res[q]++; byK[q] = (byK[q] || 0) + 1; }
+    const gain = Object.assign({}, byK); gain[k] = (gain[k] || 0) + n; charge(gain);
+    G.shots.push({ x:cx(last[0]), y:cy(last[1]), tx:RX(KINDS.indexOf(k)), ty:RY, t:0, col:INFO[k].rim[1], army:true });
+    for (const q in byK) G.shots.push({ x:200, y:410, tx:RX(KINDS.indexOf(q)), ty:RY, t:-.2, col:INFO[q].rim[1], army:true });
+    if (n >= 5) pop('+' + n + ' ' + tr(INFO[k].n), cx(last[0]), cy(last[1]) - 14, INFO[k].rim[0]);
+    // les cases voisines de la chaîne : alliés cachés révélés, pensées touchées, chaînes brisées
+    const near = new Map(); for (const [c, r] of path) for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = c + dc, y = r + dr; if (inMask(x, y)) near.set(key(x, y), [x, y]); }
+    for (const [x, y] of near.values()) { const C = G.cell[y][x]; if (C.fog) reveal(x, y); if (C.ob) hitOb(x, y, 1); if (C.ch) { C.ch = 0; G.fx.push({ k:'free', x:cx(x), y:cy(y), t:0 }); } }
+    G.clear = []; for (const [c, r] of [...kill.values(), ...extra.values()]) { const C = G.cell[r][c]; if (!C || !C.p || C.ob) continue; C.ch = 0; G.clear.push({ c, r, k:C.p.k }); C.p = null; }
+    if (made) { const C = G.cell[last[1]][last[0]]; C.p = { k, sp:made.k, oy:0, sc:.3 }; G.fx.push({ k:'free', x:cx(last[0]), y:cy(last[1]), t:0 }); pop('✨ ' + tr(made.nm) + ' !', cx(last[0]), cy(last[1]) - 30, '#ffe08a'); }
+    sfx('bless'); G.phase = 'clear'; G.pt = 0; G.chains++; return true; }
+  function reveal(c, r) { const C = G.cell[r][c]; if (!C.fog) return; C.fog = 0; const k = C.p ? C.p.k : 'P'; G.sold++; G.solMax++; G.freed++; G.res[k]++;
+    if (!G.quiet) pop('+1 allié', cx(c), cy(r) - 14, INFO[k].rim[0]); G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); G.shots.push({ x:cx(c), y:cy(r), tx:200, ty:778, t:0, col:INFO[k].rim[1], army:true }); }
+  function hitOb(c, r, n) { const C = G.cell[r][c]; if (!C.ob) return; C.ob.hp -= n; C.ob.hit = 10; if (C.ob.hp <= 0) { G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); if (!G.quiet) pop(C.ob.k === 'demon' ? 'Démon chassé !' : 'Pensée renversée', cx(c), cy(r) - 14, '#e8d0ff'); C.ob = null; C.p = null; } }
+  function damage(n, x, y, col, delay) { G.shots.push({ x, y, tx:FX, ty:FY - 10, t:-(delay || 0), col, n:Math.max(1, Math.round(n)) }); }
+  function pop(t, x, y, col) { for (let i = 0; i < 4; i++) if (G.pops.some(q => q.life > 40 && Math.abs(q.x - x) < 90 && Math.abs(q.y - y) < 14)) y -= 16; G.pops.push({ t, x, y, col, life:80 }); }
+  // ---------- gravité ----------
+  function fall() { let moved = false;
+    for (let c = 0; c < COLS; c++) { let r = ROWS - 1; while (r >= 0) { if (!inMask(c, r) || G.cell[r][c].ob || G.cell[r][c].fog || G.cell[r][c].ch) { r--; continue; }
+        let top = r; while (top - 1 >= 0 && inMask(c, top - 1) && !G.cell[top - 1][c].ob && !G.cell[top - 1][c].fog && !G.cell[top - 1][c].ch) top--;
+        const open = top === 0 || !inMask(c, top - 1);
+        const ps = []; for (let y = r; y >= top; y--) if (G.cell[y][c].p) ps.push({ p:G.cell[y][c].p, y });
+        for (let y = r, i = 0; y >= top; y--, i++) { const C = G.cell[y][c]; if (i < ps.length) { const q = ps[i]; C.p = q.p; if (q.y !== y) { q.p.oy = (q.y - y) * CS; moved = true; } } else { C.p = newPiece(); C.p.oy = open ? -(i - ps.length + 1) * CS - 10 : 0; C.p.sc = open ? 1 : .1; moved = true; } }
+        r = top - 1; } }
+    return moved; }
+  // ---------- alliances : 2 sortes précises réunies (au moins NEED chacune) donnent une attaque spéciale en plus ----------
+  const NEED = 6, ALLI = [{ a:'P', b:'A', n:'Percée', d:'gros dégâts en plus' }, { a:'S', b:'C', n:'Restauration', d:'toute l\'armée guérie' }, { a:'V', b:'A', n:'Mission', d:'libère 5 alliés' }, { a:'P', b:'C', n:'Trompettes', d:'tous les murs tombent' }];
+  function allies() { const R = G.res, all = KINDS.every(k => R[k] >= NEED); return { all, L:all ? ALLI : ALLI.filter(x => R[x.a] >= NEED && R[x.b] >= NEED) }; }
+  // ---------- ATTAQUER : chaque sorte réunie donne sa propre attaque ----------
+  function attack() { if (G.end) return; const R = G.res, tot = KINDS.reduce((s, k) => s + R[k], 0);
+    if (tot < 3) { G.msg = { t:'Rassemble d\'abord des serviteurs !', life:100 }; sfx('hurt'); return; } G.quiet = true;
+    const kinds = KINDS.filter(k => R[k] >= 3), unity = kinds.length >= 3 ? 1.25 : 1, boost = (1 + G.sold / 80) * unity; let dmg = 0, d = 0;
+    KINDS.forEach((k, i) => { if (R[k] > 0) for (let j = 0; j < Math.min(R[k], 6); j++) G.fx.push({ k:'march', kind:k, x:RX(i) + (j - 2.5) * 6, y:RY, t:-(d++) * 2 }); });
+    if (R.P) dmg += R.P * 1.2;
+    if (R.A) { dmg += R.A * .6; let n = Math.floor(R.A / 2); for (let r = 0; r < ROWS && n > 0; r++) for (let c = 0; c < COLS && n > 0; c++) if (inMask(c, r) && G.cell[r][c].ob) { G.cell[r][c].ob.hp = 1; hitOb(c, r, 1); n--; } }
+    if (R.V) { let n = Math.max(1, Math.floor(R.V / 3)); for (let r = 0; r < ROWS && n > 0; r++) for (let c = 0; c < COLS && n > 0; c++) if (inMask(c, r) && G.cell[r][c].fog) { reveal(c, r); n--; } dmg += R.V * .3; }
+    if (R.S) { const h = Math.max(1, Math.floor(R.S / 3)); const got = Math.min(h, Math.max(0, G.solMax - G.sold)); G.sold += got; if (got) pop('+' + got + ' ' + tr('soldats guéris'), 290, 772, '#c8ffc8');
+      let n = Math.ceil(R.S / 2); for (let r = 0; r < ROWS && n > 0; r++) for (let c = 0; c < COLS && n > 0; c++) if (inMask(c, r) && G.cell[r][c].ch) { G.cell[r][c].ch = 0; G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); n--; } dmg += R.S * .3; }
+    if (R.C) { G.shield += (R.C >= 3 ? 1 : 0) + Math.floor(R.C / 8); G.foeT += R.C * 14; dmg += R.C * .3; if (R.C >= 3) G.fx.push({ k:'shield', x:200, y:775, t:0 }); }
+    const AL = allies(); let py = 470;
+    for (const x of AL.L) { pop('★ ' + tr(x.n) + ' !', 200, py, '#ffe08a'); py += 18;
+      if (x.n === 'Percée') { dmg += 18 + G.lv * 8; G.fx.push({ k:'boom', x:FX, y:FY, t:0 }); }
+      else if (x.n === 'Restauration') { const got = G.solMax - G.sold; G.sold = G.solMax; if (got) pop('+' + got + ' ' + tr('soldats guéris'), 290, 772, '#c8ffc8'); G.fx.push({ k:'shield', x:200, y:775, t:0 }); }
+      else if (x.n === 'Mission') { let n = 5; for (let r = 0; r < ROWS && n > 0; r++) for (let c = 0; c < COLS && n > 0; c++) if (G.cell[r][c].fog) { reveal(c, r); n--; } if (n) { G.sold += n; G.solMax += n; } }
+      else if (x.n === 'Trompettes') { for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (G.cell[r][c].ob) { G.cell[r][c].ob.hp = 1; hitOb(c, r, 1); } } }
+    if (AL.all) { dmg *= 1.5; pop('🔥 ' + tr('Pentecôte !'), 200, py, '#ffb070'); for (let i = 0; i < 6; i++) G.fx.push({ k:'boom', x:40 + i * 64, y:410, t:-i * 3 }); }
+    G.quiet = false; dmg *= boost; damage(dmg, 200, 725, '#f5c45a', 1); G.path = [];
+    const top = KINDS.reduce((a, k) => R[k] > R[a] ? k : a, 'P');
+    pop(tr(INFO[top].att) + (unity > 1 ? ' — ' + tr('unie') + ' !' : ' !'), 200, 420, '#fff3c4');
+    for (const k of KINDS) R[k] = 0; G.attacks++; if (G.phase === 'idle') { fall(); G.phase = 'fall'; G.pt = 0; } sfx('bless'); G.fx.push({ k:'flash', t:0 }); }
+  // ---------- l'ennemi attaque en temps réel ----------
+  function foeAct() { const f = G.next, lv = G.lv;
+    G.shots.push({ x:FX, y:FY - 10, tx:200, ty:f.k === 'fleches' ? 775 : f.k === 'accusation' ? RY : 410, t:0, col:'#b070e0', foe:true });
+    pop(f.ic + ' ' + tr(f.n) + ' !', 200, 252, '#ffb0c8'); sfx('hurt');
+    if (f.k === 'fleches') { if (G.shield > 0) { G.shield--; pop(tr('Bouclier de louange !'), 290, 772, '#e0d0ff'); } else { const n = 3 + lv + Math.floor(G.t / 2400); G.sold = Math.max(0, G.sold - n); G.hurt = 30; pop('−' + n + ' ' + tr('soldats'), 290, 772, '#ff8a8a'); for (let i = 0; i < 5; i++) G.fx.push({ k:'arrow', x:200 + (i - 2) * 40, y:780, t:-i * 3 }); } }
+    else if (f.k === 'mensonge' || f.k === 'chaines') { const L = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (movable(c, r)) L.push([c, r]);
+      for (let n = 0; n < (f.k === 'mensonge' ? 2 + lv : 4 + lv * 2) && L.length; n++) { const [c, r] = L.splice(rnd(L.length), 1)[0], C = G.cell[r][c];
+        if (f.k === 'mensonge') { C.p = null; C.ob = { k:'pensee', hp:1, lie:LIES[rnd(LIES.length)], born:30 }; } else C.ch = 1; } }
+    else if (f.k === 'accusation') { const k = KINDS.reduce((a, k) => G.res[k] > G.res[a] ? k : a, 'P'), n = Math.ceil(G.res[k] / 2); G.res[k] -= n; if (n) pop('−' + n + ' ' + tr(INFO[k].n), RX(KINDS.indexOf(k)), RY - 26, '#ff9ab0'); }
+    else if (f.k === 'rempart') { const n = 20 + lv * 8; G.fort.hp = Math.min(G.fort.max, G.fort.hp + n); pop('+' + n, FX, 96, '#d8b0ff'); }
+    G.next = pickFoe(); G.foeT = G.L.every - Math.min(150, Math.floor(G.t / 30)); checkEnd(); }
+  // ---------- mise à jour ----------
+  function update() { if (!G) return; G.t++; if (G.t === 20 || G.t === 90) for (const k in SPR) delete SPR[k]; /* les images finissent parfois de se charger après le 1er dessin */
+    if (G.phase === 'clear') { G.pt += .09; if (G.pt >= 1) { G.clear = []; fall(); G.phase = 'fall'; G.pt = 0; } }
+    else if (G.phase === 'fall') { let busy = false; const sp = Math.max(6, CS / 4); for (const row of G.cell) for (const C of row) if (C && C.p) { if (C.p.oy) { C.p.oy = C.p.oy < 0 ? Math.min(0, C.p.oy + sp) : Math.max(0, C.p.oy - sp); busy = true; } if (C.p.sc !== 1) { C.p.sc += (1 - C.p.sc) * .25; if (Math.abs(C.p.sc - 1) < .02) C.p.sc = 1; else busy = true; } }
+      if (!busy) { G.phase = 'idle'; if (!anyMove()) shuffle(); } }
+    if (!G.end) { if (G.foeT > 0) G.foeT--; else if ((G.phase === 'idle' && !G.path.length) || G.next.k === 'fleches' || G.next.k === 'accusation' || G.next.k === 'rempart') foeAct(); }
+    for (const s of G.shots) { s.t += .045; if (s.t >= 1 && !s.done) { s.done = true; if (s.n) { G.fort.hp = Math.max(0, G.fort.hp - s.n); G.fort.hit = 12; G.fort.shake = 10; pop('−' + s.n, FX + rnd(30) - 15, 96, '#fff'); checkEnd(); } } }
+    G.shots = G.shots.filter(s => s.t < 1.15); for (const f of G.fx) f.t++; G.fx = G.fx.filter(f => f.t < 45); for (const p of G.pops) { p.life--; p.y -= .35; } G.pops = G.pops.filter(p => p.life > 0);
+    if (G.fort.hit) G.fort.hit--; if (G.fort.shake) G.fort.shake--; if (G.hurt) G.hurt--; if (G.msg) G.msg.life--; if (G.end) G.end.t++;
+    for (const row of G.cell) for (const C of row) if (C && C.ob) { if (C.ob.hit) C.ob.hit--; if (C.ob.born) C.ob.born--; }
+    G.hint = G.phase === 'idle' && !G.path.length ? G.hint + 1 : 0; if (!G.hint) G.hp = null; }
+  function shuffle() { const ps = []; for (const row of G.cell) for (const C of row) if (C && C.p && !C.fog && !C.ob && !C.ch) ps.push(C.p); for (let i = ps.length - 1; i > 0; i--) { const j = rnd(i + 1); [ps[i], ps[j]] = [ps[j], ps[i]]; }
+    let i = 0; for (const row of G.cell) for (const C of row) if (C && C.p && !C.fog && !C.ob && !C.ch) C.p = ps[i++]; pop('Mélange !', 200, 410, '#fff'); }
+  function checkEnd() { if (G.end) return;
+    if (G.fort.hp <= 0) { G.end = { k:'win', t:0 }; sfx('bless'); try { const b = loadJ('sj-m3', {}); b.lv = Math.min(LV.length - 1, Math.max(b.lv || 0, G.lv + 1)); saveJ('sj-m3', b); } catch (e) {} }
+    else if (G.sold <= 0) { G.end = { k:'lose', t:0 }; sfx('hurt'); } }
+  // ---------- dessin ----------
+  function bg() { const g = ctx.createLinearGradient(0, 0, 0, 800); g.addColorStop(0, '#24163e'); g.addColorStop(1, '#0e0a1c'); ctx.fillStyle = g; ctx.fillRect(0, 0, 400, 800);
+    const R = ctx.createRadialGradient(200, 410, 20, 200, 410, 380); R.addColorStop(0, 'rgba(255,170,190,.2)'); R.addColorStop(1, 'rgba(255,170,190,0)'); ctx.fillStyle = R; ctx.fillRect(0, 0, 400, 800);
+    if (G.hurt) { ctx.fillStyle = 'rgba(255,40,60,' + (G.hurt / 30 * .25) + ')'; ctx.fillRect(0, 0, 400, 800); }
+    for (let i = 0; i < 40; i++) { const x = (i * 197 + G.t * .15 * (1 + i % 3)) % 400, y = (i * 113) % 800; ctx.fillStyle = 'rgba(255,230,210,' + (.06 + (i % 4) * .04) + ')'; ctx.fillRect(x, y, 1.6, 1.6); } }
+  function board() { const p = Math.max(2, CS * .08), rr = CS * .25;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 7; ctx.fillStyle = '#5a1a34';
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (inMask(c, r)) { rrPath(ctx, X0 + c * CS - p, Y0 + r * CS - p, CS + 2 * p, CS + 2 * p, rr); ctx.fill(); } ctx.restore();
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (inMask(c, r)) { const x = X0 + c * CS, y = Y0 + r * CS; rrPath(ctx, x + 1, y + 1, CS - 2, CS - 2, rr * .8);
+      ctx.fillStyle = (c + r) % 2 ? '#7e2e50' : '#6c2444'; ctx.fill(); }
+    ctx.strokeStyle = 'rgba(245,196,90,.75)'; ctx.lineWidth = 1.6; ctx.beginPath(); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (inMask(c, r)) { const x = X0 + c * CS - p, y = Y0 + r * CS - p, e = CS + 2 * p;
+      if (!inMask(c, r - 1)) { ctx.moveTo(x + 3, y); ctx.lineTo(x + e - 3, y); } if (!inMask(c, r + 1)) { ctx.moveTo(x + 3, y + e); ctx.lineTo(x + e - 3, y + e); } if (!inMask(c - 1, r)) { ctx.moveTo(x, y + 3); ctx.lineTo(x, y + e - 3); } if (!inMask(c + 1, r)) { ctx.moveTo(x + e, y + 3); ctx.lineTo(x + e, y + e - 3); } } ctx.stroke(); }
+  function pieces() { const t = G.t, s0 = CS / 40, h = CS / 2 - 1;
+    ctx.save(); ctx.beginPath(); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (inMask(c, r)) ctx.rect(X0 + c * CS - 2, Y0 + r * CS - 2, CS + 4, CS + 4); ctx.clip();
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const C = inMask(c, r) && G.cell[r][c]; if (!C) continue;
+      if (C.ob) { const x = cx(c), y = cy(r), b = (C.ob.born ? 1 - C.ob.born / 30 : 1) * s0, sh = C.ob.hit ? Math.sin(C.ob.hit) * 2 : 0;
+        if (C.ob.k === 'demon') { czGlow(x, y, 22 * s0, '170,60,200', .4); czSpirit(x + sh, y + 7 * s0, 1.25 * b, G.L.sym, t * 3 + c, !!C.ob.hit); for (let i = 0; i < C.ob.hp; i++) cCirc(x - 4 * s0 + i * 8 * s0, y - 15 * s0, 2.5 * s0, '#ff7ab0', 0); }
+        else { ctx.save(); ctx.translate(x + sh, y); ctx.scale(b, b); const g = ctx.createRadialGradient(-5, -6, 2, 0, 0, 19); g.addColorStop(0, '#6a3a90'); g.addColorStop(1, '#2a1240'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(-6, 2, 11, 0, TAU); ctx.arc(6, 2, 11, 0, TAU); ctx.arc(0, -6, 12, 0, TAU); ctx.fill();
+          ctx.strokeStyle = 'rgba(200,140,255,.6)'; ctx.lineWidth = 1; ctx.stroke(); ctx.font = 'bold 6.4px ' + PRM.serif; ctx.fillStyle = '#ecd8ff'; ctx.textAlign = 'center'; const w = tr(C.ob.lie).split(' '), hh = Math.ceil(w.length / 2); ctx.fillText(w.slice(0, hh).join(' '), 0, -1); ctx.fillText(w.slice(hh).join(' '), 0, 6); ctx.restore(); }
+        continue; }
+      if (!C.p) continue; const x = cx(c), y = cy(r) + (C.p.oy || 0); if (y < Y0 - CS) continue;
+      const sel = G.path.some(q => q[0] === c && q[1] === r); const s = s0 * (C.p.sc || 1) * (sel ? 1.12 + .04 * Math.sin(t / 4) : 1);
+      if (C.fog) { ctx.save(); const g = ctx.createRadialGradient(x - h * .2, y - h * .3, 1, x, y, h * 1.2); g.addColorStop(0, 'rgba(240,232,250,.98)'); g.addColorStop(1, 'rgba(165,155,195,.98)'); ctx.fillStyle = g; rrPath(ctx, x - h, y - h, h * 2, h * 2, h * .4); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); txt('?', x, y + CS * .17, CS * .45, '#6a5a8a', 'center', PRM.serif); continue; }
+      if (sel) czGlow(x, y, CS * .75, '255,245,200', .55); if (C.p.sp) { czGlow(x, y, CS * .85, '255,214,110', .45 + .15 * Math.sin(t / 6)); spr(C.p.sp + C.p.k, x, y, s * 1.08); } else piece(C.p.k, x, y, s);
+      if (C.ch) { ctx.save(); ctx.strokeStyle = '#b8b8c8'; ctx.lineWidth = Math.max(1.5, CS * .09); ctx.setLineDash([CS * .12, CS * .08]); ctx.beginPath(); ctx.moveTo(x - h, y - h * .6); ctx.lineTo(x + h, y + h * .6); ctx.moveTo(x + h, y - h * .6); ctx.lineTo(x - h, y + h * .6); ctx.stroke(); ctx.restore(); emo('🔒', x + h * .55, y - h * .55, CS * .32); } }
+    for (const q of G.clear) { const k = G.pt, x = cx(q.c), y = cy(q.r); ctx.save(); ctx.globalAlpha = 1 - k; piece(q.k, x, y, s0 * (1 + k * .6)); ctx.restore(); czGlow(x, y, CS * (.5 + k * .5), '255,240,200', .6 * (1 - k)); }
+    ctx.restore(); }
+  function pathDraw() { const P = G.path; if (!P.length) return; const col = INFO[G.pk].rim;
+    ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); P.forEach(([c, r], i) => i ? ctx.lineTo(cx(c), cy(r)) : ctx.moveTo(cx(c), cy(r)));
+    ctx.strokeStyle = 'rgba(255,245,200,.35)'; ctx.lineWidth = CS * .5; ctx.stroke(); ctx.strokeStyle = col[0]; ctx.lineWidth = Math.max(3, CS * .16); ctx.stroke(); ctx.restore();
+    for (const [c, r] of P) cCirc(cx(c), cy(r), Math.max(2.5, CS * .1), '#fff', 0);
+    const n = P.length, [lc, lr] = P[n - 1], sp = specFor(n), nx = SPEC.slice().reverse().find(s => s.n > n), bx = Math.max(70, Math.min(330, cx(lc))), by = cy(lr) - CS * .9 - 18;
+    glass(bx - 66, by - 15, 132, nx || sp ? 40 : 26, 10); txt(n + ' ' + tr(INFO[G.pk].n), bx, by + 2, 12, n >= 3 ? '#fff3c4' : '#d8d0e8', 'center', PRM.serif);
+    if (nx) txt(tr('encore') + ' ' + (nx.n - n) + ' → ' + tr(nx.nm), bx, by + 17, 9.5, '#ffe08a', 'center'); else if (sp) txt('✨ ' + tr(sp.nm) + ' !', bx, by + 17, 10, '#ffe08a', 'center'); }
+  function hint() { if (G.hint < 360 || G.end) return; if (!G.hp) G.hp = bestChain(3); const k = .5 + .5 * Math.sin(G.t / 6); for (const [c, r] of G.hp) ring(cx(c), cy(r), CS * .48, 'rgba(255,255,255,' + k + ')', 2); }
+  // ---------- écran vertical : forteresse et ennemi en haut, plateau au milieu, réserves + ATTAQUER + armée en bas ----------
+  function fortress() { const F = G.fort, x = FX + (F.shake ? Math.sin(F.shake * 2) * 3 : 0), y = FY;
+    glass(8, 52, 192, 172, 16); czGlow(x, y, 62, F.hit ? '255,255,255' : '170,80,220', F.hit ? .5 : .35);
+    ctx.save(); ctx.translate(x, y + 38); const w = 84, h = 62; const g = ctx.createLinearGradient(0, -h, 0, 0); g.addColorStop(0, '#5a3a78'); g.addColorStop(1, '#2a1640'); ctx.fillStyle = g;
+    ctx.fillRect(-w / 2, -h, w, h); for (let i = 0; i < 5; i++) ctx.fillRect(-w / 2 + i * w / 4.5, -h - 8, w / 9, 8); ctx.fillRect(-w / 2 - 8, -h - 18, 20, h + 18); ctx.fillRect(w / 2 - 12, -h - 18, 20, h + 18);
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) ctx.fillRect(s * (w / 2 + 2) - 10 + i * 7.5, -h - 25, 4.5, 7);
+    ctx.fillStyle = '#140a20'; ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-12, -22); ctx.arc(0, -22, 12, Math.PI, 0); ctx.lineTo(12, 0); ctx.fill();
+    ctx.fillStyle = '#f5c45a'; ctx.font = 'bold 20px ' + PRM.serif; ctx.textAlign = 'center'; ctx.fillText(G.L.sym, 0, -36); ctx.strokeStyle = 'rgba(200,150,255,.5)'; ctx.lineWidth = 1; ctx.strokeRect(-w / 2, -h, w, h);
+    const d = 1 - F.hp / F.max; ctx.strokeStyle = 'rgba(255,230,160,.8)'; ctx.lineWidth = 1.5; for (let i = 0; i < Math.floor(d * 6); i++) { ctx.beginPath(); ctx.moveTo(-28 + i * 11, -h + 6); ctx.lineTo(-24 + i * 11, -h + 20); ctx.lineTo(-30 + i * 11, -h + 32); ctx.stroke(); } ctx.restore();
+    txt(tr(G.L.f), FX, 70, 11, '#e8d8ff', 'center', PRM.serif); cBar(24, 184, 160, 10, F.hp / F.max, '#c05ad8'); txt(F.hp + ' / ' + F.max, FX, 210, 10, '#e8d8ff', 'center'); }
+  function enemy() { glass(206, 52, 186, 172, 14); const f = G.next, k = G.foeT / G.L.every, s = Math.ceil(G.foeT / 60), urgent = G.foeT < 180;
+    txt(tr('L\'ennemi prépare :'), 299, 74, 10.5, '#ffb0c8', 'center', PRM.serif);
+    if (urgent) czGlow(232, 106, 24, '255,80,110', .3 + .2 * Math.sin(G.t / 3)); emo(f.ic, 232, 106, 24);
+    txt(tr(f.n), 252, 102, 11, '#fff', 'left'); txt(tr(f.d), 252, 116, 8.5, '#e8d8e8', 'left', SAN, false);
+    rrPath(ctx, 218, 136, 162, 10, 5); ctx.fillStyle = '#2a1830'; ctx.fill(); rrPath(ctx, 218, 136, Math.max(10, 162 * Math.min(1, k)), 10, 5); ctx.fillStyle = urgent ? '#ff5a7a' : '#e08aa8'; ctx.fill();
+    txt(tr('dans') + ' ' + s + ' s', 299, 164, 12, urgent ? '#ff9aac' : '#f3e6c4', 'center');
+    txt('« ' + tr('Toute pensée captive') + ' »', 299, 196, 9.5, '#f3e6c4', 'center', PRM.serif, false); txt('2 Corinthiens 10:5', 299, 210, 8.5, '#c9bfa8', 'center', PRM.serif, false); }
+  function reserves() { glass(8, 600, 384, 98, 16); const R = G.res, tot = KINDS.reduce((s, k) => s + R[k], 0), top = KINDS.reduce((a, k) => R[k] > R[a] ? k : a, 'P');
+    txt(tr('Serviteurs rassemblés'), 20, 617, 11, '#f5c45a', 'left', PRM.serif);
+    const AL = allies(); if (AL.all) { czGlow(330, 612, 50, '255,160,80', .3 + .15 * Math.sin(G.t / 4)); txt('🔥 ' + tr('Pentecôte !'), 380, 616, 11, '#ffb070', 'right', PRM.serif); }
+    else if (AL.L.length) { czGlow(330, 612, 50, '255,220,120', .25 + .12 * Math.sin(G.t / 4)); txt('★ ' + AL.L.map(x => tr(x.n)).join(' + '), 380, 616, 10.5, '#ffe08a', 'right', PRM.serif); }
+    else txt(tot ? '→ ' + tr(INFO[top].att) : tr('Relie pour rassembler'), 380, 616, 9.5, tot ? INFO[top].rim[0] : '#a8a0b8', 'right', PRM.serif);
+    KINDS.forEach((k, i) => { const x = RX(i), on = R[k] > 0; if (on && k === top) czGlow(x, RY, 26, '255,230,160', .25);
+      ctx.save(); if (!on) ctx.globalAlpha = .5; piece(k, x, RY, .8); ctx.restore();
+      txt(tr(INFO[k].n), x, 668, 9, '#fff', 'center'); txt(String(R[k]), x, 689, 15, R[k] >= NEED ? '#ffe08a' : on ? INFO[k].rim[0] : '#8a8098', 'center'); if (R[k] >= NEED) txt('★', x + 18, 682, 9, '#ffe08a', 'center'); }); }
+  function heroBar() { HER.forEach((H, i) => { const x = RX(i), y = 568, v = G.hc[H.k] / H.need, full = v >= 1;
+      if (full) czGlow(x, y, 30, '255,220,120', .35 + .2 * Math.sin(G.t / 5 + i));
+      ctx.save(); if (!full) ctx.globalAlpha = .55 + .45 * v; spr('h' + H.k, x, y, .86); ctx.restore();
+      ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 19.5, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = full ? '#ffe08a' : H.rim[1]; ctx.beginPath(); ctx.arc(x, y, 19.5, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, v)); ctx.stroke(); ctx.restore();
+      txt(full ? tr('Prêt !') : tr(H.n), x, 596, full ? 9.5 : 9, full ? '#ffe08a' : '#e8e0f0', 'center'); }); }
+  function attackBtn() { const tot = KINDS.reduce((s, k) => s + G.res[k], 0), ready = tot >= 3;
+    if (ready) czGlow(200, 725, 120 + Math.min(40, tot), '255,220,120', .22 + .12 * Math.sin(G.t / 5));
+    ctx.save(); rrPath(ctx, 20, 704, 360, 42, 21); const g = ctx.createLinearGradient(0, 704, 0, 746); g.addColorStop(0, ready ? '#ffe7a6' : '#4a4060'); g.addColorStop(1, ready ? '#d39a36' : '#2a2440'); ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = PRM.gold; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
+    txt('⚔ ' + tr('ATTAQUER') + (ready ? '  (' + tot + ')' : ''), 200, 731, 17, ready ? '#3a2408' : '#b8b0c8', 'center', PRM.serif); }
+  function army() { glass(8, 752, 384, 44, 12); const n = G.sold, low = n <= 4;
+    txt(tr('Ton armée') + ' : ' + n + ' ' + tr('soldats'), 18, 767, 10.5, low ? '#ff9a9a' : '#f3e6c4', 'left');
+    for (let i = 0; i < Math.min(n, 30); i++) { ctx.save(); ctx.translate(22 + i * 11.8, 792); ctx.scale(.55, .55); czSoldier(0, 0, SOLD_ORDER[i % SOLD_ORDER.length], G.t + i * 9, { dir:'right', i, walk:G.t / 8 + i }); ctx.restore(); }
+    if (n > 30) txt('+' + (n - 30), 386, 790, 9, '#f3e6c4', 'right');
+    if (G.shield) { emo('🛡', 352, 763, 12); txt('×' + G.shield, 382, 767, 9.5, '#e0d0ff', 'right'); } }
+  function hud() { glass(84, 8, 308, 38, 14); txt(tr('Le Monde du Cœur'), 98, 32, 13, '#f5c45a', 'left', PRM.serif);
+    let fogs = 0, obs = 0; for (const row of G.cell) for (const C of row) if (C) { if (C.fog) fogs++; if (C.ob) obs++; }
+    txt(tr('Niveau') + ' ' + (G.lv + 1) + '  ❔' + fogs + '  ☁' + obs, 380, 31, 10.5, '#fff', 'right');
+    glass(8, 8, 70, 38, 12); txt('‹ ' + tr('Menu'), 43, 32, 12, '#f3e6c4', 'center'); }
+  function effects() { for (const s of G.shots) { if (s.t < 0) continue; const k = Math.min(1, s.t), x = lerp(s.x, s.tx, k) + Math.sin(k * Math.PI) * (s.army ? 0 : 40), y = lerp(s.y, s.ty, k); if (k >= 1) continue;
+      czGlow(x, y, s.n ? 22 : 12, s.foe ? '180,100,240' : '255,230,160', .7); cCirc(x, y, s.n ? 6 : 3.5, s.col, 0); cCirc(x, y, 2, '#fff', 0); }
+    for (const f of G.fx) { const k = f.t / 45; if (f.t < 0) continue;
+      if (f.k === 'free') { ring(f.x, f.y, 6 + k * 26, '#fff3c4', 3 * (1 - k), 1 - k); czGlow(f.x, f.y, 16 + k * 18, '255,240,190', .6 * (1 - k)); }
+      else if (f.k === 'shield') { ring(f.x, f.y, 20 + k * 60, '#d8c0ff', 4 * (1 - k), 1 - k); }
+      else if (f.k === 'beam') { ctx.fillStyle = 'rgba(255,250,220,' + (.7 * (1 - k)) + ')'; ctx.fillRect(X0, f.y - CS * .4 * (1 - k), COLS * CS, CS * .8 * (1 - k)); }
+      else if (f.k === 'boom') { ring(f.x, f.y, CS * (.5 + k * 2.6), '#ffd86a', 5 * (1 - k), 1 - k); czGlow(f.x, f.y, CS * (1 + k * 2), '255,214,110', .7 * (1 - k)); }
+      else if (f.k === 'dove') { czGlow(f.x, f.y - k * 60, 40, '255,255,255', .8 * (1 - k)); emo('🕊️', f.x, f.y - k * 60, 30 + k * 10); }
+      else if (f.k === 'fire') { for (let i = 0; i < 6; i++) emo('🔥', f.x + Math.cos(i) * CS * 1.6 * k, f.y - CS * 2 * (1 - k) + Math.sin(i * 2) * CS * k, 14); czGlow(f.x, f.y, CS * 2.6, '255,140,60', .6 * (1 - k)); }
+      else if (f.k === 'sea') { ctx.fillStyle = 'rgba(120,200,255,' + (.55 * (1 - k)) + ')'; ctx.fillRect(f.x - CS * 1.5, Y0, CS * 3, ROWS * CS); ctx.fillStyle = 'rgba(40,110,200,' + (.6 * (1 - k)) + ')'; ctx.fillRect(f.x - CS * 1.5 - 10 * k, Y0, 10, ROWS * CS); ctx.fillRect(f.x + CS * 1.5 + 10 * k - 10, Y0, 10, ROWS * CS); }
+      else if (f.k === 'bolt') { if (f.t < 20) { ctx.save(); ctx.strokeStyle = '#eaf6ff'; ctx.lineWidth = 4; ctx.shadowColor = '#9ad8ff'; ctx.shadowBlur = 14; ctx.beginPath(); ctx.moveTo(FX + 30, 0); ctx.lineTo(FX - 8, 60); ctx.lineTo(FX + 14, 72); ctx.lineTo(FX - 4, FY + 20); ctx.stroke(); ctx.restore(); } }
+      else if (f.k === 'quake') { ctx.fillStyle = 'rgba(255,240,200,' + (.25 * (1 - k)) + ')'; ctx.fillRect(X0, Y0 + Math.sin(f.t) * 3, COLS * CS, ROWS * CS); }
+      else if (f.k === 'hero') { const kk = Math.min(1, f.t / 30); czGlow(f.x, 568 - kk * 140, 40, '255,240,190', .6 * (1 - kk)); spr('h' + f.h, f.x + (200 - f.x) * kk, 568 - kk * 150, .9 + kk * 1.4); }
+      else if (f.k === 'flash') { ctx.fillStyle = 'rgba(255,240,200,' + (.25 * (1 - k)) + ')'; ctx.fillRect(0, 0, 400, 800); }
+      else if (f.k === 'arrow') { const kk = Math.min(1, f.t / 14); emo('🔥', lerp(f.x - 20, f.x, kk), lerp(f.y - 90, f.y, kk), 13); }
+      else if (f.k === 'march') { const kk = Math.min(1, f.t / 34); piece(f.kind, lerp(f.x, FX, kk) + Math.sin(kk * Math.PI) * 50, lerp(f.y, FY, kk), .55); } }
+    for (const p of G.pops) { ctx.save(); ctx.globalAlpha = Math.min(1, p.life / 20); txt(p.t, p.x, p.y, 12, p.col, 'center', PRM.serif); ctx.restore(); }
+    if (G.msg && G.msg.life > 0) { ctx.save(); ctx.globalAlpha = Math.min(1, G.msg.life / 30); glass(12, 388, 376, G.msg.t2 ? 52 : 36, 12); if (G.msg.t2) txt(tr(G.msg.t2), 200, 430, 11.5, '#ffe08a', 'center', PRM.serif); txt(tr(G.msg.t), 200, 411, 12, '#fff3c4', 'center', PRM.serif); ctx.restore(); } }
+  function endScreen() { if (!G.end) return; const e = G.end, k = Math.min(1, e.t / 30); ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = 'rgba(10,6,20,.72)'; ctx.fillRect(0, 0, 400, 800);
+    prmGlass(24, 220, 352, 340, 20, null, true, true);
+    if (e.k === 'win') { prmTitle(tr('La forteresse est tombée !'), 200, 262, 22, '#fff6d8', '#f5c45a');
+      txt('« ' + tr('Aujourd\'hui le salut est entré dans cette maison') + ' »', 200, 292, 10.5, '#f3e6c4', 'center', PRM.serif, false); txt(tr('Luc 19:9'), 200, 307, 10, '#c9bfa8', 'center', PRM.serif, false);
+      const st = G.sold >= G.L.sold ? 3 : G.sold >= G.L.sold / 2 ? 2 : 1; for (let i = 0; i < 3; i++) prmStar(164 + i * 36, i === 1 ? 346 : 350, i === 1 ? 14 : 11, i < st, e.t + i * 7);
+      txt(tr('Alliés libérés') + ' : ' + G.freed, 200, 396, 12, '#fff', 'center'); txt(tr('Soldats') + ' : ' + G.sold + '   ·   ' + tr('Attaques') + ' : ' + G.attacks, 200, 418, 12, '#fff', 'center');
+      prmButton(G.lv < LV.length - 1 ? 'Niveau suivant' : 'Revenir au menu', 200, 500, e.t); }
+    else { prmTitle(tr('Ton armée est tombée…'), 200, 268, 22, '#e8d8ff', '#b070e0');
+      txt('« ' + tr('Garde ton cœur plus que toute autre chose') + ' »', 200, 300, 10.5, '#f3e6c4', 'center', PRM.serif, false); txt(tr('Proverbes 4:23'), 200, 315, 10, '#c9bfa8', 'center', PRM.serif, false);
+      txt(tr('Forteresse') + ' : ' + G.fort.hp + ' / ' + G.fort.max, 200, 370, 13, '#fff', 'center'); txt(tr('Attaque plus souvent : l\'ennemi n\'attend pas !'), 200, 398, 11, '#f3e6c4', 'center', SAN, false); prmButton('Réessayer', 200, 500, e.t); }
+    ctx.restore(); }
+  function draw() { if (!G) return; bake(); ctx.setTransform(2, 0, 0, 2, 0, 0); bg(); board(); pieces(); hint(); pathDraw(); fortress(); enemy(); heroBar(); reserves(); attackBtn(); army(); hud(); effects(); endScreen(); }
+  // ---------- commandes : glisser ou toucher ----------
+  const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 800]; };
+  const cellAt = (X, Y) => { const c = Math.floor((X - X0) / CS), r = Math.floor((Y - Y0) / CS); return inMask(c, r) ? [c, r] : null; };
+  function down(e) { const [X, Y] = at(e); if (G.end) { if (G.end.t > 30) { if (G.end.k === 'win') { if (G.lv < LV.length - 1) start(G.lv + 1); else go('mode'); } else start(G.lv); } return; }
+    if (X < 80 && Y < 46) { go('mode'); return; }
+    if (X > 18 && X < 382 && Y > 700 && Y < 748) { attack(); return; }
+    if (Y > 546 && Y < 600) { const i = Math.round((X - 46) / 77); if (i >= 0 && i < 5 && Math.abs(X - RX(i)) < 34) { useHero(i); return; } }
+    const q = cellAt(X, Y); if (!q || G.phase !== 'idle' || !movable(q[0], q[1])) return; G.hint = 0; if (G.msg && G.msg.life > 20) G.msg.life = 20; G.path = [q]; G.pk = G.cell[q[1]][q[0]].p.k; sfx('ok'); }
+  function move(e) { if (state !== 'cmatch' || !G || !G.path.length) return; const [X, Y] = at(e), c = Math.floor((X - X0) / CS), r = Math.floor((Y - Y0) / CS);
+    if (!inMask(c, r) || Math.hypot(X - cx(c), Y - cy(r)) > CS * .46) return; pathAdd([c, r]); } // il faut passer près du centre : on n'attrape pas la voisine en diagonale par erreur
+  addEventListener('pointermove', move); addEventListener('pointerup', () => { if (G && state === 'cmatch') pathEnd(); }); addEventListener('pointercancel', () => { if (G) G.path = []; });
+  return { start, update, draw, down, useHero, HER, bestChain, anyMove, attack, play:p => { G.path = p; G.pk = G.cell[p[0][1]][p[0][0]].p.k; pathEnd(); }, setPath:(p) => { G.path = p; G.pk = p.length ? G.cell[p[0][1]][p[0][0]].p.k : null; }, pathEnd, foeAct, get G() { return G; }, get geo() { return { COLS, ROWS, CS, X0, Y0, n:MASK.join('').split('#').length - 1 }; } };
+})();
+{ const d0 = drawNewStates; drawNewStates = function () { if (state === 'cmatch') { M3.update(); if (state === 'cmatch') M3.draw(); return true; } return d0(); }; }
+{ const p0 = newPointer; newPointer = function (e) { if (state === 'cmatch') { M3.down(e); return true; } return p0(e); }; }
+{ const n0 = newMenu; newMenu = function (k) { if (state === 'cmatch') { if (k === 'Escape') go('mode'); else if (k === ' ' || k === 'Enter') M3.attack(); else if (k >= '1' && k <= '5') M3.useHero(+k - 1); return true; } return n0(k); }; }
+{ const s0 = pickSong; pickSong = function () { if (state === 'cmatch') return 'garden'; return s0(); }; }
+// ---- Écran vertical pour le grand cœur (demande du 7 déc. 2026) : le canevas passe en 400 × 800 pendant ce mode, puis revient en 800 × 400 ----
+const M3V = (() => { let on = false;
+  const st = document.createElement('style'); st.textContent = `
+    body.portrait canvas { aspect-ratio:1/2 !important; height:auto !important; }
+    body.portrait #wrap { width:min(96vw, calc((100vh - 130px) / 2)) !important; height:auto !important; }
+    html.fs body.portrait #wrap canvas, html.fs body.portrait canvas { width:auto !important; height:100vh !important; }
+    #rotate2 { display:none; }
+    @media (pointer:coarse) {
+      body.portrait #wrap { width:min(100vw, calc((100vh - 96px) / 2)) !important; width:min(100vw, calc((100dvh - 96px) / 2)) !important; }
+      body.portrait canvas { width:100% !important; }
+    }
+    @media (pointer:coarse) and (orientation:portrait) { body.portrait #rotate { display:none !important; } }
+    @media (pointer:coarse) and (orientation:landscape) { body.portrait #rotate2 { display:flex; position:fixed; inset:0; z-index:9; background:#2a1b4a; flex-direction:column; align-items:center; justify-content:center; font-size:1.3rem; padding:30px; } }`;
+  document.head.appendChild(st);
+  const r2 = document.createElement('div'); r2.id = 'rotate2'; r2.innerHTML = '<div style="font-size:3rem">📱↺</div><p></p>'; document.body.appendChild(r2);
+  function set(v) { if (v === on) return; on = v; cv.width = v ? 800 : 1600; cv.height = v ? 1600 : 800; document.body.classList.toggle('portrait', v);
+    r2.querySelector('p').textContent = tr('Tourne ton téléphone à la verticale pour ce mode');
+    try { if (window.SJOrient) SJOrient.postMessage(v ? 'portrait' : 'landscape'); } catch (e) {} // appli iPhone : fait tourner l'écran
+    try { if ((document.fullscreenElement || document.webkitFullscreenElement) && screen.orientation && screen.orientation.lock) screen.orientation.lock(v ? 'portrait' : 'landscape').catch(() => {}); } catch (e) {} }
+  return { set, get on() { return on; } };
+})();
+{ const s1 = pickSong; pickSong = function () { M3V.set(state === 'cmatch'); return s1(); }; }
+const coeurStartStrategie = coeurStart; // l'ancien jeu de stratégie reste dans le code
+coeurStart = function () { M3.start(); };
+MODES[1][1] = 'Rassemble les serviteurs, attaque la forteresse';
+{ const T39 = [['Rassemble les serviteurs, attaque la forteresse', 'Gather the servants, attack the fortress', 'Reúne a los siervos, ataca la fortaleza'],
+  ['Prophète', 'Prophet', 'Profeta'], ['Pasteur', 'Pastor', 'Pastor'], ['Évangéliste', 'Evangelist', 'Evangelista'], ['Apôtre', 'Apostle', 'Apóstol'], ['Chantre', 'Worship singer', 'Cantor'],
+  ['Attaque prophétique', 'Prophetic attack', 'Ataque profético'], ['Attaque pastorale', 'Pastoral attack', 'Ataque pastoral'], ['Annonce de l\'Évangile', 'Gospel proclamation', 'Anuncio del Evangelio'], ['Attaque apostolique', 'Apostolic attack', 'Ataque apostólico'], ['Louange', 'Praise', 'Alabanza'],
+  ['Frappe fort la forteresse', 'Hits the fortress hard', 'Golpea fuerte la fortaleza'], ['Guérit : rend des soldats', 'Heals: brings soldiers back', 'Sana: devuelve soldados'], ['Libère les alliés cachés', 'Frees hidden allies', 'Libera aliados ocultos'], ['Renverse mensonges et murs', 'Topples lies and walls', 'Derriba mentiras y muros'], ['Bouclier, ralentit l\'ennemi', 'Shield, slows the enemy', 'Escudo, frena al enemigo'],
+  ['Forteresse de l\'Avidité', 'Fortress of Greed', 'Fortaleza de la Avaricia'], ['Forteresse de la Peur', 'Fortress of Fear', 'Fortaleza del Miedo'], ['Forteresse de l\'Orgueil', 'Fortress of Pride', 'Fortaleza del Orgullo'],
+  ['Flèches enflammées', 'Flaming arrows', 'Flechas encendidas'], ['Mensonges', 'Lies', 'Mentiras'], ['Chaînes', 'Chains', 'Cadenas'], ['Accusation', 'Accusation', 'Acusación'], ['Rempart', 'Rampart', 'Muralla'],
+  ['Tue des soldats', 'Kills soldiers', 'Mata soldados'], ['Bloque des cases', 'Blocks squares', 'Bloquea casillas'], ['Enchaîne des serviteurs', 'Chains servants', 'Encadena siervos'], ['Vole ta plus grosse réserve', 'Steals your biggest reserve', 'Roba tu mayor reserva'], ['La forteresse se répare', 'The fortress repairs itself', 'La fortaleza se repara'],
+  ['L\'ennemi prépare :', 'The enemy is preparing:', 'El enemigo prepara:'], ['dans', 'in', 'en'], ['Toute pensée captive', 'Every thought captive', 'Todo pensamiento cautivo'], ['Aligne 3 serviteurs pareils', 'Match 3 identical servants', 'Alinea 3 siervos iguales'],
+  ['Serviteurs rassemblés', 'Gathered servants', 'Siervos reunidos'], ['Aligne pour rassembler', 'Match to gather', 'Alinea para reunir'], ['ATTAQUER', 'ATTACK', 'ATACAR'], ['Ton armée', 'Your army', 'Tu ejército'], ['soldats', 'soldiers', 'soldados'], ['Soldats', 'Soldiers', 'Soldados'],
+  ['soldats guéris', 'soldiers healed', 'soldados sanados'], ['Bouclier de louange !', 'Shield of praise!', '¡Escudo de alabanza!'], ['unie', 'united', 'unido'], ['Niveau', 'Level', 'Nivel'], ['Menu', 'Menu', 'Menú'], ['Le Monde du Cœur', 'The World of the Heart', 'El Mundo del Corazón'],
+  ['Aligne 3 pareils (diagonale aussi), puis ATTAQUE !', 'Match 3 (diagonals too), then ATTACK!', '¡Alinea 3 (también en diagonal) y ATACA!'], ['Rassemble d\'abord des serviteurs !', 'Gather some servants first!', '¡Primero reúne siervos!'],
+  ['Pensée renversée', 'Thought overthrown', 'Pensamiento derribado'], ['Démon chassé !', 'Demon cast out!', '¡Demonio expulsado!'], ['Mélange !', 'Shuffle!', '¡Mezcla!'], ['+1 allié', '+1 ally', '+1 aliado'],
+  ['La forteresse est tombée !', 'The fortress has fallen!', '¡La fortaleza ha caído!'], ['Ton armée est tombée…', 'Your army has fallen…', 'Tu ejército ha caído…'], ['Niveau suivant', 'Next level', 'Siguiente nivel'], ['Revenir au menu', 'Back to menu', 'Volver al menú'], ['Réessayer', 'Try again', 'Reintentar'],
+  ['Alliés libérés', 'Allies freed', 'Aliados liberados'], ['Attaques', 'Attacks', 'Ataques'], ['Forteresse', 'Fortress', 'Fortaleza'], ['Attaque plus souvent : l\'ennemi n\'attend pas !', 'Attack more often: the enemy won\'t wait!', '¡Ataca más a menudo: el enemigo no espera!'],
+  ['Tu ne vaux rien', 'You are worthless', 'No vales nada'], ['Garde tout', 'Keep it all', 'Guárdalo todo'], ['Personne ne t\'aime', 'Nobody loves you', 'Nadie te ama'], ['Tu es seul', 'You are alone', 'Estás solo'], ['C\'est trop tard', 'It\'s too late', 'Es demasiado tarde'], ['J\'ai peur', 'I\'m afraid', 'Tengo miedo'], ['Tu as échoué', 'You failed', 'Fracasaste'], ['Dieu t\'a oublié', 'God forgot you', 'Dios te olvidó'],
+  ['Relie du doigt 3 serviteurs pareils ou plus', 'Link 3 or more matching servants with your finger', 'Une con el dedo 3 o más siervos iguales'], ['6 = David · 9 = Élie · 12 = Moïse', '6 = David · 9 = Elijah · 12 = Moses', '6 = David · 9 = Elías · 12 = Moisés'],
+  ['David', 'David', 'David'], ['Élie', 'Elijah', 'Elías'], ['Moïse', 'Moses', 'Moisés'], ['le feu du ciel !', 'fire from heaven!', '¡fuego del cielo!'], ['la mer s\'ouvre !', 'the sea parts!', '¡el mar se abre!'],
+  ['Pierre', 'Peter', 'Pedro'], ['Jacques', 'James', 'Santiago'], ['Jean', 'John', 'Juan'], ['Paul', 'Paul', 'Pablo'], ['Jésus', 'Jesus', 'Jesús'], ['Prêt !', 'Ready!', '¡Listo!'], ['est prêt !', 'is ready!', '¡está listo!'],
+  ['Pêche miraculeuse', 'Miraculous catch', 'Pesca milagrosa'], ['Fils du tonnerre', 'Son of thunder', 'Hijo del trueno'], ['L\'amour parfait', 'Perfect love', 'El amor perfecto'], ['Les chaînes tombent', 'The chains fall', 'Caen las cadenas'], ['Tout est accompli', 'It is finished', 'Consumado es'],
+  ['ramène toute une sorte dans tes réserves', 'brings a whole kind into your reserves', 'trae toda una clase a tus reservas'], ['la foudre frappe la forteresse', 'lightning strikes the fortress', 'el rayo golpea la fortaleza'], ['toute l\'armée guérie + 2 boucliers', 'whole army healed + 2 shields', 'todo el ejército sanado + 2 escudos'],
+  ['chaînes brisées, 6 alliés libérés', 'chains broken, 6 allies freed', 'cadenas rotas, 6 aliados liberados'], ['frappe très fort, nettoie le plateau, guérit tout', 'strikes hard, clears the board, heals all', 'golpea fuerte, limpia el tablero, sana todo'],
+  ['se charge avec tous les serviteurs', 'charged by every servant', 'se carga con todos los siervos'], ['se charge avec les', 'charged by', 'se carga con los'],
+  ['Prophètes', 'Prophets', 'Profetas'], ['Pasteurs', 'Pastors', 'Pastores'], ['Évangélistes', 'Evangelists', 'Evangelistas'], ['Apôtres', 'Apostles', 'Apóstoles'], ['Chantres', 'Worship singers', 'Cantores'],
+  ['Héraut', 'Herald', 'Heraldo'], ['Oint', 'Anointed', 'Ungido'], ['Colombe', 'Dove', 'Paloma'], ['toute la ligne !', 'the whole row!', '¡toda la fila!'], ['explosion !', 'explosion!', '¡explosión!'], ['tous les', 'all the', 'todos los'],
+  ['encore', 'still', 'faltan'], ['Relie pour rassembler', 'Link to gather', 'Une para reunir'],
+  ['Percée', 'Breakthrough', 'Avance'], ['Restauration', 'Restoration', 'Restauración'], ['Mission', 'Mission', 'Misión'], ['Trompettes', 'Trumpets', 'Trompetas'], ['Pentecôte !', 'Pentecost!', '¡Pentecostés!'],
+  ['Aujourd\'hui le salut est entré dans cette maison', 'Today salvation has come to this house', 'Hoy ha venido la salvación a esta casa'], ['Luc 19:9', 'Luke 19:9', 'Lucas 19:9'],
+  ['Garde ton cœur plus que toute autre chose', 'Above all else, guard your heart', 'Sobre toda cosa guardada, guarda tu corazón'], ['Proverbes 4:23', 'Proverbs 4:23', 'Proverbios 4:23'],
+  ['Tourne ton téléphone à la verticale pour ce mode', 'Turn your phone upright for this mode', 'Pon el teléfono en vertical para este modo']];
+  for (const [fr, en, es] of T39) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
 
 buildLevel(0); placePlayer(); loop();
 </script>
