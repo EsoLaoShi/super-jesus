@@ -12413,7 +12413,7 @@ const M3 = (() => {
   function start(lv) { if (lv == null) { try { lv = loadJ('sj-m3', {}).lv || 0; } catch (e) { lv = 0; } } lv = Math.max(0, Math.min(LV.length - 1, lv)); const L = LV[lv];
     MASK = Array.from({ length:L.H }, () => '#'.repeat(L.W)); /* plateau carré (demande du 7 déc. 2026) */ ROWS = MASK.length; COLS = MASK[0].length; CS = Math.min(384 / COLS, BH / ROWS); X0 = 200 - COLS * CS / 2; Y0 = BT + (BH - ROWS * CS) / 2;
     G = { lv, L, t:0, fort:{ hp:L.hp, max:L.hp, hit:0, shake:0 }, res:{}, sold:L.sold, solMax:L.sold, shield:0, foeT:L.every + 240, next:FOES[0], hurt:0,
-      path:[], pk:null, phase:'idle', pt:0, clear:[], fx:[], pops:[], shots:[], freed:0, end:null, hint:0, msg:null, chains:0, attacks:0, hc:{ pierre:0, jacques:0, jean:0, paul:0, jesus:0 } };
+      path:[], pk:null, held:[], holdT:0, phase:'idle', pt:0, clear:[], fx:[], pops:[], shots:[], freed:0, end:null, hint:0, msg:null, chains:0, attacks:0, hc:{ pierre:0, jacques:0, jean:0, paul:0, jesus:0 } };
     for (const k of KINDS) G.res[k] = 0;
     G.cell = []; for (let r = 0; r < ROWS; r++) { G.cell.push([]); for (let c = 0; c < COLS; c++) G.cell[r].push(inMask(c, r) ? { p:null, fog:0, ob:null, ch:0 } : null); }
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (G.cell[r][c]) G.cell[r][c].p = newPiece();
@@ -12502,7 +12502,7 @@ const M3 = (() => {
   const anyMove = () => bestChain(3).length >= 3;
   function pathAdd(q) { const P = G.path, L = P[P.length - 1]; if (!L || (q[0] === L[0] && q[1] === L[1])) return;
     if (P.length >= 2 && P[P.length - 2][0] === q[0] && P[P.length - 2][1] === q[1]) { P.pop(); sfx('blip'); return; } // on revient en arrière
-    if (!adj(L, q) || !movable(q[0], q[1]) || G.cell[q[1]][q[0]].p.k !== G.pk || P.some(p => p[0] === q[0] && p[1] === q[1])) return;
+    if (!adj(L, q) || !movable(q[0], q[1]) || inHeld(q[0], q[1]) || G.cell[q[1]][q[0]].p.k !== G.pk || P.some(p => p[0] === q[0] && p[1] === q[1])) return;
     P.push(q); sfx('blip'); }
   function charge(g) { const tot = KINDS.reduce((a, k) => a + (g[k] || 0), 0);
     for (const H of HER) { const was = G.hc[H.k]; G.hc[H.k] = Math.min(H.need, was + (H.from === '*' ? tot : (g[H.from] || 0) + (g.A || 0) / 2));
@@ -12510,7 +12510,7 @@ const M3 = (() => {
   function clearCells(list) { G.clear = []; for (const [c, r] of list) { const C = G.cell[r][c]; if (!C || !C.p || C.ob || C.p.cap || C.boss) continue; C.ch = 0; C.fire = 0; G.clear.push({ c, r, k:C.p.k }); C.p = null; } G.phase = 'clear'; G.pt = 0; }
   function useHero(i) { const H = HER[i]; if (!H || G.end) return;
     if (G.hc[H.k] < H.need) { G.msg = { t:H.ic + ' ' + tr(H.n) + ' — ' + tr(H.p), t2:tr(H.d) + ' · ' + (H.from === '*' ? tr('se charge avec tous les serviteurs') : tr('se charge avec les') + ' ' + tr(INFO[H.from].n + 's')), life:200 }; sfx('blip'); return; }
-    if (G.phase !== 'idle' || G.path.length) return; G.hc[H.k] = 0; G.quiet = true; const hx = HX(i); G.fx.push({ k:'hero', h:H.k, x:hx, t:0 }); pop(H.ic + ' ' + tr(H.p) + ' !', 200, 470, '#ffe08a'); sfx('bless');
+    if (G.phase !== 'idle' || G.path.length || G.held.length) return; G.hc[H.k] = 0; G.quiet = true; const hx = HX(i); G.fx.push({ k:'hero', h:H.k, x:hx, t:0 }); pop(H.ic + ' ' + tr(H.p) + ' !', 200, 470, '#ffe08a'); sfx('bless');
     if (H.k === 'pierre') { const cnt = {}; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (movable(c, r)) { const q = G.cell[r][c].p.k; cnt[q] = (cnt[q] || 0) + 1; }
       const k = KINDS.reduce((a, q) => (cnt[q] || 0) > (cnt[a] || 0) ? q : a, 'P'), L = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (movable(c, r) && G.cell[r][c].p.k === k && !G.cell[r][c].p.sp) L.push([c, r]);
       G.res[k] += L.length; pop('+' + L.length + ' ' + tr(INFO[k].n + 's'), RX(KINDS.indexOf(k)), RY - 26, INFO[k].rim[0]); for (const [c, r] of L) G.shots.push({ x:cx(c), y:cy(r), tx:RX(KINDS.indexOf(k)), ty:RY, t:-Math.random() * .4, col:INFO[k].rim[1], army:true }); clearCells(L); }
@@ -12520,7 +12520,16 @@ const M3 = (() => {
     else if (H.k === 'jesus') { damage(Math.round(G.fort.max * .3), 200, 560, '#fff3c4', 0); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const C = G.cell[r][c]; C.ch = 0; C.fire = 0; if (C.ob) { C.ob.hp = 1; hitOb(c, r, 1); } }
       G.sold = G.solMax; G.foeT += 600; G.fx.push({ k:'flash', t:0 }); G.fx.push({ k:'flash', t:-12 }); if (G.phase === 'idle') { fall(); G.phase = 'fall'; G.pt = 0; } }
     G.quiet = false; }
-  function pathEnd() { const P = G.path; G.path = []; if (P.length >= 3 && G.phase === 'idle' && !G.end) resolveChain(P); }
+  const HOLD = 300; // 5 secondes pour tracer les chemins 2 et 3 (demande du 7 déc. 2026)
+  const inHeld = (c, r) => G.held.some(h => h.p.some(q => q[0] === c && q[1] === r));
+  function pathEnd() { const P = G.path; G.path = []; if (P.length < 3 || G.phase !== 'idle' || G.end) return;
+    G.held.push({ p:P, k:G.pk }); if (G.held.length === 1) G.holdT = HOLD; sfx('ok');
+    if (G.held.length >= 3 || G.holdT <= 0) releaseHeld(); }
+  function releaseHeld() { const H = G.held; G.held = []; G.holdT = 0; if (!H.length || G.end) return; const all = [], tri = H.length >= 3;
+    for (const h of H) { const p = h.p.filter(([c, r]) => movable(c, r) && G.cell[r][c].p.k === h.k); if (!p.length) continue; resolveChain(p); all.push(...G.clear);
+      if (tri) { const b = Math.round(p.length * .5); G.res[h.k] += b; } }
+    G.clear = all; G.phase = 'clear'; G.pt = 0;
+    if (tri) { G.fx.push({ k:'triple', t:0 }); pop('✨ ' + tr('bonus ×1,5'), 200, BT + 196, '#ffe08a'); G.shake = 10; sfx('win'); } }
   function resolveChain(path) { const n = path.length, k = G.cell[path[0][1]][path[0][0]].p.k, key = (c, r) => c + ',' + r, last = path[n - 1], made = specFor(n);
     const kill = new Map(); path.forEach(([c, r]) => kill.set(key(c, r), [c, r])); if (made) kill.delete(key(last[0], last[1]));
     const extra = new Map(), hitCell = (x, y) => { if (!inMask(x, y)) return; const C = G.cell[y][x]; if (C.boss) return; if (C.fire) { douse([[x, y]]); return; } if (C.p && C.p.cap) return; if (C.ob) { hitOb(x, y, 1); return; } if (C.fog) { reveal(x, y); return; } if (C.p && !kill.has(key(x, y)) && !(made && x === last[0] && y === last[1])) extra.set(key(x, y), [x, y]); };
@@ -12598,13 +12607,14 @@ const M3 = (() => {
     if (G.phase === 'clear') { G.pt += .09; if (G.pt >= 1) { G.clear = []; fall(); G.phase = 'fall'; G.pt = 0; } }
     else if (G.phase === 'fall') { let busy = false; const sp = Math.max(6, CS / 4); for (const row of G.cell) for (const C of row) if (C && C.p) { if (C.p.oy) { C.p.oy = C.p.oy < 0 ? Math.min(0, C.p.oy + sp) : Math.max(0, C.p.oy - sp); busy = true; } if (C.p.sc !== 1) { C.p.sc += (1 - C.p.sc) * .25; if (Math.abs(C.p.sc - 1) < .02) C.p.sc = 1; else busy = true; } }
       if (!busy) { G.phase = 'idle'; if (!(G.rule === 'captifs' && freeCaps()) && !anyMove()) shuffle(); } }
+    if (G.held.length && G.phase === 'idle' && !G.end && G.holdT > 0 && --G.holdT <= 0 && !G.path.length) releaseHeld();
     ruleTick();
     if (!G.end) { if (G.foeT > 0) G.foeT--; else if ((G.phase === 'idle' && !G.path.length) || G.next.k === 'fleches' || G.next.k === 'accusation' || G.next.k === 'rempart') foeAct(); }
     for (const s of G.shots) { s.t += .045; if (s.t >= 1 && !s.done) { s.done = true; if (s.n) { const n2 = Math.max(1, Math.round(s.n * hitMult())); G.fort.hp = Math.max(0, G.fort.hp - n2); G.fort.hit = 12; G.fort.shake = 10; if (s.big) { G.impact = { t:0, n:n2, uni:s.uni }; G.shake = 22; sfx('flame'); } pop('−' + n2, FX + rnd(30) - 15, 96, '#fff'); checkEnd(); } } }
     G.shots = G.shots.filter(s => s.t < 1.15); for (const f of G.fx) f.t++; G.fx = G.fx.filter(f => f.t < 45); for (const p of G.pops) { p.life--; p.y -= .35; } G.pops = G.pops.filter(p => p.life > 0);
     if (G.impact && ++G.impact.t > 64) G.impact = null; if (G.shake) G.shake--; if (G.foeAnim) G.foeAnim--; if (G.fort.hit) G.fort.hit--; if (G.fort.shake) G.fort.shake--; if (G.hurt) G.hurt--; if (G.msg) G.msg.life--; if (G.end) G.end.t++;
     for (const row of G.cell) for (const C of row) if (C && C.ob) { if (C.ob.hit) C.ob.hit--; if (C.ob.born) C.ob.born--; }
-    G.hint = G.phase === 'idle' && !G.path.length ? G.hint + 1 : 0; if (!G.hint) G.hp = null; }
+    G.hint = G.phase === 'idle' && !G.path.length && !G.held.length ? G.hint + 1 : 0; if (!G.hint) G.hp = null; }
   function shuffle() { const ps = []; for (const row of G.cell) for (const C of row) if (C && C.p && !C.fog && !C.ob && !C.ch) ps.push(C.p); for (let i = ps.length - 1; i > 0; i--) { const j = rnd(i + 1); [ps[i], ps[j]] = [ps[j], ps[i]]; }
     let i = 0; for (const row of G.cell) for (const C of row) if (C && C.p && !C.fog && !C.ob && !C.ch) C.p = ps[i++]; pop('Mélange !', 200, 410, '#fff'); }
   function checkEnd() { if (G.end) return;
@@ -12620,14 +12630,24 @@ const M3 = (() => {
           ctx.strokeStyle = 'rgba(200,140,255,.6)'; ctx.lineWidth = 1; ctx.stroke(); ctx.font = 'bold 6.4px ' + PRM.serif; ctx.fillStyle = '#ecd8ff'; ctx.textAlign = 'center'; const w = tr(C.ob.lie).split(' '), hh = Math.ceil(w.length / 2); ctx.fillText(w.slice(0, hh).join(' '), 0, -1); ctx.fillText(w.slice(hh).join(' '), 0, 6); ctx.restore(); }
         continue; }
       if (!C.p || C.boss) continue; const x = cx(c), y = cy(r) + (C.p.oy || 0); if (y < Y0 - CS) continue; if (C.fire) fireTile(x, y);
-      const sel = G.path.some(q => q[0] === c && q[1] === r); const s = s0 * (C.p.sc || 1) * (sel ? 1.12 + .04 * Math.sin(t / 4) : 1);
+      const sel = G.path.some(q => q[0] === c && q[1] === r) || inHeld(c, r); const s = s0 * (C.p.sc || 1) * (sel ? 1.12 + .04 * Math.sin(t / 4) : 1);
       if (C.fog) { ctx.save(); const g = ctx.createRadialGradient(x - h * .2, y - h * .3, 1, x, y, h * 1.2); g.addColorStop(0, 'rgba(240,232,250,.98)'); g.addColorStop(1, 'rgba(165,155,195,.98)'); ctx.fillStyle = g; rrPath(ctx, x - h, y - h, h * 2, h * 2, h * .4); ctx.fill();
         ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); txt('?', x, y + CS * .17, CS * .45, '#6a5a8a', 'center', PRM.serif); continue; }
       if (sel) czGlow(x, y, CS * .75, '255,245,200', .55); if (C.p.sp) { czGlow(x, y, CS * .85, '255,214,110', .45 + .15 * Math.sin(t / 6)); spr(C.p.sp + C.p.k, x, y, s * 1.08); } else if (C.p.cap) capDraw(C.p.k, x, y, s); else piece(C.p.k, x, y, s);
       if (C.ch) { ctx.save(); ctx.strokeStyle = '#b8b8c8'; ctx.lineWidth = Math.max(1.5, CS * .09); ctx.setLineDash([CS * .12, CS * .08]); ctx.beginPath(); ctx.moveTo(x - h, y - h * .6); ctx.lineTo(x + h, y + h * .6); ctx.moveTo(x + h, y - h * .6); ctx.lineTo(x - h, y + h * .6); ctx.stroke(); ctx.restore(); emo('🔒', x + h * .55, y - h * .55, CS * .32); } if (C.fire) emo('🔥', x + h * .5, y + h * .45, CS * .36); }
     for (const q of G.clear) { const k = G.pt, x = cx(q.c), y = cy(q.r); ctx.save(); ctx.globalAlpha = 1 - k; piece(q.k, x, y, s0 * (1 + k * .6)); ctx.restore(); czGlow(x, y, CS * (.5 + k * .5), '255,240,200', .6 * (1 - k)); }
     ctx.restore(); }
-  function pathDraw() { const P = G.path; if (!P.length) return; const col = INFO[G.pk].rim;
+  function heldDraw() { if (!G.held.length) return; const t = G.t;
+    G.held.forEach((h, i) => { const col = INFO[h.k].rim, P = h.p; ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); P.forEach(([c, r], j) => j ? ctx.lineTo(cx(c), cy(r)) : ctx.moveTo(cx(c), cy(r)));
+      ctx.strokeStyle = 'rgba(255,245,200,' + (.3 + .12 * Math.sin(t / 5 + i)) + ')'; ctx.lineWidth = CS * .5; ctx.stroke(); ctx.strokeStyle = col[0]; ctx.lineWidth = Math.max(3, CS * .16); ctx.stroke(); ctx.restore();
+      for (const [c, r] of P) cCirc(cx(c), cy(r), Math.max(2.5, CS * .1), '#fff', 0);
+      const [c0, r0] = P[0], bx = cx(c0) - CS * .32, by = cy(r0) - CS * .32; cCirc(bx, by, 10, col[1], 0); ctx.save(); ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(bx, by, 10, 0, TAU); ctx.stroke(); ctx.restore(); txt(String(i + 1), bx, by + 4.5, 12, '#fff', 'center', PRM.serif); });
+  }
+  function holdClock() { if (!G.held.length) return; const k = Math.max(0, G.holdT) / HOLD, sec = Math.ceil(G.holdT / 60), x = 222, y = 248; // le compte à rebours, dans la bande de l'armée (ne cache pas le plateau)
+    glass(x - 92, y - 14, 184, 30, 15); ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x - 72, y + 1, 10, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = sec <= 2 ? '#ff9a6a' : '#ffe08a'; ctx.beginPath(); ctx.arc(x - 72, y + 1, 10, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke(); ctx.restore();
+    txt(String(sec), x - 72, y + 5.5, 12, '#fff', 'center', PRM.serif); txt(tr('Chemins') + ' : ' + G.held.length + ' / 3', x + 10, y + 6, 13, '#fff3c4', 'center', PRM.serif); }
+  function pathDraw() { heldDraw(); const P = G.path; if (!P.length) return; const col = INFO[G.pk].rim;
     ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); P.forEach(([c, r], i) => i ? ctx.lineTo(cx(c), cy(r)) : ctx.moveTo(cx(c), cy(r)));
     ctx.strokeStyle = 'rgba(255,245,200,.35)'; ctx.lineWidth = CS * .5; ctx.stroke(); ctx.strokeStyle = col[0]; ctx.lineWidth = Math.max(3, CS * .16); ctx.stroke(); ctx.restore();
     for (const [c, r] of P) cCirc(cx(c), cy(r), Math.max(2.5, CS * .1), '#fff', 0);
@@ -12775,7 +12795,7 @@ const M3 = (() => {
       if (!it.all) txt(tr(INFO[it.a].n) + ' + ' + tr(INFO[it.b].n), 200, cy0 - 92, 13, '#e8d8ff', 'center', PRM.serif); else txt(tr('Les 5 serviteurs ensemble'), 200, cy0 - 150, 13, '#e8d8ff', 'center', PRM.serif); }
     ctx.restore(); }
   function draw() { if (!G) return; bake(); ctx.setTransform(2, 0, 0, 2, 0, 0); if (G.shake) ctx.translate(Math.sin(G.t * 7) * G.shake * .3, Math.cos(G.t * 9) * G.shake * .25);
-    bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress2(); ruleDraw(1); foes(); army2(); ctx.save(); ctx.translate(200, HY); ctx.scale(.86, .86); ctx.translate(-200, -562); heroBar(); ctx.restore(); reserves2(); attackBtn2(); hud(); effects(); impactDraw(); cineDraw(); endScreen(); }
+    bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress2(); ruleDraw(1); foes(); army2(); holdClock(); ctx.save(); ctx.translate(200, HY); ctx.scale(.86, .86); ctx.translate(-200, -562); heroBar(); ctx.restore(); reserves2(); attackBtn2(); hud(); effects(); impactDraw(); cineDraw(); endScreen(); }
   // ---------- nouvelle disposition (demande du 7 déc. 2026) ----------
   function fortress2() { const F = G.fort, sh = F.shake ? Math.sin(F.shake * 2) * 3 : 0, t = G.t; frame(8, 56, 384, 98, 16, { orn:30 });
     ctx.save(); rrPath(ctx, 12, 60, 376, 90, 13); ctx.clip(); const g = ctx.createLinearGradient(0, 60, 0, 150); g.addColorStop(0, '#3a1e58'); g.addColorStop(1, '#160a26'); ctx.fillStyle = g; ctx.fillRect(8, 56, 384, 98);
@@ -12818,7 +12838,9 @@ const M3 = (() => {
     emo('⚔️', 0, -7, 24); txt(tr('ATTAQUER'), 0, 19, 10, '#3a2408', 'center', PRM.serif); ctx.restore();
     if (tot) { ctx.beginPath(); ctx.arc(x + 29, y - 31, 12, 0, TAU); ctx.fillStyle = al ? '#e0802a' : '#c43a3a'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); txt(String(tot), x + 29, y - 27, tot > 99 ? 9 : 11, '#fff', 'center'); }
     if (al) txt('★', x - 30, y - 30, 14, '#ffe08a', 'center'); }
-  function impactDraw() { const I = G.impact; if (!I) return; const t = I.t, k = t / 64, x = FX, y = FY - 4;
+  function tripleDraw() { const f = G.fx.find(q => q.k === 'triple'); if (!f) return; const k = f.t / 45, a = k < .2 ? k / .2 : 1 - Math.max(0, (k - .6) / .4), y = BT + 150;
+    ctx.save(); ctx.globalAlpha = a; czGlow(200, y, 150, '255,220,120', .5); glass(40, y - 24, 320, 48, 24); txt(tr('TRIPLE CHEMIN !'), 200, y + 9, 26 * (1 + .15 * Math.max(0, 1 - k * 4)), '#ffe08a', 'center', PRM.serif); ctx.restore(); }
+  function impactDraw() { tripleDraw(); const I = G.impact; if (!I) return; const t = I.t, k = t / 64, x = FX, y = FY - 4;
     if (t < 10) { ctx.fillStyle = 'rgba(255,250,230,' + (1 - t / 10) * .8 + ')'; ctx.fillRect(-20, -20, 440, 840); }
     for (let i = 0; i < 3; i++) ring(x, y, 20 + k * (170 + i * 70), '#ffd86a', 6 * (1 - k), Math.max(0, 1 - k * 1.4 - i * .15));
     ctx.save(); ctx.translate(x, y); for (let i = 0; i < 18; i++) { ctx.rotate(TAU / 18); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(70 + k * 200, -8); ctx.lineTo(70 + k * 200, 8); ctx.closePath(); ctx.fillStyle = 'rgba(255,230,150,' + (.3 * (1 - k)) + ')'; ctx.fill(); } ctx.restore();
@@ -12833,14 +12855,14 @@ const M3 = (() => {
   function down(e) { const [X, Y] = at(e); if (G.cine) { G.cine.t = Math.max(G.cine.t, CINE_T - 14); return; } if (G.end) { if (G.end.t > 30) { if (G.end.k === 'win') { if (G.lv < LV.length - 1) start(G.lv + 1); else go('mode'); } else start(G.lv); } return; }
     if (X < 80 && Y < 46) { go('mode'); return; }
     const [bx, by] = unBot(X, Y);
-    if (Math.hypot(X - 348, Y - 751) < 46) { attack(); return; }
+    if (Math.hypot(X - 348, Y - 751) < 46) { if (G.held.length) releaseHeld(); attack(); return; }
     if (Math.hypot(X - 374, Y - 249) < 16) { G.msg = { t:'Relie 3 serviteurs pareils ou plus, puis ATTAQUER', t2:'6 de chaque sorte = une alliance · héros pleins = pouvoir', life:300 }; return; }
     if (Y > 646 && Y < 708) { const i = Math.round((X - 46) / 77); if (i >= 0 && i < 5 && Math.abs(X - HX(i)) < 34) { useHero(i); return; } }
-    const q = cellAt(X, Y); if (!q || G.phase !== 'idle' || !movable(q[0], q[1])) return; G.hint = 0; if (G.msg && G.msg.life > 20) G.msg.life = 20; G.path = [q]; G.pk = G.cell[q[1]][q[0]].p.k; sfx('ok'); }
+    const q = cellAt(X, Y); if (!q || G.phase !== 'idle' || !movable(q[0], q[1]) || inHeld(q[0], q[1]) || G.held.length >= 3) return; G.hint = 0; if (G.msg && G.msg.life > 20) G.msg.life = 20; G.path = [q]; G.pk = G.cell[q[1]][q[0]].p.k; sfx('ok'); }
   function move(e) { if (state !== 'cmatch' || !G || !G.path.length) return; const [X, Y] = at(e), c = Math.floor((X - X0) / CS), r = Math.floor((Y - Y0) / CS);
     if (!inMask(c, r) || Math.hypot(X - cx(c), Y - cy(r)) > CS * .46) return; pathAdd([c, r]); } // il faut passer près du centre : on n'attrape pas la voisine en diagonale par erreur
   addEventListener('pointermove', move); addEventListener('pointerup', () => { if (G && state === 'cmatch') pathEnd(); }); addEventListener('pointercancel', () => { if (G) G.path = []; });
-  return { start, update, draw, down, useHero, HER, bestChain, anyMove, attack, play:p => { G.path = p; G.pk = G.cell[p[0][1]][p[0][0]].p.k; pathEnd(); }, setPath:(p) => { G.path = p; G.pk = p.length ? G.cell[p[0][1]][p[0][0]].p.k : null; }, pathEnd, foeAct, get G() { return G; }, get geo() { return { COLS, ROWS, CS, X0, Y0, n:MASK.join('').split('#').length - 1 }; } };
+  return { start, update, draw, down, useHero, HER, bestChain, anyMove, attack, play:p => { G.path = p; G.pk = G.cell[p[0][1]][p[0][0]].p.k; pathEnd(); }, setPath:(p) => { G.path = p; G.pk = p.length ? G.cell[p[0][1]][p[0][0]].p.k : null; }, pathEnd, releaseHeld, foeAct, get G() { return G; }, get geo() { return { COLS, ROWS, CS, X0, Y0, n:MASK.join('').split('#').length - 1 }; } };
 })();
 { const d0 = drawNewStates; drawNewStates = function () { if (state === 'cmatch') { M3.update(); if (state === 'cmatch') M3.draw(); return true; } return d0(); }; }
 { const p0 = newPointer; newPointer = function (e) { if (state === 'cmatch') { M3.down(e); return true; } return p0(e); }; }
@@ -12906,7 +12928,7 @@ MODES[1][1] = 'Rassemble les serviteurs, attaque la forteresse';
   ['Chaque idole protège la forteresse', 'Each idol protects the fortress', 'Cada ídolo protege la fortaleza'], ['Relie 3 serviteurs à côté d\'une idole : 3 fois, elle tombe', 'Link 3 servants next to an idol: 3 times and it falls', 'Une 3 siervos junto a un ídolo: 3 veces y cae'],
   ['L\'Accusateur marche sur le plateau', 'The Accuser walks across the board', 'El Acusador camina por el tablero'], ['Finis une chaîne à côté de son point qui brille !', 'End a chain next to his glowing weak spot!', '¡Termina una cadena junto a su punto brillante!'],
   ['La colère brûle', 'Anger burns', 'La ira quema'], ['soldat', 'soldier', 'soldado'], ['Captif libéré !', 'Captive freed!', '¡Cautivo liberado!'], ['Tous libres : tes coups comptent plein !', 'All free: your hits count in full!', '¡Todos libres: tus golpes valen completo!'],
-  ['L\'Accusateur écrase', 'The Accuser crushes', 'El Acusador aplasta'], ['serviteurs', 'servants', 'siervos'], ['Point faible !', 'Weak spot!', '¡Punto débil!'], ['Coup sur l\'Accusateur', 'Hit on the Accuser', 'Golpe al Acusador'], ['braises éteintes', 'embers put out', 'brasas apagadas'], ['Idole renversée !', 'Idol toppled!', '¡Ídolo derribado!'],
+  ['L\'Accusateur écrase', 'The Accuser crushes', 'El Acusador aplasta'], ['serviteurs', 'servants', 'siervos'], ['Point faible !', 'Weak spot!', '¡Punto débil!'], ['Coup sur l\'Accusateur', 'Hit on the Accuser', 'Golpe al Acusador'], ['braises éteintes', 'embers put out', 'brasas apagadas'], ['Idole renversée !', 'Idol toppled!', '¡Ídolo derribado!'], ['Chemins', 'Paths', 'Caminos'], ['TRIPLE CHEMIN !', 'TRIPLE PATH!', '¡TRIPLE CAMINO!'], ['bonus ×1,5', 'bonus ×1.5', 'bonus ×1,5'],
   ['ATTAQUE UNIE !', 'UNITED ATTACK!', '¡ATAQUE UNIDO!'], ['ATTAQUE !', 'ATTACK!', '¡ATAQUE!'],
   ['Tourne ton téléphone à la verticale pour ce mode', 'Turn your phone upright for this mode', 'Pon el teléfono en vertical para este modo']];
   for (const [fr, en, es] of T39) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
