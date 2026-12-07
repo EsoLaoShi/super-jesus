@@ -12783,7 +12783,7 @@ const M3 = (() => {
     txt(tr('Fight of Heart'), 112, 33, 14, '#f5c45a', 'left', PRM.serif);
     let fogs = 0, obs = 0; for (const row of G.cell) for (const C of row) if (C) { if (C.fog) fogs++; if (C.ob) obs++; }
     txt(tr('Niveau') + ' ' + (G.lv + 1), 330, 32, 10.5, '#fff', 'right', PRM.serif); ctx.fillStyle = 'rgba(232,184,80,.5)'; ctx.fillRect(335, 19, 1, 16); txt('❔' + fogs + ' ☁' + obs, 383, 32, 10.5, '#fff', 'right');
-    frame(9, 10, 76, 34, 17, { glow:.2 }); txt('‹  ' + tr('Menu'), 47, 32, 13, '#f3e6c4', 'center', PRM.serif); }
+    frame(9, 10, 76, 34, 17, { glow:.2 }); txt('⏸  ' + tr('Pause'), 47, 32, 13, '#f3e6c4', 'center', PRM.serif); }
   function effects() { for (const s of G.shots) { if (s.t < 0) continue; const k = Math.min(1, s.t), A = mp(s.x, s.y), B = mp(s.tx, s.ty), x = lerp(A[0], B[0], k) + Math.sin(k * Math.PI) * (s.army ? 0 : 40), y = lerp(A[1], B[1], k); if (k >= 1) continue;
       czGlow(x, y, s.n ? 22 : 12, s.foe ? '180,100,240' : '255,230,160', .7); cCirc(x, y, s.n ? 6 : 3.5, s.col, 0); cCirc(x, y, 2, '#fff', 0); }
     for (const f0 of G.fx) { const k = f0.t / 45; if (f0.t < 0) continue; const f = f0.x != null && f0.y != null ? Object.assign({}, f0, { x:mp(f0.x, f0.y)[0], y:mp(f0.x, f0.y)[1] }) : f0;
@@ -12892,7 +12892,7 @@ const M3 = (() => {
   const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 800]; };
   const cellAt = (X, Y) => { const c = Math.floor((X - X0) / CS), r = Math.floor((Y - Y0) / CS); return inMask(c, r) ? [c, r] : null; };
   function down(e) { const [X, Y] = at(e); if (G.cine) { G.cine.t = Math.max(G.cine.t, CINE_T - 14); return; } if (G.end) { if (G.end.t > 30) { if (G.end.k === 'win') { if (G.lv < LV.length - 1) start(G.lv + 1); else go('mode'); } else start(G.lv); } return; }
-    if (X < 80 && Y < 46) { go('mode'); return; }
+    if (X < 80 && Y < 46) { pauseOn(); return; } // même menu Pause que Super Jésus : Reprendre / Quitter le jeu
     const [bx, by] = unBot(X, Y);
     if (Math.hypot(X - 348, Y - 751) < 46) { if (G.held.length) releaseHeld(); attack(); return; }
     if (Math.hypot(X - 374, Y - 249) < 16) { G.msg = { t:'Relie 3 serviteurs pareils ou plus, puis ATTAQUER', t2:'6 de chaque sorte = une alliance · héros pleins = pouvoir', life:300 }; return; }
@@ -12905,7 +12905,8 @@ const M3 = (() => {
 })();
 { const d0 = drawNewStates; drawNewStates = function () { if (state === 'cmatch') { M3.update(); if (state === 'cmatch') M3.draw(); return true; } return d0(); }; }
 { const p0 = newPointer; newPointer = function (e) { if (state === 'cmatch') { M3.down(e); return true; } return p0(e); }; }
-{ const n0 = newMenu; newMenu = function (k) { if (state === 'cmatch') { if (k === 'Escape') go('mode'); else if (k === ' ' || k === 'Enter') M3.attack(); else if (k >= '1' && k <= '5') M3.useHero(+k - 1); return true; } return n0(k); }; }
+{ const c0 = canPause; canPause = function () { return c0() || (!helpOn && state === 'cmatch'); }; } // Fight of Heart peut se mettre en pause (demande du 7 déc. 2026)
+{ const n0 = newMenu; newMenu = function (k) { if (state === 'cmatch') { if (k === 'Escape') pauseOn(); else if (k === ' ' || k === 'Enter') M3.attack(); else if (k >= '1' && k <= '5') M3.useHero(+k - 1); return true; } return n0(k); }; }
 { const s0 = pickSong; pickSong = function () { if (state === 'cmatch') return 'garden'; return s0(); }; }
 // ---- Écran vertical pour le grand cœur (demande du 7 déc. 2026) : le canevas passe en 400 × 800 pendant ce mode, puis revient en 800 × 400 ----
 const M3V = (() => { let on = false;
@@ -12942,7 +12943,7 @@ MODES[1][1] = 'Rassemble les serviteurs, attaque la forteresse';
   ['Tue des soldats', 'Kills soldiers', 'Mata soldados'], ['Bloque des cases', 'Blocks squares', 'Bloquea casillas'], ['Enchaîne des serviteurs', 'Chains servants', 'Encadena siervos'], ['Vole ta plus grosse réserve', 'Steals your biggest reserve', 'Roba tu mayor reserva'], ['La forteresse se répare', 'The fortress repairs itself', 'La fortaleza se repara'],
   ['L\'ennemi prépare :', 'The enemy is preparing:', 'El enemigo prepara:'], ['dans', 'in', 'en'], ['Toute pensée captive', 'Every thought captive', 'Todo pensamiento cautivo'], ['Aligne 3 serviteurs pareils', 'Match 3 identical servants', 'Alinea 3 siervos iguales'],
   ['Serviteurs rassemblés', 'Gathered servants', 'Siervos reunidos'], ['Aligne pour rassembler', 'Match to gather', 'Alinea para reunir'], ['ATTAQUER', 'ATTACK', 'ATACAR'], ['Ton armée', 'Your army', 'Tu ejército'], ['soldats', 'soldiers', 'soldados'], ['Soldats', 'Soldiers', 'Soldados'],
-  ['soldats guéris', 'soldiers healed', 'soldados sanados'], ['Bouclier de louange !', 'Shield of praise!', '¡Escudo de alabanza!'], ['unie', 'united', 'unido'], ['Niveau', 'Level', 'Nivel'], ['Menu', 'Menu', 'Menú'], ['Le Monde du Cœur', 'The World of the Heart', 'El Mundo del Corazón'],
+  ['soldats guéris', 'soldiers healed', 'soldados sanados'], ['Bouclier de louange !', 'Shield of praise!', '¡Escudo de alabanza!'], ['unie', 'united', 'unido'], ['Niveau', 'Level', 'Nivel'], ['Menu', 'Menu', 'Menú'], ['Pause', 'Pause', 'Pausa'], ['Le Monde du Cœur', 'The World of the Heart', 'El Mundo del Corazón'],
   ['Aligne 3 pareils (diagonale aussi), puis ATTAQUE !', 'Match 3 (diagonals too), then ATTACK!', '¡Alinea 3 (también en diagonal) y ATACA!'], ['Rassemble d\'abord des serviteurs !', 'Gather some servants first!', '¡Primero reúne siervos!'],
   ['Pensée renversée', 'Thought overthrown', 'Pensamiento derribado'], ['Démon chassé !', 'Demon cast out!', '¡Demonio expulsado!'], ['Mélange !', 'Shuffle!', '¡Mezcla!'], ['+1 allié', '+1 ally', '+1 aliado'],
   ['La forteresse est tombée !', 'The fortress has fallen!', '¡La fortaleza ha caído!'], ['Ton armée est tombée…', 'Your army has fallen…', 'Tu ejército ha caído…'], ['Niveau suivant', 'Next level', 'Siguiente nivel'], ['Revenir au menu', 'Back to menu', 'Volver al menú'], ['Réessayer', 'Try again', 'Reintentar'],
