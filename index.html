@@ -11102,12 +11102,12 @@ function foeTag(f) {
 // ================== Lot 31 : le menu passe à deux modes — Plateforme et « Le Monde du Cœur » (3 déc. 2026) ==================
 // L'ancienne vue de haut, la Course et les Paraboles sont cachées (le code reste là, rien n'est supprimé).
 for (const [fr, en, es] of [
-  ['Le Monde du Cœur', 'The World of the Heart', 'El Mundo del Corazón'],
+  ['Fight of Heart', 'Fight of Heart', 'Fight of Heart'],
   ['Stratégie : renverse les forteresses du cœur', 'Strategy: tear down the strongholds of the heart', 'Estrategia: derriba las fortalezas del corazón'],
   ['En construction : le premier niveau arrive bientôt !', 'Under construction: the first level is coming soon!', 'En construcción: ¡el primer nivel llega pronto!'],
 ]) for (const [l, v] of [['en', en], ['es', es]]) { TR[l].set(fr, v); TRU[l].set(fr.toUpperCase(), v.toUpperCase()); }
 trCache.clear();
-MODES.length = 0; MODES.push(['Super Jésus', '23 niveaux : cours, saute, vole'], ['Le Monde du Cœur', 'Stratégie : renverse les forteresses du cœur']);
+MODES.length = 0; MODES.push(['Super Jésus', '23 niveaux : cours, saute, vole'], ['Fight of Heart', 'Stratégie : renverse les forteresses du cœur']);
 if (modeSel > 1) modeSel = 0;
 let coeurMsgT = 0;
 modeChoose = function (i) {
@@ -11403,7 +11403,7 @@ function cityDraw() {
   if (Z.near) { for (const r of [26, 40, 54]) { ctx.beginPath(); ctx.arc(X(A.x) - 20, A.y, r + (t % 30) / 3, 0, 7); ctx.strokeStyle = 'rgba(255,230,140,' + (1 - r / 70) + ')'; ctx.lineWidth = 3; ctx.stroke(); }
     const bx = Math.max(110, Math.min(690, X(A.x))); cRR(bx - 110, 104, 220, 34, 12, '#ffc83d', 3); cTxt('💗 ' + tr('Entrer dans son cœur'), bx, 121, 14, '#fff'); cTxt('C ou touche : entrer', bx, 148, 10, '#fff3c0'); }
   cRR(10, 6, 780, 30, 10, 'rgba(29,18,48,.82)', 2); cEmo('🏙️', 28, 21, 15); cTxt('Quartier du marché', 44, 21, 13, '#fff', 'left'); cEmo('🕊️', 300, 21, 15); cTxt('L\'Esprit te guide : va vers la banque', 318, 21, 13, '#bfe6ff', 'left');
-  if (Z.t < 200) { ctx.globalAlpha = Math.min(1, (200 - Z.t) / 40); label(tr('Le Monde du Cœur'), 400, 82, 28, '#ffc83d'); label(tr('Niveau 1 : le cœur de l\'avare'), 400, 104, 16, '#fff'); ctx.globalAlpha = 1; }
+  if (Z.t < 200) { ctx.globalAlpha = Math.min(1, (200 - Z.t) / 40); label(tr('Fight of Heart'), 400, 82, 28, '#ffc83d'); label(tr('Niveau 1 : le cœur de l\'avare'), 400, 104, 16, '#fff'); ctx.globalAlpha = 1; }
   if (Z.wipe > 0) { const u = Z.wipe / 70, r = 900 * (1 - u) + 1; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 800, 400); ctx.arc(X(A.x), A.y, Math.max(1, 900 - u * 900), 0, 7, true); ctx.fillStyle = '#2a1040'; ctx.fill('evenodd'); ctx.restore();
     ctx.globalAlpha = Math.min(1, u * 1.5); cEmo('💗', 400, 200, 30 + u * 80); ctx.globalAlpha = 1; void r; }
 }
@@ -11895,7 +11895,7 @@ cityDraw = function () {
   // en bas au centre : le son et la pause (au téléphone, la rangée de boutons du jeu est déjà là)
   if (!TOUCH) { cityPanel(318, 370, 164, 24); ctx.fillStyle = '#f2ebdd'; ctx.font = 'bold 10.5px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText((muted ? '🔇 ' : '🔊 ') + tr('Son (M)'), 362, 382.5); ctx.fillText('⏸ ' + tr('Pause') + ' (P)', 440, 382.5); ctx.fillStyle = 'rgba(230,216,195,.4)'; ctx.fillRect(400, 375, 1, 15); ctx.textBaseline = 'alphabetic'; }
-  if (Z.t < 170) { ctx.globalAlpha = Math.min(1, (170 - Z.t) / 40); cityPanel(250, 150, 300, 52); label(tr('Le Monde du Cœur'), 400, 176, 22, '#f5d17a'); ctx.fillStyle = '#f2ebdd'; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Niveau 1 : le cœur de l\'avare', 400, 194); ctx.globalAlpha = 1; }
+  if (Z.t < 170) { ctx.globalAlpha = Math.min(1, (170 - Z.t) / 40); cityPanel(250, 150, 300, 52); label(tr('Fight of Heart'), 400, 176, 22, '#f5d17a'); ctx.fillStyle = '#f2ebdd'; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Niveau 1 : le cœur de l\'avare', 400, 194); ctx.globalAlpha = 1; }
   if (Z.wipe > 0) { const u = Z.wipe / 70; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 800, 400); ctx.arc(A.x, A.y - 10, Math.max(1, 900 - u * 900), 0, 7, true); ctx.fillStyle = '#2a1040'; ctx.fill('evenodd'); ctx.restore(); ctx.globalAlpha = Math.min(1, u * 1.5); cEmo('💗', 400, 200, 30 + u * 80); ctx.globalAlpha = 1; }
 };
 // les touches de l'écran : la main, le son, la pause
@@ -12647,7 +12647,7 @@ const M3 = (() => {
     if (G.shield) { emo('🛡', 318, 751, 12); txt('×' + G.shield, 340, 755, 9.5, '#e0d0ff', 'left'); }
     ctx.beginPath(); ctx.arc(372, 752, 8, 0, TAU); ctx.fillStyle = '#1a1026'; ctx.fill(); ctx.strokeStyle = '#e8b850'; ctx.lineWidth = 1; ctx.stroke(); txt('i', 372, 756.5, 11, '#f5d98a', 'center', PRM.serif); }
   function hud() { frame(98, 10, 293, 34, 17, { glow:.2 }); emo('👑', 244, 9, 11); diamond(244, 44, 3.5);
-    txt(tr('Le Monde du Cœur'), 112, 33, 14, '#f5c45a', 'left', PRM.serif);
+    txt(tr('Fight of Heart'), 112, 33, 14, '#f5c45a', 'left', PRM.serif);
     let fogs = 0, obs = 0; for (const row of G.cell) for (const C of row) if (C) { if (C.fog) fogs++; if (C.ob) obs++; }
     txt(tr('Niveau') + ' ' + (G.lv + 1), 330, 32, 10.5, '#fff', 'right', PRM.serif); ctx.fillStyle = 'rgba(232,184,80,.5)'; ctx.fillRect(335, 19, 1, 16); txt('❔' + fogs + ' ☁' + obs, 383, 32, 10.5, '#fff', 'right');
     frame(9, 10, 76, 34, 17, { glow:.2 }); txt('‹  ' + tr('Menu'), 47, 32, 13, '#f3e6c4', 'center', PRM.serif); }
