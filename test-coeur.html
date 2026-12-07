@@ -12156,6 +12156,147 @@ function cEscort(u) { const Z = CZ, h = Z.h, S = SOLD[u.ty] || SOLD.prophete; if
   const txt = '⚔ ' + tr('Armée') + ' ' + n + ' · ' + tr('cadence') + ' ×' + (20 / cCadence()).toFixed(1).replace('.', ',');
   if (TOUCH) czPlate(txt, 70, 88, 8, 'rgba(37,45,56,.92)'); else czPlate(txt, 390, 338, 8, 'rgba(37,45,56,.92)'); }; }
 
+// ================== Lot 37 : le Monde du Cœur en version « premium » (7 déc. 2026) ==================
+// Une seule famille de matières pour tout ce qui est dessiné par-dessus les décors peints :
+// du verre sombre (dégradé + reflet en haut + fin filet doré + ombre douce), des jauges bombées,
+// une plaque de verset en parchemin à double filet, des titres en lettres à empattements, et des
+// écrans de fin composés comme une carte (porte de lumière, étoiles dessinées, bouton doré).
+for (const [fr, en, es] of [['Revenir au menu', 'Back to menu', 'Volver al menú'], ['Réessayer', 'Try again', 'Reintentar']]) for (const [l, v] of [['en', en], ['es', es]]) { TR[l].set(fr, v); TRU[l].set(fr.toUpperCase(), v.toUpperCase()); }
+trCache.clear();
+const PRM = { gold:'#f2c46a', goldD:'#a8782a', ink:'#f6f1e6', serif:'Georgia, \'Times New Roman\', serif' };
+function prmShadow(on, blur, oy) { if (on) { ctx.shadowColor = 'rgba(8,4,18,.55)'; ctx.shadowBlur = blur || 10; ctx.shadowOffsetY = oy == null ? 3 : oy; } else { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; } }
+function prmShade(hex, k) { // éclaircit (k > 0) ou assombrit (k < 0) une couleur #rrggbb
+  const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex; const n = parseInt(m[1], 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255;
+  const f = c => Math.round(k > 0 ? c + (255 - c) * k : c * (1 + k)); return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')'; }
+// un panneau de verre : base = couleur de fond (sinon le verre sombre), opaque = recouvre tout
+function prmGlass(x, y, w, h, r, base, opaque, gold) {
+  ctx.save(); prmShadow(true, 12, 3);
+  const G = ctx.createLinearGradient(0, y, 0, y + h);
+  if (base && /^#/.test(base)) { G.addColorStop(0, prmShade(base, .22)); G.addColorStop(1, prmShade(base, -.22)); }
+  else if (base) { G.addColorStop(0, base); G.addColorStop(1, base); }
+  else { G.addColorStop(0, opaque ? '#2c3146' : 'rgba(44,49,70,.9)'); G.addColorStop(1, opaque ? '#151827' : 'rgba(21,24,39,.92)'); }
+  rrPath(ctx, x, y, w, h, r); ctx.fillStyle = G; ctx.fill(); prmShadow(false);
+  // reflet en haut (le « verre »)
+  ctx.save(); rrPath(ctx, x, y, w, h, r); ctx.clip(); const H = ctx.createLinearGradient(0, y, 0, y + h * .55); H.addColorStop(0, 'rgba(255,255,255,.16)'); H.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = H; ctx.fillRect(x, y, w, h * .55); ctx.restore();
+  // filet : doré pour le verre sombre, clair pour les couleurs
+  rrPath(ctx, x + .5, y + .5, w - 1, h - 1, Math.max(1, r - .5)); ctx.lineWidth = 1; ctx.strokeStyle = gold === false ? 'rgba(255,255,255,.22)' : (base && /^#/.test(base)) ? 'rgba(255,255,255,.38)' : 'rgba(242,196,106,.6)'; ctx.stroke();
+  ctx.restore(); }
+
+// ---------- les étiquettes ----------
+czPlate = function (t, x, y, s, bg, fg) { ctx.font = 'bold ' + s + 'px Trebuchet MS, sans-serif'; const w = ctx.measureText(tr(t)).width + s * 1.5, h = s * 1.9;
+  const dark = !bg || /^rgba\((37|38|29|20|24),/.test(bg); // les anciens fonds sombres deviennent le verre
+  prmGlass(x - w / 2, y - h / 2, w, h, h / 2, dark ? null : bg, false);
+  ctx.save(); ctx.fillStyle = fg || PRM.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 2; ctx.shadowOffsetY = .6; ctx.fillText(t, x, y + .5); ctx.restore(); ctx.textBaseline = 'alphabetic'; return w; };
+cityPanel = function (x, y, w, hgt, op) { prmGlass(x, y, w, hgt, Math.min(hgt / 2, 14), null, true); };
+
+// ---------- les jauges bombées ----------
+cBar = function (x, y, w, h, v, c) { v = Math.max(0, Math.min(1, v || 0)); const r = h / 2;
+  ctx.save(); prmShadow(true, 4, 1); rrPath(ctx, x - 1, y - 1, w + 2, h + 2, r + 1); ctx.fillStyle = 'rgba(12,8,22,.85)'; ctx.fill(); prmShadow(false);
+  const T = ctx.createLinearGradient(0, y, 0, y + h); T.addColorStop(0, 'rgba(0,0,0,.45)'); T.addColorStop(1, 'rgba(60,50,80,.5)'); rrPath(ctx, x, y, w, h, r); ctx.fillStyle = T; ctx.fill();
+  if (v > 0) { const fw = Math.max(h, w * v); const F = ctx.createLinearGradient(0, y, 0, y + h); F.addColorStop(0, prmShade(c, .45)); F.addColorStop(.5, c); F.addColorStop(1, prmShade(c, -.25));
+    rrPath(ctx, x, y, fw, h, r); ctx.fillStyle = F; ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; rrPath(ctx, x + r * .6, y + h * .14, Math.max(0, fw - r * 1.2), h * .28, h * .14); ctx.fill();
+    if (v < 1) { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(x + fw - 1.2, y + 1, 1.2, h - 2); } }
+  ctx.restore(); };
+
+// ---------- le bandeau du haut et la plaque du verset ----------
+czHUD = function () { const Z = CZ, h = Z.h;
+  prmGlass(54, -8, 692, 36, 12, null, true);
+  const tx = (t, x, c, f) => { ctx.font = f || 'bold 10px Trebuchet MS, sans-serif'; ctx.fillStyle = c || PRM.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, 15.5); ctx.textBaseline = 'alphabetic'; return ctx.measureText(tr(t)).width; };
+  const badge = (e, x, rgb) => { const G = ctx.createRadialGradient(x - 2, 12, 1, x, 15, 9); G.addColorStop(0, 'rgba(' + rgb + ',.55)'); G.addColorStop(1, 'rgba(' + rgb + ',.12)'); ctx.beginPath(); ctx.arc(x, 15, 8.5, 0, 7); ctx.fillStyle = G; ctx.fill(); ctx.strokeStyle = 'rgba(' + rgb + ',.7)'; ctx.lineWidth = .8; ctx.stroke(); cEmo(e, x, 15.5, 10); };
+  const sep = x => { const G = ctx.createLinearGradient(0, 7, 0, 24); G.addColorStop(0, 'rgba(242,196,106,0)'); G.addColorStop(.5, 'rgba(242,196,106,.55)'); G.addColorStop(1, 'rgba(242,196,106,0)'); ctx.fillStyle = G; ctx.fillRect(x, 7, 1, 17); };
+  badge('🕊️', 80, '138,216,255'); let w = tx('Paix', 93); cBar(98 + w, 11, 72, 8, h.hp / h.max, '#8ad8ff');
+  sep(238); badge('🌬️', 256, '79,195,232'); w = tx('Souffle', 269); cBar(274 + w, 11, 88, 8, Z.souffle / Z.smax, '#4fc3e8');
+  sep(428); badge('🌾', 446, '245,196,90'); w = tx('Foi', 459); tx(String(Z.foi), 464 + w, PRM.gold, 'bold 11px Trebuchet MS, sans-serif');
+  sep(528); badge('💚', 546, '122,200,90'); w = tx('Ouverture', 559); const w2 = tx(Math.round(Z.ouv) + ' %', 564 + w, '#bdf0a0', 'bold 11px Trebuchet MS, sans-serif'); cBar(570 + w + w2, 11, Math.max(30, 154 - w - w2), 8, Z.ouv / 100, '#7ac85a');
+  // la plaque : verset de la parade (dorée), sinon l'aide, sinon l'objectif
+  let l1 = null, l2 = null, l3 = null, gold = false;
+  if (Z.banner) { const full = tr(Z.banner.t), m = full.match(/^(.*)\s\(([^)]*)\)$/); l1 = tr('Il est écrit !'); l2 = m ? m[1] : full; l3 = m ? m[2] : null; gold = true; }
+  else if (Z.msgs.length) l2 = tr(Z.msgs[0].t);
+  else l2 = cAttackable(Z.NX) ? tr('La Cupidité n\'est plus protégée !') : tr('Libère Orgueil et Avidité');
+  ctx.font = (gold ? 'italic ' : '') + 'bold 10.5px ' + (gold ? PRM.serif : 'Trebuchet MS, sans-serif'); const pw = Math.min(470, Math.max(170, ctx.measureText(l2).width + 54)), ph = gold ? (l3 ? 54 : 44) : 40, cx = 400, px = cx - pw / 2, py = 31;
+  ctx.save(); prmShadow(true, 14, 4);
+  const PG = ctx.createLinearGradient(0, py, 0, py + ph); PG.addColorStop(0, '#fffaf0'); PG.addColorStop(1, gold ? '#f1dfae' : '#efe4cb');
+  rrPath(ctx, px, py, pw, ph, 9); ctx.fillStyle = PG; ctx.fill(); prmShadow(false);
+  ctx.strokeStyle = '#b8862e'; ctx.lineWidth = 1.4; rrPath(ctx, px, py, pw, ph, 9); ctx.stroke();
+  ctx.strokeStyle = 'rgba(184,134,46,.55)'; ctx.lineWidth = .7; rrPath(ctx, px + 3.5, py + 3.5, pw - 7, ph - 7, 6.5); ctx.stroke();
+  for (const sd of [-1, 1]) { const dx = cx + sd * (pw / 2 - 12), dy = py + ph / 2; ctx.fillStyle = gold ? '#c9952f' : 'rgba(201,149,47,.6)'; ctx.beginPath(); ctx.moveTo(dx, dy - 5); ctx.lineTo(dx + 3.5, dy); ctx.lineTo(dx, dy + 5); ctx.lineTo(dx - 3.5, dy); ctx.fill(); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (gold) { ctx.font = 'bold 13px ' + PRM.serif; ctx.fillStyle = '#7a4e12'; ctx.fillText(l1, cx, py + 12);
+    ctx.fillStyle = 'rgba(184,134,46,.6)'; ctx.fillRect(cx - 26, py + 20, 52, .8);
+    ctx.font = 'italic bold 10.5px ' + PRM.serif; ctx.fillStyle = '#3a2a10'; ctx.fillText(l2, cx, py + 29, pw - 40); if (l3) { ctx.font = '9.5px ' + PRM.serif; ctx.fillStyle = '#7a5a2a'; ctx.fillText(l3, cx, py + 43, pw - 40); } }
+  else { ctx.font = 'bold 10.5px Trebuchet MS, sans-serif'; ctx.fillStyle = '#3a2a10'; ctx.fillText(l2, cx, py + 15, pw - 40); ctx.font = '9px ' + PRM.serif; ctx.fillStyle = '#9a6a24'; ctx.fillText(Z.msgs.length ? '✦' : tr('Ouverture') + ' ' + Math.round(Z.ouv) + ' %', cx, py + 29, pw - 40); }
+  ctx.textBaseline = 'alphabetic'; ctx.restore(); };
+
+// ---------- les cadres : mini-carte et pavé de déplacement ----------
+{ const m0 = czMinimap; czMinimap = function () { m0(); let x0 = 316, y0 = 350, w = 148, hgt = 52; if (TOUCH) { x0 = 8; y0 = 32; w = 124; hgt = 44; }
+  ctx.save(); ctx.strokeStyle = 'rgba(242,196,106,.65)'; ctx.lineWidth = 1; rrPath(ctx, x0 + .5, y0 + .5, w - 1, hgt - 1, 9); ctx.stroke();
+  const H = ctx.createLinearGradient(0, y0, 0, y0 + hgt * .5); H.addColorStop(0, 'rgba(255,255,255,.10)'); H.addColorStop(1, 'rgba(255,255,255,0)'); rrPath(ctx, x0, y0, w, hgt * .5, 9); ctx.fillStyle = H; ctx.fill(); ctx.restore(); }; }
+{ const p0 = czMovePad; czMovePad = function () { p0(); if (TOUCH) return; const x = 50, y = 366; ctx.save(); ctx.strokeStyle = 'rgba(242,196,106,.6)'; ctx.lineWidth = 1; rrPath(ctx, x - 45.5, y - 25.5, 91, 69, 10); ctx.stroke(); ctx.restore(); }; }
+// un anneau doré fin autour des quatre boutons d'action
+{ const b0 = czButtons; czButtons = function () { b0(); ctx.save(); for (const [, , x] of CZ_BTN) { ctx.beginPath(); ctx.arc(x, 362, 26.5, 0, 7); ctx.strokeStyle = 'rgba(242,196,106,.55)'; ctx.lineWidth = 1; ctx.stroke(); } ctx.restore(); }; }
+
+// ---------- les écrans de fin ----------
+function prmStar(x, y, r, full, t) { ctx.save(); ctx.translate(x, y); if (full) czGlow(0, 0, r * 1.6, '255,214,110', .2 + Math.sin(t / 10) * .06);
+  const sp = (k) => { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 * k : r * k; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); };
+  if (full) { sp(1); const G = ctx.createLinearGradient(0, -r, 0, r); G.addColorStop(0, '#fff2b8'); G.addColorStop(.5, '#f5c45a'); G.addColorStop(1, '#c48a26'); ctx.fillStyle = G; ctx.fill(); ctx.strokeStyle = '#8a5a14'; ctx.lineWidth = 1.2; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.save(); ctx.translate(-r * .12, -r * .12); sp(.42); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill(); ctx.restore(); }
+  else { sp(1); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill(); ctx.strokeStyle = 'rgba(242,196,106,.55)'; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.stroke(); } ctx.restore(); }
+function prmTitle(t, x, y, s, c1, c2) { ctx.save(); ctx.font = 'bold ' + s + 'px ' + PRM.serif; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2; const G = ctx.createLinearGradient(0, y - s / 2, 0, y + s / 2); G.addColorStop(0, c1); G.addColorStop(1, c2); ctx.fillStyle = G; ctx.fillText(t, x, y, 720); ctx.restore(); }
+function prmButton(t, x, y, t0) { ctx.font = 'bold 12px Trebuchet MS, sans-serif'; const w = ctx.measureText(tr(t)).width + 44, h = 28, p = .5 + Math.sin(t0 / 12) * .5;
+  czGlow(x, y, w * .6, '242,196,106', .18 + p * .12); ctx.save(); prmShadow(true, 10, 3); const G = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2); G.addColorStop(0, '#ffe29a'); G.addColorStop(1, '#d39a36');
+  rrPath(ctx, x - w / 2, y - h / 2, w, h, h / 2); ctx.fillStyle = G; ctx.fill(); prmShadow(false); ctx.strokeStyle = '#8a5a14'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.4)'; rrPath(ctx, x - w / 2 + 8, y - h / 2 + 3, w - 16, h * .32, 6); ctx.fill();
+  ctx.fillStyle = '#3a2408'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y + .5); ctx.textBaseline = 'alphabetic'; ctx.restore(); }
+function prmDoor(x, y, open, t) { // une porte en arc, la lumière qui sort quand elle s'ouvre
+  const w = 66, h = 104, top = y - h, arc = w / 2;
+  const path = () => { ctx.beginPath(); ctx.moveTo(x - w / 2, y); ctx.lineTo(x - w / 2, top + arc); ctx.arc(x, top + arc, w / 2, Math.PI, 0); ctx.lineTo(x + w / 2, y); ctx.closePath(); };
+  // rayons de lumière
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * .22 + Math.sin(t / 40 + i) * .03, L = (120 + (i % 3) * 30) * open;
+    const G = ctx.createLinearGradient(x, y - h / 2, x + Math.cos(a) * L, y - h / 2 + Math.sin(a) * L); G.addColorStop(0, 'rgba(255,236,170,.35)'); G.addColorStop(1, 'rgba(255,236,170,0)'); ctx.fillStyle = G;
+    ctx.beginPath(); ctx.moveTo(x, y - h / 2); ctx.lineTo(x + Math.cos(a - .05) * L, y - h / 2 + Math.sin(a - .05) * L); ctx.lineTo(x + Math.cos(a + .05) * L, y - h / 2 + Math.sin(a + .05) * L); ctx.fill(); } ctx.restore();
+  czGlow(x, y - h / 2, 120 * open + 30, '255,236,170', .35 + open * .35);
+  // le chambranle de pierre
+  ctx.save(); prmShadow(true, 16, 4); ctx.lineWidth = 9; ctx.strokeStyle = '#d8cbb0'; path(); ctx.stroke(); prmShadow(false); ctx.lineWidth = 1.2; ctx.strokeStyle = '#8a7a5a'; path(); ctx.stroke(); ctx.restore();
+  // l'intérieur : lumière
+  const L = ctx.createLinearGradient(0, top, 0, y); L.addColorStop(0, '#fffdf2'); L.addColorStop(1, '#ffe7a6'); path(); ctx.fillStyle = L; ctx.fill();
+  // le battant de bois qui pivote
+  const sw = w * (1 - open * .82); if (sw > 1) { ctx.save(); path(); ctx.clip(); const B = ctx.createLinearGradient(x - w / 2, 0, x - w / 2 + sw, 0); B.addColorStop(0, '#5a3418'); B.addColorStop(1, '#8a5a30'); ctx.fillStyle = B; ctx.fillRect(x - w / 2, top, sw, h);
+    ctx.strokeStyle = 'rgba(40,20,8,.5)'; ctx.lineWidth = 1; for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x - w / 2 + sw * k / 4, top); ctx.lineTo(x - w / 2 + sw * k / 4, y); ctx.stroke(); }
+    cCirc(x - w / 2 + sw - 6, y - h * .45, 2.2, '#f5c45a', 0); ctx.restore(); } }
+cEndDraw = function () { const Z = CZ, e = Z.end, a = Math.min(1, e.t / 40), win = e.k === 'win';
+  ctx.save(); ctx.globalAlpha = a;
+  const V = ctx.createRadialGradient(400, 210, 60, 400, 210, 470); V.addColorStop(0, win ? 'rgba(46,24,72,.78)' : 'rgba(40,14,30,.8)'); V.addColorStop(1, win ? 'rgba(10,4,22,.96)' : 'rgba(10,2,8,.96)'); ctx.fillStyle = V; ctx.fillRect(0, 0, 800, 400);
+  for (let k = 0; k < 40; k++) { const sx = (k * 137) % 800, sy = (k * 71) % 400, tw = .3 + .7 * Math.abs(Math.sin(e.t / 30 + k)); ctx.fillStyle = 'rgba(255,240,200,' + (.25 * tw) + ')'; ctx.fillRect(sx, sy, 1.4, 1.4); }
+  prmGlass(170, 46, 460, 318, 18, 'rgba(24,20,40,.72)', false);
+  if (win) {
+    const op = Math.min(1, e.t / 120); prmDoor(400, 262, op, e.t);
+    const wk = Math.min(1, Math.max(0, (e.t - 60) / 120)); ctx.globalAlpha = a * (1 - Math.max(0, wk - .8) * 5); cDisciple(400, 296 - wk * 50, 1.5 - wk * .5, 'up', e.t * .15, true); ctx.globalAlpha = a;
+    prmTitle(tr('L\'avare ouvre la porte de son cœur'), 400, 76, 21, '#fff3c4', '#e2a640');
+    ctx.font = 'italic 12px ' + PRM.serif; ctx.fillStyle = '#efe6d6'; ctx.textAlign = 'center'; ctx.fillText('« Aujourd\'hui le salut est entré dans cette maison » (Luc 19:9)', 400, 101, 430);
+    const st = cStars(); for (let i = 0; i < 3; i++) prmStar(364 + i * 36, i === 1 ? 124 : 128, i === 1 ? 13 : 10.5, i < st, e.t + i * 7);
+    czPlate('💚 ' + tr('Ouverture') + ' ' + Math.round(Z.ouv) + ' %', 345, 312, 9.5, '#3f7a3a'); czPlate('🌾 ' + tr('Foi') + ' ' + Z.foi, 455, 312, 9.5, '#8a6420');
+  } else {
+    czGlow(400, 200, 90, '240,120,150', .18); ctx.save(); ctx.translate(400, 196); ctx.scale(1.6, 1.6); ctx.beginPath(); ctx.moveTo(0, 22); ctx.bezierCurveTo(-34, 2, -24, -24, 0, -10); ctx.bezierCurveTo(24, -24, 34, 2, 0, 22);
+    const G = ctx.createLinearGradient(0, -24, 0, 22); G.addColorStop(0, '#8a3a5a'); G.addColorStop(1, '#3a1226'); ctx.fillStyle = G; ctx.fill(); ctx.strokeStyle = 'rgba(255,180,200,.5)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.strokeStyle = 'rgba(30,8,18,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-2, -9); ctx.lineTo(3, 0); ctx.lineTo(-3, 7); ctx.lineTo(2, 18); ctx.stroke(); ctx.restore();
+    prmTitle(tr('Ton cœur s\'est fermé…'), 400, 92, 23, '#ffd6de', '#d27a92');
+    ctx.font = 'italic 12px ' + PRM.serif; ctx.fillStyle = '#efe0e6'; ctx.textAlign = 'center'; ctx.fillText('« Garde ton cœur plus que toute autre chose » (Proverbes 4:23)', 400, 270, 430);
+  }
+  if (e.t > 90) prmButton(win ? 'Revenir au menu' : 'Réessayer', 400, 342, e.t);
+  ctx.restore(); };
+
+// ---------- la carte du menu : le vrai décor peint ----------
+coeurCardArt = function (px, py, pw, ph, t) { const I = CZIMG.bg;
+  if (I && I.complete && I.naturalWidth) { const k = I.naturalWidth / 800, sw = 540 * k, sh = sw * ph / pw, sx = (130 + Math.sin(t / 4000) * 10) * k, sy = 72 * k; // le cœur de l'île, sans l'interface peinte
+    ctx.save(); ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip(); ctx.drawImage(I, sx, sy, sw, sh, px, py, pw, ph);
+    const V = ctx.createRadialGradient(px + pw / 2, py + ph / 2, ph * .25, px + pw / 2, py + ph / 2, pw * .7); V.addColorStop(0, 'rgba(30,10,50,0)'); V.addColorStop(1, 'rgba(20,6,36,.55)'); ctx.fillStyle = V; ctx.fillRect(px, py, pw, ph);
+    for (let k = 0; k < 10; k++) { const u = ((t / 2600 + k / 10) % 1); czGlow(px + (k * 61) % pw, py + ph - u * ph, 4 + (k % 3), '255,236,170', .55 * Math.sin(u * Math.PI)); }
+    ctx.restore(); return; }
+  ctx.fillStyle = '#2a1640'; ctx.fillRect(px, py, pw, ph); };
+// les panneaux tactiles de la ville et la bulle de l'avare restent opaques : cityPanel garde « op »
+
 buildLevel(0); placePlayer(); loop();
 </script>
 </body>
