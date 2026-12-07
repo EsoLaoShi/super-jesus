@@ -12356,12 +12356,17 @@ const M3 = (() => {
       [['Résistez au diable, et il fuira loin de vous', 'Jc 4.7'], ['Resist the devil, and he will flee from you', 'Jas 4:7'], ['Resistid al diablo, y huirá de vosotros', 'Stg 4:7']] ] ];
   function parole() { const L = PAROLES[G.lv] || PAROLES[0], i = G.pv || 0, p = L[i % L.length], q = p[LANG === 'en' ? 1 : LANG === 'es' ? 2 : 0]; G.pv = i + 1; G.verse = { t:0, txt:q[0], ref:q[1] }; }
   function lines2(t, w) { const W = t.split(' '); let a = '', i = 0; for (; i < W.length; i++) { const b = a ? a + ' ' + W[i] : W[i]; if (ctx.measureText(b).width > w && a) break; a = b; } return [a, W.slice(i).join(' ')]; }
-  function verseDraw() { const V = G.verse; if (!V || V.t < 16) return; const t = V.t - 16, a = Math.min(1, t / 12, (VERSE_T - 16 - t) / 20); if (a <= 0) return; const y = 200, s = 1 + .12 * Math.max(0, 1 - t / 10);
-    ctx.save(); ctx.globalAlpha = a; ctx.translate(200, y); ctx.scale(s, s); ctx.translate(-200, -y); czGlow(200, y, 190, '255,230,160', .35);
-    ctx.font = 'italic bold 14.5px ' + PRM.serif; const [l1, l2] = lines2('« ' + V.txt + ' »', 340), h = l2 ? 64 : 48;
-    glass(14, y - h / 2, 372, h, 16, true); ctx.textAlign = 'center'; ctx.fillStyle = '#fff6dc'; ctx.shadowColor = 'rgba(255,210,120,.8)'; ctx.shadowBlur = 8;
-    ctx.fillText(l1, 200, y - h / 2 + 21); if (l2) ctx.fillText(l2, 200, y - h / 2 + 39); ctx.shadowBlur = 0; ctx.font = 'bold 11px ' + PRM.serif; ctx.fillStyle = '#f5c45a'; ctx.fillText('— ' + V.ref, 200, y + h / 2 - 8); ctx.restore(); }
-  const VERSE_T = 246; // environ 4 secondes, le temps de lire
+  function wrapN(t, w) { const W = t.split(' '), L = []; let a = ''; for (const x of W) { const b = a ? a + ' ' + x : x; if (ctx.measureText(b).width > w && a) { L.push(a); a = x; } else a = b; } if (a) L.push(a); return L; }
+  function verseDraw() { const V = G.verse; if (!V || V.t < 16 || G.end) return; const t = V.t - 16, a = Math.min(1, t / 14, (VERSE_T - 16 - t) / 18); if (a <= 0) return; // demande du 7 déc. 2026 : en grand, au centre, comme « Ton armée est tombée »
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(10,6,20,.66)'; ctx.fillRect(0, 0, 400, 800);
+    ctx.font = 'italic bold 21px ' + PRM.serif; const L = wrapN('«\u00a0' + V.txt.replace(/ ([^ ]+)$/, '\u00a0$1') + '\u00a0»', 304), lh = 30, h = 128 + L.length * lh, y0 = 400 - h / 2, s = 1 + .1 * Math.max(0, 1 - t / 12);
+    ctx.translate(200, 400); ctx.scale(s, s); ctx.translate(-200, -400); czGlow(200, 400, 230, '255,225,150', .4);
+    prmGlass(24, y0, 352, h, 20, null, true, true); prmTitle('✦ ' + tr('Parole de vie') + ' ✦', 200, y0 + 44, 20, '#fff6d8', '#f5c45a');
+    ctx.textAlign = 'center'; ctx.font = 'italic bold 21px ' + PRM.serif; ctx.fillStyle = '#fff6dc'; ctx.shadowColor = 'rgba(255,210,120,.85)'; ctx.shadowBlur = 10;
+    L.forEach((l, k) => ctx.fillText(l, 200, y0 + 88 + k * lh)); ctx.shadowBlur = 0; ctx.font = 'bold 15px ' + PRM.serif; ctx.fillStyle = '#f5c45a'; ctx.fillText('— ' + V.ref, 200, y0 + 92 + L.length * lh);
+    if (t > 50 && Math.floor(t / 30) % 2 === 0) { ctx.font = 'bold 12px ' + SAN; ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillText(tr('Touche pour continuer'), 200, y0 + h - 16); }
+    ctx.restore(); }
+  const VERSE_T = 316; // environ 5 secondes ; le jeu attend pendant que le joueur lit
   const RULE_MSG = { braise:['Les braises de la colère s\'étendent !', 'Relie des Chantres 🎵 à côté pour les éteindre'], captifs:['Fais descendre les captifs jusqu\'en bas', 'Tant qu\'il en reste, tes coups comptent moitié'],
     idoles:['Chaque idole protège la forteresse', 'Relie 3 serviteurs à côté d\'une idole : 3 fois, elle tombe'], geant:['L\'Accusateur marche sur le plateau', 'Finis une chaîne à côté de son point qui brille !'] };
   const FOES = [
@@ -12644,6 +12649,7 @@ const M3 = (() => {
   // ---------- mise à jour ----------
   function update() { if (!G) return; G.t++; if (G.t === 20 || G.t === 90) for (const k in SPR) delete SPR[k]; /* les images finissent parfois de se charger après le 1er dessin */
     if (G.cine) { const C = G.cine; C.t++; if (C.t === 30) sfx(C.L[C.i].all ? 'flame' : 'win'); if (C.t >= CINE_T) { C.i++; C.t = 0; if (C.i >= C.L.length) G.cine = null; } return; } // le jeu s'arrête pendant la scène d'alliance
+    if (G.verse && G.verse.t >= 16 && !G.end) { if (++G.verse.t > VERSE_T) G.verse = null; if (G.impact && ++G.impact.t > 64) G.impact = null; if (G.shake) G.shake--; if (G.fort.hit) G.fort.hit--; if (G.fort.shake) G.fort.shake--; return; } // le jeu attend pendant la parole de vie
     if (G.phase === 'clear') { G.pt += .09; if (G.pt >= 1) { G.clear = []; fall(); G.phase = 'fall'; G.pt = 0; } }
     else if (G.phase === 'fall') { let busy = false; const sp = Math.max(6, CS / 4); for (const row of G.cell) for (const C of row) if (C && C.p) { if (C.p.oy) { C.p.oy = C.p.oy < 0 ? Math.min(0, C.p.oy + sp) : Math.max(0, C.p.oy - sp); busy = true; } if (C.p.sc !== 1) { C.p.sc += (1 - C.p.sc) * .25; if (Math.abs(C.p.sc - 1) < .02) C.p.sc = 1; else busy = true; } }
       if (!busy) { G.phase = 'idle'; if (!(G.rule === 'captifs' && freeCaps()) && !anyMove()) shuffle(); } }
@@ -12835,7 +12841,7 @@ const M3 = (() => {
       if (!it.all) txt(tr(INFO[it.a].n) + ' + ' + tr(INFO[it.b].n), 200, cy0 - 92, 13, '#e8d8ff', 'center', PRM.serif); else txt(tr('Les 5 serviteurs ensemble'), 200, cy0 - 150, 13, '#e8d8ff', 'center', PRM.serif); }
     ctx.restore(); }
   function draw() { if (!G) return; bake(); ctx.setTransform(2, 0, 0, 2, 0, 0); if (G.shake) ctx.translate(Math.sin(G.t * 7) * G.shake * .3, Math.cos(G.t * 9) * G.shake * .25);
-    bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress2(); ruleDraw(1); foes(); army2(); holdClock(); ctx.save(); ctx.translate(200, HY); ctx.scale(.86, .86); ctx.translate(-200, -562); heroBar(); ctx.restore(); reserves2(); attackBtn2(); hud(); effects(); impactDraw(); cineDraw(); endScreen(); }
+    bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress2(); ruleDraw(1); foes(); army2(); holdClock(); ctx.save(); ctx.translate(200, HY); ctx.scale(.86, .86); ctx.translate(-200, -562); heroBar(); ctx.restore(); reserves2(); attackBtn2(); hud(); effects(); impactDraw(); verseDraw(); cineDraw(); endScreen(); }
   // ---------- nouvelle disposition (demande du 7 déc. 2026) ----------
   function fortress2() { const F = G.fort, sh = F.shake ? Math.sin(F.shake * 2) * 3 : 0, t = G.t; frame(8, 56, 384, 98, 16, { orn:30 });
     ctx.save(); rrPath(ctx, 12, 60, 376, 90, 13); ctx.clip(); const g = ctx.createLinearGradient(0, 60, 0, 150); g.addColorStop(0, '#3a1e58'); g.addColorStop(1, '#160a26'); ctx.fillStyle = g; ctx.fillRect(8, 56, 384, 98);
@@ -12880,7 +12886,7 @@ const M3 = (() => {
     if (al) txt('★', x - 30, y - 30, 14, '#ffe08a', 'center'); }
   function tripleDraw() { const f = G.fx.find(q => q.k === 'triple'); if (!f) return; const k = f.t / 45, a = k < .2 ? k / .2 : 1 - Math.max(0, (k - .6) / .4), y = BT + 150;
     ctx.save(); ctx.globalAlpha = a; czGlow(200, y, 150, '255,220,120', .5); glass(40, y - 24, 320, 48, 24); txt(tr('TRIPLE CHEMIN !'), 200, y + 9, 26 * (1 + .15 * Math.max(0, 1 - k * 4)), '#ffe08a', 'center', PRM.serif); ctx.restore(); }
-  function impactDraw() { tripleDraw(); const I = G.impact; if (!I) { verseDraw(); return; } const t = I.t, k = t / 64, x = FX, y = FY - 4;
+  function impactDraw() { tripleDraw(); const I = G.impact; if (!I) return; const t = I.t, k = t / 64, x = FX, y = FY - 4;
     if (t < 10) { ctx.fillStyle = 'rgba(255,250,230,' + (1 - t / 10) * (NUIT ? .2 : .8) + ')'; ctx.fillRect(-20, -20, 440, 840); }
     for (let i = 0; i < 3; i++) ring(x, y, 20 + k * (170 + i * 70), '#ffd86a', 6 * (1 - k), Math.max(0, 1 - k * 1.4 - i * .15));
     ctx.save(); ctx.translate(x, y); for (let i = 0; i < 18; i++) { ctx.rotate(TAU / 18); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(70 + k * 200, -8); ctx.lineTo(70 + k * 200, 8); ctx.closePath(); ctx.fillStyle = 'rgba(255,230,150,' + (.3 * (1 - k)) + ')'; ctx.fill(); } ctx.restore();
@@ -12888,11 +12894,11 @@ const M3 = (() => {
     for (let i = 0; i < 16; i++) { const an = i / 16 * TAU + 1, dd = k * (90 + (i % 4) * 30); ctx.save(); ctx.translate(x + Math.cos(an) * dd * 1.4, y + Math.sin(an) * dd * .7 + k * k * 70); ctx.rotate(k * 8 + i); ctx.fillStyle = i % 2 ? '#55347a' : '#f5c45a'; ctx.fillRect(-4, -4, 8, 8); ctx.restore(); }
     const sc = t < 8 ? .5 + t / 8 * .9 : 1.4 - Math.min(.4, (t - 8) / 20); ctx.save(); ctx.globalAlpha = Math.min(1, (64 - t) / 18); ctx.translate(200, 196 - k * 16); ctx.scale(sc, sc); ctx.textAlign = 'center';
     ctx.font = 'bold 40px ' + PRM.serif; ctx.lineWidth = 6; ctx.strokeStyle = '#3a1408'; ctx.strokeText('−' + I.n, 0, 0); ctx.fillStyle = '#ffe08a'; ctx.fillText('−' + I.n, 0, 0);
-    const sub = I.uni ? tr('ATTAQUE UNIE !') : tr('ATTAQUE !'); ctx.font = 'bold 15px ' + PRM.serif; ctx.lineWidth = 4; ctx.strokeText(sub, 0, 22); ctx.fillStyle = '#fff'; ctx.fillText(sub, 0, 22); ctx.restore(); verseDraw(); }
+    const sub = I.uni ? tr('ATTAQUE UNIE !') : tr('ATTAQUE !'); ctx.font = 'bold 15px ' + PRM.serif; ctx.lineWidth = 4; ctx.strokeText(sub, 0, 22); ctx.fillStyle = '#fff'; ctx.fillText(sub, 0, 22); ctx.restore(); }
   // ---------- commandes : glisser ou toucher ----------
   const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 800]; };
   const cellAt = (X, Y) => { const c = Math.floor((X - X0) / CS), r = Math.floor((Y - Y0) / CS); return inMask(c, r) ? [c, r] : null; };
-  function down(e) { const [X, Y] = at(e); if (G.cine) { G.cine.t = Math.max(G.cine.t, CINE_T - 14); return; } if (G.end) { if (G.end.t > 30) { if (G.end.k === 'win') { if (G.lv < LV.length - 1) start(G.lv + 1); else go('mode'); } else start(G.lv); } return; }
+  function down(e) { const [X, Y] = at(e); if (G.cine) { G.cine.t = Math.max(G.cine.t, CINE_T - 14); return; } if (G.verse && G.verse.t >= 16 && !G.end) { if (G.verse.t > 50) G.verse.t = Math.max(G.verse.t, VERSE_T - 18); return; } if (G.end) { if (G.end.t > 30) { if (G.end.k === 'win') { if (G.lv < LV.length - 1) start(G.lv + 1); else go('mode'); } else start(G.lv); } return; }
     if (X < 80 && Y < 46) { pauseOn(); return; } // même menu Pause que Super Jésus : Reprendre / Quitter le jeu
     const [bx, by] = unBot(X, Y);
     if (Math.hypot(X - 348, Y - 751) < 46) { if (G.held.length) releaseHeld(); attack(); return; }
@@ -12920,6 +12926,134 @@ var NUIT = false;
   try { setNuit(localStorage.getItem('sj-nuit') === '1'); } catch (e) { label(); }
   b.addEventListener('click', e => { e.stopPropagation(); setNuit(!NUIT); sfx('ok'); });
   const pt0 = pauseTexts; pauseTexts = function () { pt0(); label(); }; }
+/* « Comment jouer » dans le menu Pause (demande du 7 déc. 2026) : les règles de Fight of Heart et de Super Jésus, en français, anglais, espagnol */
+{ const st = document.createElement('style'); st.textContent = `
+    #pausemenu button.howb { background:rgba(40,70,120,.92); border-color:rgba(170,210,255,.55); }
+    #howto { position:fixed; inset:0; z-index:62; display:none; flex-direction:column; align-items:center; background:#0d0819; color:#f3ecff; font-family:"Trebuchet MS", sans-serif; padding:14px 12px 12px; box-sizing:border-box; }
+    #howto.on { display:flex; }
+    #howto h2 { margin:0 0 10px; font-size:1.6rem; color:#ffc83d; text-shadow:2px 2px 0 #1a0e2e; }
+    #howto .tabs { display:flex; gap:8px; margin-bottom:10px; }
+    #howto .tabs button { min-width:0; padding:8px 16px; border-radius:20px; font:bold 1rem "Trebuchet MS", sans-serif; background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.25); color:#d8cff0; cursor:pointer; }
+    #howto .tabs button.sel { background:#ffc83d; border-color:#fff0b8; color:#2a1a3e; }
+    #howto .txt { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; width:100%; max-width:640px; text-align:left; font-size:1rem; line-height:1.45; padding:4px 6px; }
+    #howto .txt h3 { margin:14px 0 4px; color:#ffe08a; font-size:1.08rem; }
+    #howto .txt h3:first-child { margin-top:0; }
+    #howto .txt p { margin:0 0 6px; max-width:none; text-align:left; font-style:normal; font-size:1rem; opacity:1; }
+    #howto .txt ul { margin:0 0 6px; padding-left:20px; } #howto .txt li { margin:3px 0; }
+    #howto .txt b { color:#fff; }
+    #howto .back { margin-top:10px; min-width:200px; padding:12px 24px; border-radius:30px; font:bold 1.1rem "Trebuchet MS", sans-serif; background:#e08a3a; border:3px solid #ffd9a8; color:#fff; cursor:pointer; }
+    html.nuit #howto { filter:brightness(.8) sepia(.3); }`; document.head.appendChild(st);
+  const RULES = {
+    fr: { t:'Comment jouer', back:'Retour', fight: `
+<h3>🎯 Le but</h3><p>Faire tomber la <b>forteresse</b> qui tient le cœur, <b>avant que ton armée tombe</b>. Il y a 7 forteresses à faire tomber : l'Avidité, la Peur, l'Orgueil, la Colère, la Honte, l'Idolâtrie, et le Trône de l'Accusateur.</p>
+<h3>👆 1. Relie les serviteurs</h3><p>Glisse ton doigt sur <b>3 serviteurs pareils ou plus</b> qui se touchent (les diagonales comptent). Ils partent dans ta <b>réserve</b>, en bas de l'écran.</p>
+<p>Une longue chaîne laisse un serviteur spécial : 6 = <b>David</b>, 9 = <b>Élie</b>, 12 = <b>Moïse</b>.</p>
+<h3>✌️ 2. Jusqu'à 3 chemins d'un coup</h3><p>Après ton 1er chemin, tu as <b>5 secondes</b> pour en faire un 2e et un 3e. Avec 3 chemins, c'est le <b>TRIPLE CHEMIN</b> : bonus ×1,5.</p>
+<h3>⚔️ 3. Touche ATTAQUER</h3><p>Chaque sorte de serviteur donne son attaque :</p><ul>
+<li><b>Prophète</b> : frappe la forteresse.</li>
+<li><b>Pasteur</b> : soigne tes soldats et brise les chaînes.</li>
+<li><b>Évangéliste</b> : fait apparaître les alliés cachés (les cases « ? »), qui grossissent ton armée.</li>
+<li><b>Apôtre</b> : renverse les mensonges qui bloquent des cases.</li>
+<li><b>Chantre</b> (louange) : donne un bouclier et ralentit l'ennemi.</li></ul>
+<p>À chaque grosse attaque, une <b>parole de vie</b> s'affiche : le jeu attend que tu l'aies lue.</p>
+<h3>🤝 4. Les alliances</h3><p>Si deux sortes ont <b>6 serviteurs ou plus</b> dans la réserve, elles s'unissent pour une attaque spéciale en plus.</p>
+<h3>⭐ 5. Les héros</h3><p>Pierre, Jacques, Jean, Paul… se remplissent avec les serviteurs que tu relies. Quand un héros est <b>plein</b>, touche-le pour lancer son pouvoir.</p>
+<h3>👹 6. L'ennemi n'attend pas</h3><p>Un compte à rebours montre sa prochaine attaque : <b>flèches enflammées</b> (tuent des soldats), <b>mensonges</b> (bloquent des cases), <b>chaînes</b>, <b>accusation</b> (vole ta plus grosse réserve), <b>rempart</b> (la forteresse se répare). Alors attaque souvent !</p>
+<h3>🏆 Gagné / perdu</h3><p><b>Gagné</b> : la forteresse tombe à 0. <b>Perdu</b> : tu n'as plus de soldats.</p>`,
+      sj: `
+<h3>🎯 Le but</h3><p>Avec Jésus, traverse chaque niveau <b>jusqu'au bout</b>, libère les captifs et fais reculer les ennemis. Il y a <b>35 niveaux</b>, de la crèche jusqu'à la grande bataille.</p>
+<h3>🕹️ Se déplacer</h3><ul>
+<li><b>Sur téléphone ou tablette</b> : pose le pouce à gauche de l'écran (le joystick) pour avancer ; touche <b>▲</b> pour sauter.</li>
+<li><b>Au clavier</b> : les flèches (ou A / D) pour avancer, Espace ou flèche du haut pour sauter.</li></ul>
+<h3>✨ Les 4 actions</h3><ul>
+<li>✋ <b>Main de lumière</b> (X) : un coup de près, très rapide.</li>
+<li>💬 <b>Parole de vie</b> (B) : elle part loin devant toi.</li>
+<li>🔥 <b>Boule de feu</b> (C) : un de tes anges devient une boule de feu.</li>
+<li>⚡ <b>Pluie de foudre</b> (V) : frappe tous les ennemis de l'écran. Elle se gagne tous les 100 anges.</li></ul>
+<h3>👼 Les anges</h3><p>Ramasse les anges : ils te suivent, te protègent et donnent leur force à tes attaques.</p>
+<h3>❤️ Les vies</h3><p>Si un ennemi te touche, tu perds une vie. Fais attention aux pièges : planches qui s'écroulent, ronces, coups de vent, passages sombres.</p>
+<h3>💭 Les passants</h3><p>Arrête-toi pour écouter les passants : ils te disent une pensée de la Bible (+25 points).</p>
+<h3>🛡️ Les gardiens et les géants</h3><p>Aux niveaux 5, 10, 15 et 20, un <b>gardien</b> plus fort t'attend. Contre les géants, sers-toi de la <b>Parole de vie</b>.</p>
+<h3>📖 Entre deux niveaux</h3><p>Un verset, un conseil et parfois une petite question sur l'histoire (+5 anges si tu réponds juste).</p>
+<h3>⏸ Pause</h3><p>Le bouton ⏸ (ou la touche P) met le jeu en pause. « Quitter le jeu » garde ta progression.</p>` },
+    en: { t:'How to play', back:'Back', fight: `
+<h3>🎯 Goal</h3><p>Bring down the <b>fortress</b> holding the heart <b>before your army falls</b>. There are 7 fortresses: Greed, Fear, Pride, Anger, Shame, Idolatry and the Throne of the Accuser.</p>
+<h3>👆 1. Link the servants</h3><p>Slide your finger over <b>3 or more matching servants</b> that touch (diagonals count). They go into your <b>reserve</b> at the bottom of the screen.</p>
+<p>A long chain leaves a special servant: 6 = <b>David</b>, 9 = <b>Elijah</b>, 12 = <b>Moses</b>.</p>
+<h3>✌️ 2. Up to 3 paths at once</h3><p>After your 1st path you have <b>5 seconds</b> to make a 2nd and a 3rd. With 3 paths you get the <b>TRIPLE PATH</b>: ×1.5 bonus.</p>
+<h3>⚔️ 3. Tap ATTACK</h3><p>Each kind of servant gives its own attack:</p><ul>
+<li><b>Prophet</b>: strikes the fortress.</li>
+<li><b>Pastor</b>: heals your soldiers and breaks chains.</li>
+<li><b>Evangelist</b>: reveals hidden allies (the “?” squares), who join your army.</li>
+<li><b>Apostle</b>: overturns the lies blocking squares.</li>
+<li><b>Worship leader</b>: gives a shield and slows the enemy.</li></ul>
+<p>After each big attack a <b>word of life</b> appears: the game waits while you read it.</p>
+<h3>🤝 4. Alliances</h3><p>When two kinds have <b>6 or more servants</b> in the reserve, they join for an extra special attack.</p>
+<h3>⭐ 5. Heroes</h3><p>Peter, James, John, Paul… fill up with the servants you link. When a hero is <b>full</b>, tap it to use its power.</p>
+<h3>👹 6. The enemy doesn't wait</h3><p>A countdown shows its next attack: <b>fire arrows</b> (kill soldiers), <b>lies</b> (block squares), <b>chains</b>, <b>accusation</b> (steals your biggest reserve), <b>rampart</b> (the fortress repairs itself). So attack often!</p>
+<h3>🏆 Win / lose</h3><p><b>Win</b>: the fortress drops to 0. <b>Lose</b>: you have no soldiers left.</p>`,
+      sj: `
+<h3>🎯 Goal</h3><p>With Jesus, cross each level <b>to the end</b>, free the captives and drive back the enemies. There are <b>35 levels</b>, from the manger to the great battle.</p>
+<h3>🕹️ Moving</h3><ul>
+<li><b>On phone or tablet</b>: put your thumb on the left of the screen (the joystick) to move; tap <b>▲</b> to jump.</li>
+<li><b>On keyboard</b>: arrow keys (or A / D) to move, Space or up arrow to jump.</li></ul>
+<h3>✨ The 4 actions</h3><ul>
+<li>✋ <b>Hand of light</b> (X): a very fast close-range hit.</li>
+<li>💬 <b>Word of life</b> (B): it flies far ahead of you.</li>
+<li>🔥 <b>Fireball</b> (C): one of your angels becomes a fireball.</li>
+<li>⚡ <b>Lightning rain</b> (V): strikes every enemy on screen. You earn one every 100 angels.</li></ul>
+<h3>👼 Angels</h3><p>Collect angels: they follow you, protect you and power up your attacks.</p>
+<h3>❤️ Lives</h3><p>If an enemy touches you, you lose a life. Watch out for traps: crumbling planks, thorns, gusts of wind, dark passages.</p>
+<h3>💭 Passers-by</h3><p>Stop and listen to the passers-by: they share a thought from the Bible (+25 points).</p>
+<h3>🛡️ Guardians and giants</h3><p>At levels 5, 10, 15 and 20 a stronger <b>guardian</b> awaits you. Against giants, use the <b>Word of life</b>.</p>
+<h3>📖 Between levels</h3><p>A verse, some advice and sometimes a short question about the story (+5 angels for a right answer).</p>
+<h3>⏸ Pause</h3><p>The ⏸ button (or the P key) pauses the game. “Quit game” keeps your progress.</p>` },
+    es: { t:'Cómo jugar', back:'Volver', fight: `
+<h3>🎯 El objetivo</h3><p>Derribar la <b>fortaleza</b> que tiene preso al corazón <b>antes de que caiga tu ejército</b>. Hay 7 fortalezas: la Avaricia, el Miedo, el Orgullo, la Ira, la Vergüenza, la Idolatría y el Trono del Acusador.</p>
+<h3>👆 1. Une a los siervos</h3><p>Desliza el dedo sobre <b>3 o más siervos iguales</b> que se toquen (las diagonales cuentan). Van a tu <b>reserva</b>, abajo en la pantalla.</p>
+<p>Una cadena larga deja un siervo especial: 6 = <b>David</b>, 9 = <b>Elías</b>, 12 = <b>Moisés</b>.</p>
+<h3>✌️ 2. Hasta 3 caminos a la vez</h3><p>Después de tu 1.er camino tienes <b>5 segundos</b> para hacer un 2.º y un 3.º. Con 3 caminos logras el <b>TRIPLE CAMINO</b>: bonus ×1,5.</p>
+<h3>⚔️ 3. Toca ATACAR</h3><p>Cada clase de siervo da su ataque:</p><ul>
+<li><b>Profeta</b>: golpea la fortaleza.</li>
+<li><b>Pastor</b>: cura a tus soldados y rompe las cadenas.</li>
+<li><b>Evangelista</b>: revela a los aliados escondidos (las casillas «?»), que se unen a tu ejército.</li>
+<li><b>Apóstol</b>: derriba las mentiras que bloquean casillas.</li>
+<li><b>Salmista</b> (alabanza): da un escudo y frena al enemigo.</li></ul>
+<p>Tras cada gran ataque aparece una <b>palabra de vida</b>: el juego espera a que la leas.</p>
+<h3>🤝 4. Las alianzas</h3><p>Si dos clases tienen <b>6 siervos o más</b> en la reserva, se unen para un ataque especial extra.</p>
+<h3>⭐ 5. Los héroes</h3><p>Pedro, Santiago, Juan, Pablo… se llenan con los siervos que unes. Cuando un héroe está <b>lleno</b>, tócalo para usar su poder.</p>
+<h3>👹 6. El enemigo no espera</h3><p>Una cuenta atrás muestra su próximo ataque: <b>flechas de fuego</b> (matan soldados), <b>mentiras</b> (bloquean casillas), <b>cadenas</b>, <b>acusación</b> (roba tu mayor reserva), <b>muralla</b> (la fortaleza se repara). ¡Ataca a menudo!</p>
+<h3>🏆 Ganar / perder</h3><p><b>Ganas</b>: la fortaleza llega a 0. <b>Pierdes</b>: no te quedan soldados.</p>`,
+      sj: `
+<h3>🎯 El objetivo</h3><p>Con Jesús, cruza cada nivel <b>hasta el final</b>, libera a los cautivos y haz retroceder a los enemigos. Hay <b>35 niveles</b>, desde el pesebre hasta la gran batalla.</p>
+<h3>🕹️ Moverse</h3><ul>
+<li><b>En teléfono o tableta</b>: pon el pulgar a la izquierda de la pantalla (el joystick) para avanzar; toca <b>▲</b> para saltar.</li>
+<li><b>Con teclado</b>: las flechas (o A / D) para avanzar, Espacio o flecha arriba para saltar.</li></ul>
+<h3>✨ Las 4 acciones</h3><ul>
+<li>✋ <b>Mano de luz</b> (X): un golpe de cerca, muy rápido.</li>
+<li>💬 <b>Palabra de vida</b> (B): sale lejos delante de ti.</li>
+<li>🔥 <b>Bola de fuego</b> (C): uno de tus ángeles se vuelve bola de fuego.</li>
+<li>⚡ <b>Lluvia de rayos</b> (V): golpea a todos los enemigos de la pantalla. Se gana cada 100 ángeles.</li></ul>
+<h3>👼 Los ángeles</h3><p>Recoge ángeles: te siguen, te protegen y dan fuerza a tus ataques.</p>
+<h3>❤️ Las vidas</h3><p>Si un enemigo te toca, pierdes una vida. Cuidado con las trampas: tablas que se rompen, espinas, ráfagas de viento, pasajes oscuros.</p>
+<h3>💭 Los transeúntes</h3><p>Detente a escuchar a los transeúntes: te dicen un pensamiento de la Biblia (+25 puntos).</p>
+<h3>🛡️ Guardianes y gigantes</h3><p>En los niveles 5, 10, 15 y 20 te espera un <b>guardián</b> más fuerte. Contra los gigantes, usa la <b>Palabra de vida</b>.</p>
+<h3>📖 Entre niveles</h3><p>Un versículo, un consejo y a veces una preguntita sobre la historia (+5 ángeles si aciertas).</p>
+<h3>⏸ Pausa</h3><p>El botón ⏸ (o la tecla P) pausa el juego. «Salir del juego» guarda tu progreso.</p>` } };
+  const R = () => RULES[LANG] || RULES.fr;
+  const H = document.createElement('div'); H.id = 'howto';
+  H.innerHTML = '<h2></h2><div class="tabs"><button data-g="fight">Fight of Heart</button><button data-g="sj">Super Jésus</button></div><div class="txt"></div><button class="back"></button>';
+  pauseMenu.appendChild(H); // à l'intérieur du menu Pause : les touches n'atteignent pas le jeu
+  const txt = H.querySelector('.txt'); let cur = 'sj';
+  const show = g => { cur = g; const r = R(); H.querySelector('h2').textContent = '📖 ' + r.t; H.querySelector('.back').textContent = '◀  ' + r.back; txt.innerHTML = r[g]; txt.scrollTop = 0; H.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('sel', b.dataset.g === g)); };
+  window.howOpen = () => { show(state === 'cmatch' ? 'fight' : 'sj'); H.classList.add('on'); };
+  window.howClose = () => H.classList.remove('on');
+  H.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); show(b.dataset.g); sfx('ok'); }));
+  H.querySelector('.back').addEventListener('click', e => { e.stopPropagation(); howClose(); sfx('ok'); });
+  const b = document.createElement('button'); b.className = 'howb'; pauseMenu.insertBefore(b, pauseMenu.querySelector('.nuitb') || pauseMenu.querySelector('.quit'));
+  b.addEventListener('click', e => { e.stopPropagation(); howOpen(); sfx('ok'); });
+  const pt0 = pauseTexts; pauseTexts = function () { pt0(); b.textContent = '📖  ' + R().t; howClose(); };
+  addEventListener('keydown', e => { if (PAUSED && H.classList.contains('on') && ['Escape', 'Enter', ' ', 'p', 'P', 'q', 'Q'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); howClose(); } }, true); }
 { const c0 = canPause; canPause = function () { return c0() || (!helpOn && state === 'cmatch'); }; } // Fight of Heart peut se mettre en pause (demande du 7 déc. 2026)
 { const n0 = newMenu; newMenu = function (k) { if (state === 'cmatch') { if (k === 'Escape') pauseOn(); else if (k === ' ' || k === 'Enter') M3.attack(); else if (k >= '1' && k <= '5') M3.useHero(+k - 1); return true; } return n0(k); }; }
 SONGS.larmes = { bpm:124, lead:'square', drums:true, // « Larmes qui dansent » : mélancolique et vivante, choisie le 7 déc. 2026 pour Fight of Heart
@@ -12967,6 +13101,7 @@ MODES[1][1] = 'Rassemble les serviteurs, attaque la forteresse';
   ['soldats guéris', 'soldiers healed', 'soldados sanados'], ['Bouclier de louange !', 'Shield of praise!', '¡Escudo de alabanza!'], ['unie', 'united', 'unido'], ['Niveau', 'Level', 'Nivel'], ['Menu', 'Menu', 'Menú'], ['Pause', 'Pause', 'Pausa'], ['Le Monde du Cœur', 'The World of the Heart', 'El Mundo del Corazón'],
   ['Aligne 3 pareils (diagonale aussi), puis ATTAQUE !', 'Match 3 (diagonals too), then ATTACK!', '¡Alinea 3 (también en diagonal) y ATACA!'], ['Rassemble d\'abord des serviteurs !', 'Gather some servants first!', '¡Primero reúne siervos!'],
   ['Pensée renversée', 'Thought overthrown', 'Pensamiento derribado'], ['Démon chassé !', 'Demon cast out!', '¡Demonio expulsado!'], ['Mélange !', 'Shuffle!', '¡Mezcla!'], ['+1 allié', '+1 ally', '+1 aliado'],
+  ['Parole de vie', 'Word of life', 'Palabra de vida'], ['Touche pour continuer', 'Tap to continue', 'Toca para continuar'],
   ['La forteresse est tombée !', 'The fortress has fallen!', '¡La fortaleza ha caído!'], ['Ton armée est tombée…', 'Your army has fallen…', 'Tu ejército ha caído…'], ['Niveau suivant', 'Next level', 'Siguiente nivel'], ['Revenir au menu', 'Back to menu', 'Volver al menú'], ['Réessayer', 'Try again', 'Reintentar'],
   ['Alliés libérés', 'Allies freed', 'Aliados liberados'], ['Attaques', 'Attacks', 'Ataques'], ['Forteresse', 'Fortress', 'Fortaleza'], ['Attaque plus souvent : l\'ennemi n\'attend pas !', 'Attack more often: the enemy won\'t wait!', '¡Ataca más a menudo: el enemigo no espera!'],
   ['Tu ne vaux rien', 'You are worthless', 'No vales nada'], ['Garde tout', 'Keep it all', 'Guárdalo todo'], ['Personne ne t\'aime', 'Nobody loves you', 'Nadie te ama'], ['Tu es seul', 'You are alone', 'Estás solo'], ['C\'est trop tard', 'It\'s too late', 'Es demasiado tarde'], ['J\'ai peur', 'I\'m afraid', 'Tengo miedo'], ['Tu as échoué', 'You failed', 'Fracasaste'], ['Dieu t\'a oublié', 'God forgot you', 'Dios te olvidó'],
