@@ -12302,13 +12302,13 @@ coeurCardArt = function (px, py, pw, ph, t) { const I = CZIMG.bg;
 
 // ================== Lot 39 : le Monde du Cœur — grand cœur (100 cases et plus), réserves de serviteurs, bouton ATTAQUER, ennemi en temps réel (7 déc. 2026) ==================
 // On aligne 3 serviteurs pareils (ou plus) : ils rejoignent la réserve de leur sorte. On appuie sur ATTAQUER : chaque sorte réunie donne sa propre attaque
-// (prophétique, pastorale, évangélisation, apostolique, louange). Pendant ce temps la forteresse attaque toutes les quelques secondes : si l'armée tombe à 0, on perd.
+// (prophétique, enseignement des docteurs (remplace les pasteurs le 8 déc. 2026), évangélisation, apostolique, louange). Pendant ce temps la forteresse attaque toutes les quelques secondes : si l'armée tombe à 0, on perd.
 if (typeof SOLD !== 'undefined' && !SOLD.chantre) SOLD.chantre = { n:'Chantre', uni:'#8a4ad8', str:'#ffe08a', cheek:'#ff9ae0', rng:64, cd:50, dmg:6, role:'Louange' };
 const M3 = (() => {
   const KINDS = ['P', 'S', 'V', 'A', 'C'];
   const INFO = {
     P:{ n:'Prophète', sol:'prophete', rim:['#d6e4ff', '#2f5fc4', '#16307a'], ic:'🦅', att:'Attaque prophétique', eff:'Frappe fort la forteresse' },
-    S:{ n:'Pasteur', sol:'pasteur', rim:['#dcf5d0', '#3f9a4a', '#1a5a24'], ic:'🐑', att:'Attaque pastorale', eff:'Guérit : rend des soldats' },
+    S:{ n:'Docteur', sol:'docteur', rim:['#dcf5d0', '#3f9a4a', '#1a5a24'], ic:'📜', att:'Enseignement', eff:'Guérit : rend des soldats' },
     V:{ n:'Évangéliste', sol:'evangeliste', rim:['#fff4c0', '#e6b030', '#8a5a10'], ic:'📯', att:'Annonce de l\'Évangile', eff:'Libère les alliés cachés' },
     A:{ n:'Apôtre', sol:'apotre', rim:['#ffd6d6', '#c43a3a', '#701818'], ic:'🚩', att:'Attaque apostolique', eff:'Renverse mensonges et murs' },
     C:{ n:'Chantre', sol:'chantre', rim:['#eadcff', '#8a4ad8', '#45207a'], ic:'🎵', att:'Louange', eff:'Bouclier, ralentit l\'ennemi' },
@@ -12321,6 +12321,7 @@ const M3 = (() => {
     { f:'Forteresse de la Colère', sym:'♨', W:8, H:8, hp:560, every:360, sold:16, fogs:6, obs:3, rule:'braise', spread:480 },
     { f:'Forteresse de la Honte', sym:'⊘', W:8, H:8, hp:420, every:350, sold:16, fogs:5, obs:3, rule:'captifs' },
     { f:'Forteresse de l\'Idolâtrie', sym:'♜', W:8, H:8, hp:520, every:340, sold:16, fogs:6, obs:2, rule:'idoles' },
+    { f:'Forteresse de la Rancune', sym:'⛓', W:8, H:8, hp:540, every:340, sold:16, fogs:5, obs:2, rule:'rancune' }, /* choisie le 8 déc. 2026 (proposition n° 6) */
     { f:'Trône de l\'Accusateur', sym:'☠', W:8, H:8, hp:700, every:330, sold:18, fogs:6, obs:2, rule:'geant' },
   ];
 
@@ -12350,6 +12351,10 @@ const M3 = (() => {
       [['Petits enfants, gardez-vous des idoles', '1 Jn 5.21'], ['Little children, keep yourselves from idols', '1 Jn 5:21'], ['Hijitos, guardaos de los ídolos', '1 Jn 5:21']],
       [['Tu aimeras le Seigneur ton Dieu de tout ton cœur', 'Mt 22.37'], ['Love the Lord your God with all your heart', 'Mt 22:37'], ['Amarás al Señor tu Dios con todo tu corazón', 'Mt 22:37']],
       [['Je suis le chemin, la vérité et la vie', 'Jn 14.6'], ['I am the way, the truth and the life', 'Jn 14:6'], ['Yo soy el camino, la verdad y la vida', 'Jn 14:6']] ],
+    [ [['Pardonnez-vous, comme Dieu vous a pardonné en Christ', 'Ep 4.32'], ['Forgive one another, as God in Christ forgave you', 'Eph 4:32'], ['Perdonaos, como Dios os perdonó en Cristo', 'Ef 4:32']],
+      [['Pardonne, et tu seras libre toi aussi', 'Lc 6.37'], ['Forgive, and you will be set free', 'Lk 6:37'], ['Perdona, y serás libre tú también', 'Lc 6:37']],
+      [['L\'amour ne tient pas compte du mal', '1 Co 13.5'], ['Love keeps no record of wrongs', '1 Cor 13:5'], ['El amor no guarda rencor', '1 Co 13:5']],
+      [['Soixante-dix fois sept fois : pardonne toujours', 'Mt 18.22'], ['Seventy times seven: always forgive', 'Mt 18:22'], ['Setenta veces siete: perdona siempre', 'Mt 18:22']] ],
     [ [['Ils l\'ont vaincu par le sang de l\'Agneau', 'Ap 12.11'], ['They overcame him by the blood of the Lamb', 'Rev 12:11'], ['Le vencieron por la sangre del Cordero', 'Ap 12:11']],
       [['Qui accusera les élus de Dieu ? C\'est Dieu qui justifie !', 'Rm 8.33'], ['Who will accuse God\'s chosen? It is God who justifies!', 'Rom 8:33'], ['¿Quién acusará a los escogidos de Dios? ¡Dios es el que justifica!', 'Ro 8:33']],
       [['Nous sommes plus que vainqueurs par celui qui nous a aimés', 'Rm 8.37'], ['We are more than conquerors through him who loved us', 'Rom 8:37'], ['Somos más que vencedores por medio de aquel que nos amó', 'Ro 8:37']],
@@ -12368,7 +12373,7 @@ const M3 = (() => {
     ctx.restore(); }
   const VERSE_T = 316; // environ 5 secondes ; le jeu attend pendant que le joueur lit
   const RULE_MSG = { braise:['Les braises de la colère s\'étendent !', 'Relie des Chantres 🎵 à côté pour les éteindre'], captifs:['Fais descendre les captifs jusqu\'en bas', 'Tant qu\'il en reste, tes coups comptent moitié'],
-    idoles:['Chaque idole protège la forteresse', 'Relie 3 serviteurs à côté d\'une idole : 3 fois, elle tombe'], geant:['L\'Accusateur marche sur le plateau', 'Finis une chaîne à côté de son point qui brille !'] };
+    idoles:['Chaque idole protège la forteresse', 'Relie 3 serviteurs à côté d\'une idole : 3 fois, elle tombe'], rancune:['Les chaînes de la rancune vont par deux', 'Brises-en une (Docteur 📜 ou chemin à côté) : sa jumelle tombe aussi'], geant:['L\'Accusateur marche sur le plateau', 'Finis une chaîne à côté de son point qui brille !'] };
   const FOES = [
     { k:'fleches', n:'Flèches enflammées', ic:'🏹', d:'Tue des soldats', w:35 },
     { k:'mensonge', n:'Mensonges', ic:'💬', d:'Bloque des cases', w:20 },
@@ -12409,7 +12414,7 @@ const M3 = (() => {
   function medal(k, x, y, R) { const I = INFO[k], c = I.rim, g = ctx;
     const G0 = g.createRadialGradient(x, y, 1, x, y, R * 1.05); G0.addColorStop(0, 'rgba(255,255,255,.09)'); G0.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = G0; g.beginPath(); g.arc(x, y, R * 1.05, 0, TAU); g.fill();
     g.fillStyle = lgr(y + R * .45, y + R * .95, [[0, c[1]], [1, c[2]]]); g.beginPath(); g.ellipse(x, y + R * .72, R * .78, R * .26, 0, 0, TAU); g.fill(); g.strokeStyle = c[0]; g.lineWidth = R * .05; g.stroke();
-    g.save(); try { g.translate(x, y + R * .78); g.scale(R / 17, R / 17); czSoldier(0, 0, I.sol, 0, { dir:'right' }); } catch (e) {} g.restore();
+    g.save(); try { g.translate(x, y + R * .78); g.scale(R / 17, R / 17); { const D = SOLD.docteur, u0 = D.uni, s0 = D.str; if (I.sol === 'docteur') { D.uni = '#3f9a4a'; D.str = '#f1e6c8'; } try { czSoldier(0, 0, I.sol, 0, { dir:'right' }); } finally { D.uni = u0; D.str = s0; } }; } catch (e) {} g.restore();
     g.beginPath(); g.arc(x + R * .62, y - R * .55, R * .3, 0, TAU); g.fillStyle = c[1]; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = R * .05; g.stroke(); emo(I.ic, x + R * .62, y - R * .53, R * .34); }
   // héros et spéciaux en super-serviteurs : personnage en pied, grand bouclier à leur symbole, socle doré, aura
   function shieldPath(x, y, R) { const g = ctx; g.beginPath(); g.moveTo(x - R * .85, y - R * .85); g.lineTo(x + R * .85, y - R * .85); g.lineTo(x + R * .85, y + R * .1); g.quadraticCurveTo(x + R * .7, y + R * .75, x, y + R); g.quadraticCurveTo(x - R * .7, y + R * .75, x - R * .85, y + R * .1); g.closePath(); }
@@ -12455,7 +12460,7 @@ const M3 = (() => {
   // ---------- la partie ----------
   function newPiece(k) { return { k:k || KINDS[rnd(KINDS.length)], oy:0, sc:1 }; }
   function pickFoe() { let t = rnd(100); for (const f of FOES) { if (t < f.w) return f; t -= f.w; } return FOES[0]; }
-  function start(lv) { if (lv == null) { try { lv = loadJ('sj-m3', {}).lv || 0; } catch (e) { lv = 0; } } lv = Math.max(0, Math.min(LV.length - 1, lv)); const L = LV[lv];
+  function start(lv) { const fromMenu = lv == null; if (lv == null) { try { lv = loadJ('sj-m3', {}).lv || 0; } catch (e) { lv = 0; } } lv = Math.max(0, Math.min(LV.length - 1, lv)); const L = LV[lv];
     MASK = Array.from({ length:L.H }, () => '#'.repeat(L.W)); /* plateau carré (demande du 7 déc. 2026) */ ROWS = MASK.length; COLS = MASK[0].length; CS = Math.min(384 / COLS, BH / ROWS); X0 = 200 - COLS * CS / 2; Y0 = BT + (BH - ROWS * CS) / 2;
     G = { lv, L, t:0, fort:{ hp:L.hp, max:L.hp, hit:0, shake:0 }, res:{}, sold:L.sold, solMax:L.sold, shield:0, foeT:L.every + 240, next:FOES[0], hurt:0,
       path:[], pk:null, held:[], holdT:0, phase:'idle', pt:0, clear:[], fx:[], pops:[], shots:[], freed:0, end:null, hint:0, msg:null, chains:0, attacks:0, hc:{ pierre:0, jacques:0, jean:0, paul:0, jesus:0 } };
@@ -12466,6 +12471,7 @@ const M3 = (() => {
     for (let i = all.length - 1; i > 0; i--) { const j = rnd(i + 1); [all[i], all[j]] = [all[j], all[i]]; }
     let i = 0; for (let n = 0; n < L.fogs; n++) { const [c, r] = all[i++]; G.cell[r][c].fog = 1; } // les alliés cachés
     for (let n = 0; n < L.obs; n++) { const [c, r] = all[i++]; const C = G.cell[r][c]; C.p = null; C.ob = { k:n % 4 === 3 ? 'demon' : 'pensee', hp:n % 4 === 3 ? 2 : 1, lie:LIES[rnd(LIES.length)] }; }
+    G.choose = fromMenu ? { t:0 } : null; // le choix du temps, quand on arrive du menu (demande du 8 déc. 2026)
     G.msg = { t:'Relie du doigt 3 serviteurs pareils ou plus', t2:'6 = David · 9 = Élie · 12 = Moïse', life:330 };
     ruleSetup(L);
     for (const k in SPR) delete SPR[k]; clearInputs(); sfx('ok'); go('cmatch'); }
@@ -12478,7 +12484,20 @@ const M3 = (() => {
     if (rule === 'braise') { G.fireT = L.spread; for (const [c, r] of [[3, 3], [4, 3], [3, 4]]) { const C = G.cell[r][c]; wipe(C); if (!C.p) C.p = newPiece(); C.fire = 1; } }
     if (rule === 'captifs') { for (const c of [0, 1, 3, 4, 6, 7]) { const C = G.cell[0][c]; wipe(C); C.p = newPiece(); C.p.cap = true; } }
     if (rule === 'idoles') { for (const [c, r] of [[1, 2], [6, 2], [2, 5], [5, 5]]) { const C = G.cell[r][c]; wipe(C); C.p = null; C.ob = { k:'idole', hp:3 }; } }
+    if (rule === 'rancune') { G.tw = 0; G.rgT = 360; for (let n = 0; n < 3; n++) twinMake(); }
     if (rule === 'geant') { G.boss = { c:3, r:2, w:0, wt:150, mt:480, hit:0, px:3, py:2 }; for (const [c, r] of bossCells()) { const C = G.cell[r][c]; wipe(C); C.p = null; C.boss = true; } } }
+  function twinMake() { const L = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (movable(c, r)) L.push([c, r]); if (L.length < 2) return false;
+    const a = L[rnd(L.length)], far = L.filter(q => Math.max(Math.abs(q[0] - a[0]), Math.abs(q[1] - a[1])) >= 3), b = (far.length ? far : L.filter(q => q !== a))[rnd((far.length ? far : L).length - (far.length ? 0 : 1))];
+    if (!b) return false; const id = ++G.tw; for (const [c, r] of [a, b]) { const C = G.cell[r][c]; C.ch = 1; C.tw = id; } return true; }
+  function twinCells() { const M = {}; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const C = G.cell[r][c]; if (C && C.tw) (M[C.tw] = M[C.tw] || []).push([c, r, C]); } return M; }
+  function twinTick() { const M = twinCells(); let pairs = 0;
+    for (const id in M) { const L = M[id], on = L.filter(x => x[2].ch), off = L.filter(x => !x[2].ch);
+      if (on.length && off.length) { for (const [c, r, C] of on) { C.ch = 0; G.fx.push({ k:'free', x:cx(c), y:cy(r), t:0 }); } G.sold += 2; G.solMax = Math.max(G.solMax, G.sold); sfx('win');
+        pop('🕊️ ' + tr('Pardon : 2 cœurs libérés') + ' · +2', cx(on[0][0]), cy(on[0][1]) - 14, '#fff3c4'); }
+      if (on.length && off.length || !on.length) for (const [, , C] of L) C.tw = 0; else if (on.length === 2) pairs++; }
+    const lone = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const C = G.cell[r][c]; if (C && C.ch && !C.tw) lone.push(C); } // les chaînes de l'ennemi deviennent jumelles
+    for (let i = 0; i + 1 < lone.length; i += 2) { const id = ++G.tw; lone[i].tw = lone[i + 1].tw = id; }
+    G.twins = pairs; if (pairs && --G.rgT <= 0) { G.rgT = 360; const n = 3 * pairs; G.fort.hp = Math.min(G.fort.max, G.fort.hp + n); pop('⛓ ' + tr('La rancune répare la forteresse') + ' +' + n, FX, 96, '#d8b0ff'); } }
   function bossCells() { const B = G.boss; return [[B.c, B.r], [B.c + 1, B.r], [B.c, B.r + 1], [B.c + 1, B.r + 1]]; }
   const idols = () => { let n = 0; for (const row of G.cell) for (const C of row) if (C && C.ob && C.ob.k === 'idole') n++; return n; };
   const caps = () => { let n = 0; for (const row of G.cell) for (const C of row) if (C && C.p && C.p.cap) n++; return n; };
@@ -12502,12 +12521,16 @@ const M3 = (() => {
     sfx('hurt'); B.mt = 420; fall(); G.phase = 'fall'; G.pt = 0; }
   function ruleTick() { if (G.end) return; const idle = G.phase === 'idle' && !G.path.length;
     if (G.rule === 'braise') { if (G.fireT > 0) G.fireT--; else if (idle) spread(); }
+    if (G.rule === 'rancune') twinTick();
     if (G.boss) { const B = G.boss; B.px += (B.c - B.px) * .15; B.py += (B.r - B.py) * .15; if (B.hit) B.hit--; if (--B.wt <= 0) { B.w = (B.w + 1 + rnd(3)) % 4; B.wt = 150; } if (B.mt > 0) B.mt--; else if (idle) bossMove(); } }
   function bossHit(path) { const B = G.boss; if (!B) return; const last = path[path.length - 1], cells = bossCells(), near = q => Math.max(Math.abs(q[0] - last[0]), Math.abs(q[1] - last[1])) === 1;
     if (!cells.some(near)) return; const weak = near(cells[B.w]), n = Math.round((3 + path.length) * (weak ? 3 : 1)); B.hit = 14;
     damage(n, cx(last[0]), cy(last[1]), weak ? '#ffe08a' : '#ffb0c8', 0); G.fx.push({ k:'boom', x:X0 + (B.c + 1) * CS, y:Y0 + (B.r + 1) * CS, t:0 });
     pop(weak ? '⚡ ' + tr('Point faible !') + ' ×3' : '⚔ ' + tr('Coup sur l\'Accusateur'), X0 + (B.c + 1) * CS, Y0 + B.r * CS - 8, weak ? '#ffe08a' : '#ffd0e0'); if (weak) sfx('win'); }
   function ruleDraw(part) { if (!G.rule) return; const t = G.t;
+    if (!part && G.rule === 'rancune') { const M = twinCells(); let n = 0; for (const id in M) { const L = M[id]; if (L.length !== 2 || !L[0][2].ch || !L[1][2].ch) continue; n++;
+      ctx.save(); ctx.strokeStyle = 'rgba(255,214,110,' + (.55 + .25 * Math.sin(t / 9 + n)) + ')'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.lineDashOffset = -t / 3; ctx.beginPath(); ctx.moveTo(cx(L[0][0]), cy(L[0][1])); ctx.lineTo(cx(L[1][0]), cy(L[1][1])); ctx.stroke(); ctx.restore();
+      for (const [c, r] of L) { const x = cx(c) + CS * .32, y = cy(r) - CS * .32; ctx.beginPath(); ctx.arc(x, y, Math.max(6, CS * .17), 0, TAU); ctx.fillStyle = '#ffd36a'; ctx.fill(); ctx.strokeStyle = '#7a4a10'; ctx.lineWidth = 1; ctx.stroke(); txt(String(n), x, y + 3.5, Math.max(8, CS * .22), '#2a1a3e', 'center', SAN); } } }
     if (!part) { if (G.boss) { const B = G.boss, x = X0 + (B.px + 1) * CS + (B.hit ? Math.sin(B.hit * 2) * 3 : 0), y = Y0 + (B.py + 1) * CS;
       czGlow(x, y, CS * 1.5, '200,30,60', .45 + .1 * Math.sin(t / 8)); ctx.save(); rrPath(ctx, x - CS + 3, y - CS + 3, CS * 2 - 6, CS * 2 - 6, CS * .4); const g = ctx.createRadialGradient(x, y - CS * .3, 2, x, y, CS * 1.3); g.addColorStop(0, '#5a1424'); g.addColorStop(1, '#1a060c'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(255,120,140,.6)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
       emo('👹', x, y + Math.sin(t / 10) * 2, CS * 1.45); emo('👑', x, y - CS * .9, CS * .5);
@@ -12518,6 +12541,7 @@ const M3 = (() => {
     if (G.rule === 'braise') { let n = 0; for (const row of G.cell) for (const C of row) if (C && C.fire) n++; ic = '🔥'; lab = n + ' · ' + Math.ceil(G.fireT / 60) + ' s'; }
     else if (G.rule === 'captifs') { const n = caps(); ic = '🙈'; lab = n ? n + ' · ÷2' : '✓'; }
     else if (G.rule === 'idoles') { const n = idols(); ic = '🗿'; lab = n ? '−' + (n * 20) + ' %' : '✓'; }
+    else if (G.rule === 'rancune') { ic = '⛓'; lab = (G.twins || 0) ? G.twins + ' · ' + Math.ceil(G.rgT / 60) + ' s' : '✓'; }
     else if (G.rule === 'geant') { ic = '👹'; lab = ''; }
     if (!ic) return; ctx.beginPath(); ctx.arc(bx, by, 14, 0, TAU); ctx.fillStyle = 'rgba(20,10,30,.9)'; ctx.fill(); ctx.strokeStyle = '#c8902e'; ctx.lineWidth = 1.2; ctx.stroke(); emo(ic, bx, by + 1, 15);
     if (lab) txt(lab, bx, by + 26, 9.5, '#ffe9b0', 'center', PRM.serif); }
@@ -12553,7 +12577,7 @@ const M3 = (() => {
     for (const H of HER) { const was = G.hc[H.k]; G.hc[H.k] = Math.min(H.need, was + (H.from === '*' ? tot : (g[H.from] || 0) + (g.A || 0) / 2));
       if (was < H.need && G.hc[H.k] >= H.need) { pop(H.ic + ' ' + tr(H.n) + ' ' + tr('est prêt !'), HX(HER.indexOf(H)), 646, '#ffe08a'); sfx('ok'); } } }
   function clearCells(list) { G.clear = []; for (const [c, r] of list) { const C = G.cell[r][c]; if (!C || !C.p || C.ob || C.p.cap || C.boss) continue; C.ch = 0; C.fire = 0; G.clear.push({ c, r, k:C.p.k }); C.p = null; } G.phase = 'clear'; G.pt = 0; }
-  function useHero(i) { const H = HER[i]; if (!H || G.end) return;
+  function useHero(i) { const H = HER[i]; if (!H || G.end || G.choose) return;
     if (G.hc[H.k] < H.need) { G.msg = { t:H.ic + ' ' + tr(H.n) + ' — ' + tr(H.p), t2:tr(H.d) + ' · ' + (H.from === '*' ? tr('se charge avec tous les serviteurs') : tr('se charge avec les') + ' ' + tr(INFO[H.from].n + 's')), life:200 }; sfx('blip'); return; }
     if (G.phase !== 'idle' || G.path.length || G.held.length) return; G.hc[H.k] = 0; G.quiet = true; const hx = HX(i); G.fx.push({ k:'hero', h:H.k, x:hx, t:0 }); pop(H.ic + ' ' + tr(H.p) + ' !', 200, 470, '#ffe08a'); sfx('bless');
     if (H.k === 'pierre') { const cnt = {}; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (movable(c, r)) { const q = G.cell[r][c].p.k; cnt[q] = (cnt[q] || 0) + 1; }
@@ -12565,10 +12589,20 @@ const M3 = (() => {
     else if (H.k === 'jesus') { damage(Math.round(G.fort.max * .3), 200, 560, '#fff3c4', 0); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const C = G.cell[r][c]; C.ch = 0; C.fire = 0; if (C.ob) { C.ob.hp = 1; hitOb(c, r, 1); } }
       G.sold = G.solMax; G.foeT += 600; G.fx.push({ k:'flash', t:0 }); G.fx.push({ k:'flash', t:-12 }); if (G.phase === 'idle') { fall(); G.phase = 'fall'; G.pt = 0; } }
     G.quiet = false; }
-  const HOLD = 300; // 5 secondes pour tracer les chemins 2 et 3 (demande du 7 déc. 2026)
+  // temps pour tracer les chemins 2 et 3 : choisi par le joueur au début (8 déc. 2026) — 5 s, 10 s, 20 s ou sans limite (-1)
+  let TEMPS = 300; try { const v = localStorage.getItem('sj-m3-temps'); if (v != null && [300, 600, 1200, -1].includes(+v)) TEMPS = +v; } catch (e) {}
+  const TCHOIX = [[300, '5 s', 'Rapide'], [600, '10 s', 'Normal'], [1200, '20 s', 'Tranquille'], [-1, 'Sans limite', 'Tu lances toi-même']];
+  const CB = i => [44 + (i % 2) * 164, 366 + Math.floor(i / 2) * 84, 148, 70];
+  function chooseDraw() { if (!G.choose) return; const a = Math.min(1, G.choose.t / 12); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(10,6,20,.78)'; ctx.fillRect(0, 0, 400, 800);
+    prmGlass(24, 246, 352, 368, 20, null, true, true); prmTitle('⏱ ' + tr('Temps pour tes chemins'), 200, 290, 20, '#fff6d8', '#f5c45a');
+    txt(tr('Après ton 1er chemin, combien de temps'), 200, 322, 12, '#f3e6c4', 'center', SAN, false); txt(tr('pour tracer le 2e et le 3e ?'), 200, 340, 12, '#f3e6c4', 'center', SAN, false);
+    TCHOIX.forEach(([v, l, d], i) => { const [x, y, w, h] = CB(i), on = v === TEMPS; rrPath(ctx, x, y, w, h, 14); ctx.fillStyle = on ? 'rgba(245,196,90,.92)' : 'rgba(255,255,255,.08)'; ctx.fill(); ctx.strokeStyle = on ? '#fff0b8' : 'rgba(255,255,255,.3)'; ctx.lineWidth = 2; ctx.stroke();
+      txt(tr(l), x + w / 2, y + 32, v < 0 ? 17 : 22, on ? '#2a1a3e' : '#fff', 'center', PRM.serif); txt(tr(d), x + w / 2, y + 54, 11, on ? '#3a2a10' : '#cfc6e8', 'center', SAN, false); });
+    txt(tr('Touche ton choix'), 200, 560, 12, 'rgba(255,255,255,.7)', 'center', SAN, false); txt(tr('Pendant la partie, touche « Lancer ▶ » pour partir tout de suite'), 200, 590, 9.5, '#c9bfa8', 'center', SAN, false); ctx.restore(); }
+  function chooseDown(X, Y) { if (G.choose.t < 10) return; TCHOIX.forEach(([v], i) => { const [x, y, w, h] = CB(i); if (X > x && X < x + w && Y > y && Y < y + h) { TEMPS = v; try { localStorage.setItem('sj-m3-temps', String(v)); } catch (e) {} G.choose = null; sfx('ok'); } }); }
   const inHeld = (c, r) => G.held.some(h => h.p.some(q => q[0] === c && q[1] === r));
   function pathEnd() { const P = G.path; G.path = []; if (P.length < 3 || G.phase !== 'idle' || G.end) return;
-    G.held.push({ p:P, k:G.pk }); if (G.held.length === 1) G.holdT = HOLD; sfx('ok');
+    G.held.push({ p:P, k:G.pk }); if (G.held.length === 1) G.holdT = TEMPS > 0 ? TEMPS : Infinity; sfx('ok');
     if (G.held.length >= 3 || G.holdT <= 0) releaseHeld(); }
   function releaseHeld() { const H = G.held; G.held = []; G.holdT = 0; if (!H.length || G.end) return; const all = [], tri = H.length >= 3;
     for (const h of H) { const p = h.p.filter(([c, r]) => movable(c, r) && G.cell[r][c].p.k === h.k); if (!p.length) continue; resolveChain(p); all.push(...G.clear);
@@ -12613,7 +12647,7 @@ const M3 = (() => {
   const NEED = 6, ALLI = [{ a:'P', b:'A', n:'Percée', d:'gros dégâts en plus' }, { a:'S', b:'C', n:'Restauration', d:'toute l\'armée guérie' }, { a:'V', b:'A', n:'Mission', d:'libère 5 alliés' }, { a:'P', b:'C', n:'Trompettes', d:'tous les murs tombent' }];
   function allies() { const R = G.res, all = KINDS.every(k => R[k] >= NEED); return { all, L:all ? ALLI : ALLI.filter(x => R[x.a] >= NEED && R[x.b] >= NEED) }; }
   // ---------- ATTAQUER : chaque sorte réunie donne sa propre attaque ----------
-  function attack() { if (G.end) return; const R = G.res, tot = KINDS.reduce((s, k) => s + R[k], 0);
+  function attack() { if (G.end || G.choose) return; const R = G.res, tot = KINDS.reduce((s, k) => s + R[k], 0);
     if (tot < 3) { G.msg = { t:'Rassemble d\'abord des serviteurs !', life:100 }; sfx('hurt'); return; } G.quiet = true;
     const kinds = KINDS.filter(k => R[k] >= 3), unity = kinds.length >= 3 ? 1.25 : 1, boost = (1 + G.sold / 80) * unity; let dmg = 0, d = 0;
     KINDS.forEach((k, i) => { if (R[k] > 0) for (let j = 0; j < Math.min(R[k], 6); j++) G.fx.push({ k:'march', kind:k, x:RX(i) + (j - 2.5) * 6, y:RY, t:-(d++) * 2 }); });
@@ -12648,6 +12682,7 @@ const M3 = (() => {
     G.foeAnim = 26; G.next = pickFoe(); G.foeT = G.L.every - Math.min(150, Math.floor(G.t / 30)); checkEnd(); }
   // ---------- mise à jour ----------
   function update() { if (!G) return; G.t++; if (G.t === 20 || G.t === 90) for (const k in SPR) delete SPR[k]; /* les images finissent parfois de se charger après le 1er dessin */
+    if (G.choose) { G.choose.t++; return; } // le jeu attend le choix du temps
     if (G.cine) { const C = G.cine; C.t++; if (C.t === 30) sfx(C.L[C.i].all ? 'flame' : 'win'); if (C.t >= CINE_T) { C.i++; C.t = 0; if (C.i >= C.L.length) G.cine = null; } return; } // le jeu s'arrête pendant la scène d'alliance
     if (G.verse && G.verse.t >= 16 && !G.end) { if (++G.verse.t > VERSE_T) G.verse = null; if (G.impact && ++G.impact.t > 64) G.impact = null; if (G.shake) G.shake--; if (G.fort.hit) G.fort.hit--; if (G.fort.shake) G.fort.shake--; return; } // le jeu attend pendant la parole de vie
     if (G.phase === 'clear') { G.pt += .09; if (G.pt >= 1) { G.clear = []; fall(); G.phase = 'fall'; G.pt = 0; } }
@@ -12689,10 +12724,10 @@ const M3 = (() => {
       for (const [c, r] of P) cCirc(cx(c), cy(r), Math.max(2.5, CS * .1), '#fff', 0);
       const [c0, r0] = P[0], bx = cx(c0) - CS * .32, by = cy(r0) - CS * .32; cCirc(bx, by, 10, col[1], 0); ctx.save(); ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(bx, by, 10, 0, TAU); ctx.stroke(); ctx.restore(); txt(String(i + 1), bx, by + 4.5, 12, '#fff', 'center', PRM.serif); });
   }
-  function holdClock() { if (!G.held.length) return; const k = Math.max(0, G.holdT) / HOLD, sec = Math.ceil(G.holdT / 60), x = 222, y = 248; // le compte à rebours, dans la bande de l'armée (ne cache pas le plateau)
-    glass(x - 92, y - 14, 184, 30, 15); ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x - 72, y + 1, 10, 0, TAU); ctx.stroke();
-    ctx.strokeStyle = sec <= 2 ? '#ff9a6a' : '#ffe08a'; ctx.beginPath(); ctx.arc(x - 72, y + 1, 10, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke(); ctx.restore();
-    txt(String(sec), x - 72, y + 5.5, 12, '#fff', 'center', PRM.serif); txt(tr('Chemins') + ' : ' + G.held.length + ' / 3', x + 10, y + 6, 13, '#fff3c4', 'center', PRM.serif); }
+  function holdClock() { if (!G.held.length) return; const lim = isFinite(G.holdT), k = lim ? Math.max(0, G.holdT) / TEMPS : 1, sec = lim ? Math.ceil(G.holdT / 60) : 99, x = 222, y = 248; // le compte à rebours, dans la bande de l'armée (ne cache pas le plateau)
+    glass(x - 102, y - 14, 220, 30, 15); ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x - 82, y + 1, 10, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = sec <= 2 ? '#ff9a6a' : '#ffe08a'; ctx.beginPath(); ctx.arc(x - 82, y + 1, 10, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke(); ctx.restore();
+    txt(lim ? String(sec) : '∞', x - 82, y + 5.5, 12, '#fff', 'center', PRM.serif); txt(tr('Chemins') + ' : ' + G.held.length + ' / 3', x - 18, y + 6, 12.5, '#fff3c4', 'center', PRM.serif); rrPath(ctx, x + 40, y - 9, 72, 20, 10); ctx.fillStyle = '#f5c45a'; ctx.fill(); txt(tr('Lancer') + ' ▶', x + 76, y + 5, 11, '#2a1a3e', 'center', SAN); }
   function pathDraw() { heldDraw(); const P = G.path; if (!P.length) return; const col = INFO[G.pk].rim;
     ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); P.forEach(([c, r], i) => i ? ctx.lineTo(cx(c), cy(r)) : ctx.moveTo(cx(c), cy(r)));
     ctx.strokeStyle = 'rgba(255,245,200,.35)'; ctx.lineWidth = CS * .5; ctx.stroke(); ctx.strokeStyle = col[0]; ctx.lineWidth = Math.max(3, CS * .16); ctx.stroke(); ctx.restore();
@@ -12841,26 +12876,73 @@ const M3 = (() => {
       if (!it.all) txt(tr(INFO[it.a].n) + ' + ' + tr(INFO[it.b].n), 200, cy0 - 92, 13, '#e8d8ff', 'center', PRM.serif); else txt(tr('Les 5 serviteurs ensemble'), 200, cy0 - 150, 13, '#e8d8ff', 'center', PRM.serif); }
     ctx.restore(); }
   function draw() { if (!G) return; bake(); ctx.setTransform(2, 0, 0, 2, 0, 0); if (G.shake) ctx.translate(Math.sin(G.t * 7) * G.shake * .3, Math.cos(G.t * 9) * G.shake * .25);
-    bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress2(); ruleDraw(1); foes(); army2(); holdClock(); ctx.save(); ctx.translate(200, HY); ctx.scale(.86, .86); ctx.translate(-200, -562); heroBar(); ctx.restore(); reserves2(); attackBtn2(); hud(); effects(); impactDraw(); verseDraw(); cineDraw(); endScreen(); }
+    bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress2(); ruleDraw(1); foes(); army2(); holdClock(); ctx.save(); ctx.translate(200, HY); ctx.scale(.86, .86); ctx.translate(-200, -562); heroBar(); ctx.restore(); reserves2(); attackBtn2(); hud(); effects(); impactDraw(); verseDraw(); cineDraw(); endScreen(); chooseDraw(); }
   // ---------- nouvelle disposition (demande du 7 déc. 2026) ----------
-  function fortress2() { const F = G.fort, sh = F.shake ? Math.sin(F.shake * 2) * 3 : 0, t = G.t; frame(8, 56, 384, 98, 16, { orn:30 });
-    ctx.save(); rrPath(ctx, 12, 60, 376, 90, 13); ctx.clip(); const g = ctx.createLinearGradient(0, 60, 0, 150); g.addColorStop(0, '#3a1e58'); g.addColorStop(1, '#160a26'); ctx.fillStyle = g; ctx.fillRect(8, 56, 384, 98);
-    czGlow(200, 112, 170, F.hit ? '255,240,200' : '170,90,230', F.hit ? .7 : .4); ctx.fillStyle = 'rgba(20,8,32,.9)'; ctx.beginPath(); ctx.ellipse(200, 140, 190, 9, 0, 0, TAU); ctx.fill();
-    ctx.translate(sh, 0); const wall = (x, w, h) => { const q = ctx.createLinearGradient(0, 138 - h, 0, 138); q.addColorStop(0, '#55347a'); q.addColorStop(1, '#201034'); ctx.fillStyle = q; ctx.fillRect(x, 138 - h, w, h); for (let i = 0; i < w / 12; i++) ctx.fillRect(x + 2 + i * 12, 138 - h - 6, 7, 6); };
-    wall(30, 340, 28); wall(36, 34, 52); wall(330, 34, 52); wall(120, 26, 42); wall(254, 26, 42); wall(168, 64, 62);
-    ctx.strokeStyle = 'rgba(200,150,255,.25)'; ctx.lineWidth = .8; for (let r = 1; r < 4; r++) { ctx.beginPath(); ctx.moveTo(30, 138 - r * 8); ctx.lineTo(370, 138 - r * 8); ctx.stroke(); }
-    ctx.fillStyle = '#0e0618'; ctx.beginPath(); ctx.moveTo(189, 138); ctx.lineTo(189, 116); ctx.arc(200, 116, 11, Math.PI, 0); ctx.lineTo(211, 138); ctx.fill();
-    ctx.fillStyle = '#f5c45a'; ctx.shadowColor = 'rgba(255,200,90,.8)'; ctx.shadowBlur = 8; ctx.font = 'bold 20px ' + PRM.serif; ctx.textAlign = 'center'; ctx.fillText(G.L.sym, 200, 100); ctx.shadowBlur = 0; ctx.textAlign = 'left';
-    const d = 1 - F.hp / F.max; ctx.strokeStyle = 'rgba(255,230,160,.85)'; ctx.lineWidth = 1.5; for (let i = 0; i < Math.floor(d * 9); i++) { const x = 44 + i * 37; ctx.beginPath(); ctx.moveTo(x, 112); ctx.lineTo(x + 5, 120); ctx.lineTo(x - 2, 128); ctx.lineTo(x + 4, 136); ctx.stroke(); }
-    for (const x of [70, 146, 254, 330]) flame(x, 124, t + x); ctx.restore();
-    pill(100, 45, 200, 22, tr(G.L.f), '🛡'); cBar(30, 142, 270, 8, F.hp / F.max, '#a548e0'); txt(F.hp + ' / ' + F.max, 372, 150, 10.5, '#f3e6c4', 'right', PRM.serif); }
-  function foes() { const f = G.next, urgent = G.foeT < 180, sec = Math.ceil(G.foeT / 60), k = Math.min(1, G.foeT / G.L.every), t = G.t;
-    rrPath(ctx, 14, 160, 372, 22, 11); ctx.fillStyle = 'rgba(40,14,34,.88)'; ctx.fill(); ctx.strokeStyle = urgent ? 'rgba(255,110,140,' + (.6 + .4 * Math.sin(t / 3)) + ')' : 'rgba(255,120,170,.45)'; ctx.lineWidth = 1.2; ctx.stroke();
-    emo(f.ic, 29, 171, 12); txt(tr(f.n), 42, 175, 10.5, '#ffd0e0', 'left', PRM.serif); rrPath(ctx, 196, 166, 134, 10, 5); ctx.fillStyle = '#2a1222'; ctx.fill();
-    rrPath(ctx, 196, 166, Math.max(10, 134 * k), 10, 5); const B = ctx.createLinearGradient(0, 166, 0, 176); B.addColorStop(0, urgent ? '#ff8aa0' : '#ff9ac8'); B.addColorStop(1, urgent ? '#d8284a' : '#d84a8a'); ctx.fillStyle = B; ctx.fill();
-    txt(sec + ' s', 376, 176, 11, urgent ? '#ff9aac' : '#ffd0e0', 'right', PRM.serif);
+  // ---------- forteresse « illustrée » (demande du 8 déc. 2026 : plus design) ----------
+  const FTH = { '$':['#2c2244', '245,200,90', '#c9a23a'], '!':['#1a2448', '150,185,255', '#4a6ad0'], '♛':['#34194e', '225,165,255', '#8a3ac0'], '♨':['#3e1424', '255,120,70', '#c8402a'],
+    '⊘':['#2a2032', '210,180,160', '#7a6470'], '♜':['#14303a', '110,225,205', '#2a8a80'], '⛓':['#30202e', '230,150,95', '#9a5030'], '☠':['#1c0a18', '255,70,90', '#8a1424'] };
+  const fth = () => FTH[G.L.sym] || FTH['$'];
+  function bricks(x, y, w, h, a) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = 'rgba(15,6,28,' + a + ')'; ctx.lineWidth = .7; ctx.beginPath();
+    for (let r = 0, yy = y + 5; yy < y + h; r++, yy += 5.5) { ctx.moveTo(x, yy); ctx.lineTo(x + w, yy); for (let xx = x + (r % 2 ? 4 : 10); xx < x + w; xx += 12) { ctx.moveTo(xx, yy - 5.5); ctx.lineTo(xx, yy); } } ctx.stroke(); ctx.restore(); }
+  function stone(x, top, w, bot, rim) { const q = ctx.createLinearGradient(0, top, 0, bot); q.addColorStop(0, '#5e3f86'); q.addColorStop(.55, '#3a2258'); q.addColorStop(1, '#1c0f30'); ctx.fillStyle = q; ctx.fillRect(x, top, w, bot - top);
+    const s = ctx.createLinearGradient(x, 0, x + w, 0); s.addColorStop(0, 'rgba(255,255,255,.07)'); s.addColorStop(.5, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(0,0,0,.28)'); ctx.fillStyle = s; ctx.fillRect(x, top, w, bot - top);
+    bricks(x, top, w, bot - top, .45); ctx.fillStyle = 'rgba(' + rim + ',.35)'; ctx.fillRect(x, top, w, 1); }
+  function crenels(x, top, w, rim) { const n = Math.max(2, Math.round(w / 9)), cw = w / n; for (let i = 0; i < n; i += 2) { ctx.fillStyle = '#5e3f86'; ctx.fillRect(x + i * cw, top - 5, cw, 5); ctx.fillStyle = 'rgba(' + rim + ',.35)'; ctx.fillRect(x + i * cw, top - 5, cw, 1); } }
+  function winLit(x, y, t, k) { const f = .75 + .25 * Math.sin(t / 7 + k); ctx.fillStyle = '#120820'; ctx.beginPath(); ctx.moveTo(x - 2.6, y + 5); ctx.lineTo(x - 2.6, y); ctx.arc(x, y, 2.6, Math.PI, 0); ctx.lineTo(x + 2.6, y + 5); ctx.fill();
+    ctx.fillStyle = 'rgba(255,205,110,' + f + ')'; ctx.beginPath(); ctx.moveTo(x - 1.7, y + 4.4); ctx.lineTo(x - 1.7, y + .4); ctx.arc(x, y + .4, 1.7, Math.PI, 0); ctx.lineTo(x + 1.7, y + 4.4); ctx.fill(); czGlow(x, y + 2, 7, '255,190,90', .22 * f); }
+  function flag(x, y, t, col, dir) { ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 12); ctx.stroke(); const w = 13 * dir;
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - 12); for (let i = 0; i <= 6; i++) ctx.lineTo(x + w * i / 6, y - 12 + Math.sin(t / 5 + i * .9) * 1.2); for (let i = 6; i >= 0; i--) ctx.lineTo(x + w * i / 6, y - 6 + Math.sin(t / 5 + i * .9) * 1.2 - (i === 6 ? 0 : 0)); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x + (dir > 0 ? 0 : w), y - 12, Math.abs(w), 1); }
+  function towerR(x, w, top, roofH, rim, col, t, dir) { stone(x, top, w, 136, rim); ctx.fillStyle = '#5e3f86'; ctx.fillRect(x - 2, top - 2, w + 4, 3);
+    const R = ctx.createLinearGradient(x, 0, x + w, 0); R.addColorStop(0, '#3a1f5a'); R.addColorStop(.45, '#24123c'); R.addColorStop(1, '#120820'); ctx.fillStyle = R; ctx.beginPath(); ctx.moveTo(x - 4, top - 1); ctx.lineTo(x + w / 2, top - roofH); ctx.lineTo(x + w + 4, top - 1); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(' + rim + ',.55)'; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(x - 4, top - 1); ctx.lineTo(x + w / 2, top - roofH); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = .6; for (let i = 1; i < 4; i++) { const yy = top - roofH * i / 4; ctx.beginPath(); ctx.moveTo(x + w / 2 - (w / 2 + 4) * (1 - i / 4), yy); ctx.lineTo(x + w / 2 + (w / 2 + 4) * (1 - i / 4), yy); ctx.stroke(); }
+    diamond(x + w / 2, top - roofH, 2.6); flag(x + w / 2, top - roofH - 2, t, col, dir); winLit(x + w / 2, top + 9, t, x); winLit(x + w / 2, top + 26, t, x + 3); }
+  function fortress2() { const F = G.fort, sh = F.shake ? Math.sin(F.shake * 2) * 3 : 0, t = G.t, [sky, rim, col] = fth(); frame(8, 56, 384, 98, 16, { orn:30 });
+    ctx.save(); rrPath(ctx, 12, 60, 376, 90, 13); ctx.clip();
+    const g = ctx.createLinearGradient(0, 60, 0, 150); g.addColorStop(0, sky); g.addColorStop(.7, '#1a0d2c'); g.addColorStop(1, '#0c0616'); ctx.fillStyle = g; ctx.fillRect(8, 56, 384, 98);
+    for (let i = 0; i < 28; i++) { const x = 16 + (i * 137.5) % 368, y = 63 + (i * 53) % 34, a = .25 + .3 * Math.sin(t / 18 + i * 2.1); ctx.fillStyle = 'rgba(255,245,220,' + Math.max(0, a) + ')'; ctx.fillRect(x, y, i % 5 ? 1 : 1.6, i % 5 ? 1 : 1.6); }
+    czGlow(352, 76, 26, rim, .25); ctx.fillStyle = 'rgba(255,240,210,.85)'; ctx.beginPath(); ctx.arc(352, 76, 6.5, 0, TAU); ctx.fill(); ctx.fillStyle = sky; ctx.beginPath(); ctx.arc(355, 74, 5.8, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(70,40,100,.55)'; ctx.beginPath(); ctx.moveTo(12, 150); [[12, 118], [44, 104], [78, 116], [118, 98], [160, 112], [210, 100], [250, 114], [296, 96], [338, 110], [388, 102], [388, 150]].forEach(([x, y]) => ctx.lineTo(x, y)); ctx.fill();
+    ctx.fillStyle = 'rgba(40,22,64,.8)'; ctx.beginPath(); ctx.moveTo(12, 150); [[12, 126], [60, 118], [100, 126], [150, 116], [200, 124], [256, 116], [310, 126], [360, 118], [388, 124], [388, 150]].forEach(([x, y]) => ctx.lineTo(x, y)); ctx.fill();
+    czGlow(200, 118, 150, F.hit ? '255,240,200' : rim, F.hit ? .55 : .16);
+    ctx.translate(sh, 0);
+    stone(40, 113, 320, 136, rim); crenels(40, 113, 320, rim);
+    for (const [x, w, top] of [[108, 28, 98], [264, 28, 98]]) { stone(x, top, w, 136, rim); crenels(x, top, w, rim); winLit(x + w / 2, top + 8, t, x); }
+    towerR(32, 30, 98, 20, rim, col, t, 1); towerR(338, 30, 98, 20, rim, col, t, -1);
+    stone(166, 92, 68, 136, rim); crenels(166, 92, 68, rim); towerR(156, 14, 90, 12, rim, col, t, -1); towerR(230, 14, 90, 12, rim, col, t, 1);
+    const mx = 200, my = 103; czGlow(mx, my, 24, rim, .35 + .1 * Math.sin(t / 9)); ctx.beginPath(); ctx.arc(mx, my, 10, 0, TAU); const M = ctx.createRadialGradient(mx - 3, my - 3, 1, mx, my, 10); M.addColorStop(0, '#3a2258'); M.addColorStop(1, '#120820'); ctx.fillStyle = M; ctx.fill();
+    ctx.lineWidth = 1.8; const gl = ctx.createLinearGradient(0, my - 11, 0, my + 11); gl.addColorStop(0, '#ffe9a8'); gl.addColorStop(.5, '#c8902e'); gl.addColorStop(1, '#f5cf72'); ctx.strokeStyle = gl; ctx.stroke();
+    ctx.fillStyle = 'rgb(' + rim + ')'; ctx.shadowColor = 'rgba(' + rim + ',.9)'; ctx.shadowBlur = 8; ctx.font = 'bold 13px ' + PRM.serif; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(G.L.sym, mx, my + 1); ctx.shadowBlur = 0; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    const gy = 136; ctx.fillStyle = '#2a1640'; ctx.beginPath(); ctx.moveTo(186, gy); ctx.lineTo(186, 129); ctx.arc(200, 129, 14, Math.PI, 0); ctx.lineTo(214, gy); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(189, gy); ctx.lineTo(189, 129); ctx.arc(200, 129, 11, Math.PI, 0); ctx.lineTo(211, gy); ctx.closePath(); const D = ctx.createLinearGradient(0, 112, 0, gy); D.addColorStop(0, '#0a0410'); D.addColorStop(1, 'rgba(' + rim + ',' + (.35 + .12 * Math.sin(t / 6)) + ')'); ctx.fillStyle = D; ctx.fill();
+    ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(30,18,10,.95)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let x = 190; x < 212; x += 4.4) { ctx.moveTo(x, 110); ctx.lineTo(x, gy); } for (let y = 118; y < gy; y += 5) { ctx.moveTo(186, y); ctx.lineTo(214, y); } ctx.stroke(); ctx.restore();
+    const d = 1 - F.hp / F.max; ctx.strokeStyle = 'rgba(255,230,160,.85)'; ctx.lineWidth = 1.3; for (let i = 0; i < Math.floor(d * 9); i++) { const x = 50 + i * 36 + (i % 2) * 6, y0 = 114 + (i % 3) * 3; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x + 4, y0 + 6); ctx.lineTo(x - 2, y0 + 12); ctx.lineTo(x + 3, y0 + 19); ctx.stroke(); }
+    for (const x of [84, 150, 250, 316]) flame(x, 121, t + x);
+    for (let i = 0; i < 10; i++) { const ph = (t * .5 + i * 37) % 70, x = 30 + (i * 71) % 340 + Math.sin(t / 9 + i) * 4, a = (1 - ph / 70) * .7; ctx.fillStyle = 'rgba(' + rim + ',' + a + ')'; ctx.beginPath(); ctx.arc(x, 138 - ph * .9, 1, 0, TAU); ctx.fill(); }
+    for (const [ox, sp] of [[0, .25], [190, .4]]) { const x = (ox + t * sp) % 520 - 60; const m = ctx.createRadialGradient(x, 140, 2, x, 140, 90); m.addColorStop(0, 'rgba(220,200,255,.13)'); m.addColorStop(1, 'rgba(220,200,255,0)'); ctx.fillStyle = m; ctx.fillRect(x - 90, 120, 180, 30); }
+    ctx.restore();
+    const sv = ctx.createLinearGradient(0, 132, 0, 152); sv.addColorStop(0, 'rgba(8,4,14,0)'); sv.addColorStop(1, 'rgba(8,4,14,.85)'); ctx.fillStyle = sv; ctx.save(); rrPath(ctx, 12, 60, 376, 90, 13); ctx.clip(); ctx.fillRect(12, 128, 376, 24); ctx.restore();
+    pill(100, 45, 200, 22, tr(G.L.f), '🛡'); hpBar(30, 139, 280, 9, F.hp / F.max, rim); txt(F.hp + ' / ' + F.max, 376, 147.5, 10.5, '#f3e6c4', 'right', PRM.serif); }
+  function hpBar(x, y, w, h, k, rim) { k = Math.max(0, Math.min(1, k)); ctx.save(); rrPath(ctx, x - 1.5, y - 1.5, w + 3, h + 3, (h + 3) / 2); ctx.fillStyle = '#0c0616'; ctx.fill(); goldLine(x - 1.5, y - 1.5, w + 3, h + 3, (h + 3) / 2, .9);
+    if (k > 0) { rrPath(ctx, x, y, Math.max(h, w * k), h, h / 2); const B = ctx.createLinearGradient(0, y, 0, y + h); B.addColorStop(0, '#e6b4ff'); B.addColorStop(.5, '#a548e0'); B.addColorStop(1, '#5a1c8a'); ctx.fillStyle = B; ctx.fill(); ctx.save(); ctx.clip();
+      ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(x, y + 1, w, 2); ctx.fillStyle = 'rgba(20,8,32,.45)'; for (let i = 1; i < 10; i++) ctx.fillRect(x + w * i / 10, y, .8, h);
+      const sx = x + ((G.t * 2.2) % (w + 60)) - 30, S = ctx.createLinearGradient(sx - 18, 0, sx + 18, 0); S.addColorStop(0, 'rgba(255,255,255,0)'); S.addColorStop(.5, 'rgba(255,255,255,.35)'); S.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = S; ctx.fillRect(sx - 18, y, 36, h); ctx.restore();
+      czGlow(x + w * k, y + h / 2, 9, '230,180,255', .6); }
+    ctx.restore(); }
+  function foes() { const f = G.next, urgent = G.foeT < 180, sec = Math.ceil(G.foeT / 60), k = Math.min(1, G.foeT / G.L.every), t = G.t, rim = fth()[1];
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 6; rrPath(ctx, 14, 160, 372, 22, 11); const bg = ctx.createLinearGradient(0, 160, 0, 182); bg.addColorStop(0, '#3e1430'); bg.addColorStop(1, '#1c0818'); ctx.fillStyle = bg; ctx.fill(); ctx.restore();
+    goldLine(14, 160, 372, 22, 11, .9); if (urgent) { rrPath(ctx, 14, 160, 372, 22, 11); ctx.strokeStyle = 'rgba(255,90,120,' + (.4 + .4 * Math.sin(t / 3)) + ')'; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(26, 171, 12.5, 0, TAU); const bd = ctx.createRadialGradient(23, 168, 1, 26, 171, 12.5); bd.addColorStop(0, '#6a2450'); bd.addColorStop(1, '#2a0c22'); ctx.fillStyle = bd; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#e8b850'; ctx.stroke(); emo(f.ic, 26, 172, 12);
+    txt(tr(f.n), 44, 175, 10.5, '#ffe0ea', 'left', PRM.serif);
+    const bx = 188, bw = 146; rrPath(ctx, bx, 166, bw, 10, 5); ctx.fillStyle = '#12060e'; ctx.fill(); ctx.strokeStyle = 'rgba(255,150,190,.3)'; ctx.lineWidth = .8; ctx.stroke();
+    if (k > 0) { ctx.save(); rrPath(ctx, bx, 166, Math.max(10, bw * k), 10, 5); const B = ctx.createLinearGradient(0, 166, 0, 176); B.addColorStop(0, urgent ? '#ffb0be' : '#ffc0de'); B.addColorStop(.5, urgent ? '#ff4a6a' : '#e85a9a'); B.addColorStop(1, urgent ? '#a01430' : '#a02a64'); ctx.fillStyle = B; ctx.fill(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(bx, 167, bw, 2); ctx.restore(); czGlow(bx + bw * k, 171, 8, urgent ? '255,80,110' : '255,150,200', .7); }
+    rrPath(ctx, 342, 163, 38, 16, 8); ctx.fillStyle = urgent ? '#5a1024' : '#2a0c22'; ctx.fill(); ctx.strokeStyle = urgent ? '#ff8aa0' : 'rgba(232,184,80,.7)'; ctx.lineWidth = 1; ctx.stroke(); txt(sec + ' s', 361, 175, 10.5, urgent ? '#ffc0cc' : '#ffe0ea', 'center', PRM.serif);
     const lunge = G.foeAnim ? Math.sin((26 - G.foeAnim) / 26 * Math.PI) * 12 : 0, knock = G.impact ? Math.max(0, 1 - G.impact.t / 30) * 18 : 0;
-    for (let i = 0; i < 7; i++) { const x = 42 + i * 52.7 + Math.sin(t / 3 + i * 2) * (urgent ? 4 : 2), y = 206 + Math.sin(t / 5 + i * 1.7) * 3 + lunge - knock; if (urgent) czGlow(x, y - 4, 20, '255,70,110', .18);
+    const mg = ctx.createLinearGradient(0, 188, 0, 226); mg.addColorStop(0, 'rgba(' + rim + ',0)'); mg.addColorStop(1, 'rgba(' + rim + ',.10)'); ctx.fillStyle = mg; ctx.fillRect(14, 188, 372, 38);
+    for (let i = 0; i < 7; i++) { const x = 42 + i * 52.7 + Math.sin(t / 3 + i * 2) * (urgent ? 4 : 2), y = 206 + Math.sin(t / 5 + i * 1.7) * 3 + lunge - knock;
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, 221, 11 - Math.sin(t / 5 + i * 1.7) * 1.5, 2.6, 0, 0, TAU); ctx.fill();
+      czGlow(x, y - 4, urgent ? 24 : 18, urgent ? '255,70,110' : rim, urgent ? .22 : .14);
       try { czSpirit(x, y, 1.05, G.L.sym, t * 3 + i * 9, !!(G.impact && G.impact.t < 22)); } catch (e) {} }
     ctx.save(); const fl = ctx.createLinearGradient(0, 0, 400, 0); fl.addColorStop(0, 'rgba(255,214,110,0)'); fl.addColorStop(.5, 'rgba(255,214,110,.6)'); fl.addColorStop(1, 'rgba(255,214,110,0)'); ctx.strokeStyle = fl; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(14, 228); ctx.lineTo(386, 228); ctx.stroke(); ctx.restore(); diamond(200, 228, 3.5); }
   function army2() { frame(8, 234, 384, 56, 12); const n = G.sold, low = n <= 4, ch = G.fx.some(f => f.k === 'charge' && f.t >= 0);
@@ -12898,8 +12980,9 @@ const M3 = (() => {
   // ---------- commandes : glisser ou toucher ----------
   const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 800]; };
   const cellAt = (X, Y) => { const c = Math.floor((X - X0) / CS), r = Math.floor((Y - Y0) / CS); return inMask(c, r) ? [c, r] : null; };
-  function down(e) { const [X, Y] = at(e); if (G.cine) { G.cine.t = Math.max(G.cine.t, CINE_T - 14); return; } if (G.verse && G.verse.t >= 16 && !G.end) { if (G.verse.t > 50) G.verse.t = Math.max(G.verse.t, VERSE_T - 18); return; } if (G.end) { if (G.end.t > 30) { if (G.end.k === 'win') { if (G.lv < LV.length - 1) start(G.lv + 1); else go('mode'); } else start(G.lv); } return; }
-    if (X < 80 && Y < 46) { pauseOn(); return; } // même menu Pause que Super Jésus : Reprendre / Quitter le jeu
+  function down(e) { const [X, Y] = at(e); if (G.choose) { chooseDown(X, Y); return; } if (G.cine) { G.cine.t = Math.max(G.cine.t, CINE_T - 14); return; } if (G.verse && G.verse.t >= 16 && !G.end) { if (G.verse.t > 50) G.verse.t = Math.max(G.verse.t, VERSE_T - 18); return; } if (G.end) { if (G.end.t > 30) { if (G.end.k === 'win') { if (G.lv < LV.length - 1) start(G.lv + 1); else go('mode'); } else start(G.lv); } return; }
+    if (X < 80 && Y < 46) { pauseOn(); return; }
+    if (G.held.length && !G.path.length && X > 118 && X < 342 && Y > 230 && Y < 266) { releaseHeld(); return; } // toucher le compteur = lancer les chemins tout de suite // même menu Pause que Super Jésus : Reprendre / Quitter le jeu
     const [bx, by] = unBot(X, Y);
     if (Math.hypot(X - 348, Y - 751) < 46) { if (G.held.length) releaseHeld(); attack(); return; }
     if (Math.hypot(X - 374, Y - 249) < 16) { G.msg = { t:'Relie 3 serviteurs pareils ou plus, puis ATTAQUER', t2:'6 de chaque sorte = une alliance · héros pleins = pouvoir', life:300 }; return; }
@@ -12945,13 +13028,13 @@ var NUIT = false;
     html.nuit #howto { filter:brightness(.8) sepia(.3); }`; document.head.appendChild(st);
   const RULES = {
     fr: { t:'Comment jouer', back:'Retour', fight: `
-<h3>🎯 Le but</h3><p>Faire tomber la <b>forteresse</b> qui tient le cœur, <b>avant que ton armée tombe</b>. Il y a 7 forteresses à faire tomber : l'Avidité, la Peur, l'Orgueil, la Colère, la Honte, l'Idolâtrie, et le Trône de l'Accusateur.</p>
+<h3>🎯 Le but</h3><p>Faire tomber la <b>forteresse</b> qui tient le cœur, <b>avant que ton armée tombe</b>. Il y a 8 forteresses à faire tomber : l'Avidité, la Peur, l'Orgueil, la Colère, la Honte, l'Idolâtrie, la Rancune, et le Trône de l'Accusateur.</p>
 <h3>👆 1. Relie les serviteurs</h3><p>Glisse ton doigt sur <b>3 serviteurs pareils ou plus</b> qui se touchent (les diagonales comptent). Ils partent dans ta <b>réserve</b>, en bas de l'écran.</p>
 <p>Une longue chaîne laisse un serviteur spécial : 6 = <b>David</b>, 9 = <b>Élie</b>, 12 = <b>Moïse</b>.</p>
-<h3>✌️ 2. Jusqu'à 3 chemins d'un coup</h3><p>Après ton 1er chemin, tu as <b>5 secondes</b> pour en faire un 2e et un 3e. Avec 3 chemins, c'est le <b>TRIPLE CHEMIN</b> : bonus ×1,5.</p>
+<h3>✌️ 2. Jusqu'à 3 chemins d'un coup</h3><p>Après ton 1er chemin, tu as le temps choisi au début (<b>5, 10 ou 20 secondes</b>, ou <b>sans limite</b>) pour en faire un 2e et un 3e. Touche le compteur « Lancer ▶ » pour les lancer tout de suite. Avec 3 chemins, c'est le <b>TRIPLE CHEMIN</b> : bonus ×1,5.</p>
 <h3>⚔️ 3. Touche ATTAQUER</h3><p>Chaque sorte de serviteur donne son attaque :</p><ul>
 <li><b>Prophète</b> : frappe la forteresse.</li>
-<li><b>Pasteur</b> : soigne tes soldats et brise les chaînes.</li>
+<li><b>Docteur</b> (il enseigne la Parole) : soigne tes soldats et brise les chaînes.</li>
 <li><b>Évangéliste</b> : fait apparaître les alliés cachés (les cases « ? »), qui grossissent ton armée.</li>
 <li><b>Apôtre</b> : renverse les mensonges qui bloquent des cases.</li>
 <li><b>Chantre</b> (louange) : donne un bouclier et ralentit l'ennemi.</li></ul>
@@ -12977,13 +13060,13 @@ var NUIT = false;
 <h3>📖 Entre deux niveaux</h3><p>Un verset, un conseil et parfois une petite question sur l'histoire (+5 anges si tu réponds juste).</p>
 <h3>⏸ Pause</h3><p>Le bouton ⏸ (ou la touche P) met le jeu en pause. « Quitter le jeu » garde ta progression.</p>` },
     en: { t:'How to play', back:'Back', fight: `
-<h3>🎯 Goal</h3><p>Bring down the <b>fortress</b> holding the heart <b>before your army falls</b>. There are 7 fortresses: Greed, Fear, Pride, Anger, Shame, Idolatry and the Throne of the Accuser.</p>
+<h3>🎯 Goal</h3><p>Bring down the <b>fortress</b> holding the heart <b>before your army falls</b>. There are 8 fortresses: Greed, Fear, Pride, Anger, Shame, Idolatry, Resentment and the Throne of the Accuser.</p>
 <h3>👆 1. Link the servants</h3><p>Slide your finger over <b>3 or more matching servants</b> that touch (diagonals count). They go into your <b>reserve</b> at the bottom of the screen.</p>
 <p>A long chain leaves a special servant: 6 = <b>David</b>, 9 = <b>Elijah</b>, 12 = <b>Moses</b>.</p>
-<h3>✌️ 2. Up to 3 paths at once</h3><p>After your 1st path you have <b>5 seconds</b> to make a 2nd and a 3rd. With 3 paths you get the <b>TRIPLE PATH</b>: ×1.5 bonus.</p>
+<h3>✌️ 2. Up to 3 paths at once</h3><p>After your 1st path you have the time chosen at the start (<b>5, 10 or 20 seconds</b>, or <b>no limit</b>) to make a 2nd and a 3rd. Tap the “Go ▶” counter to launch them right away. With 3 paths you get the <b>TRIPLE PATH</b>: ×1.5 bonus.</p>
 <h3>⚔️ 3. Tap ATTACK</h3><p>Each kind of servant gives its own attack:</p><ul>
 <li><b>Prophet</b>: strikes the fortress.</li>
-<li><b>Pastor</b>: heals your soldiers and breaks chains.</li>
+<li><b>Teacher</b> (teaches the Word): heals your soldiers and breaks chains.</li>
 <li><b>Evangelist</b>: reveals hidden allies (the “?” squares), who join your army.</li>
 <li><b>Apostle</b>: overturns the lies blocking squares.</li>
 <li><b>Worship leader</b>: gives a shield and slows the enemy.</li></ul>
@@ -13009,13 +13092,13 @@ var NUIT = false;
 <h3>📖 Between levels</h3><p>A verse, some advice and sometimes a short question about the story (+5 angels for a right answer).</p>
 <h3>⏸ Pause</h3><p>The ⏸ button (or the P key) pauses the game. “Quit game” keeps your progress.</p>` },
     es: { t:'Cómo jugar', back:'Volver', fight: `
-<h3>🎯 El objetivo</h3><p>Derribar la <b>fortaleza</b> que tiene preso al corazón <b>antes de que caiga tu ejército</b>. Hay 7 fortalezas: la Avaricia, el Miedo, el Orgullo, la Ira, la Vergüenza, la Idolatría y el Trono del Acusador.</p>
+<h3>🎯 El objetivo</h3><p>Derribar la <b>fortaleza</b> que tiene preso al corazón <b>antes de que caiga tu ejército</b>. Hay 8 fortalezas: la Avaricia, el Miedo, el Orgullo, la Ira, la Vergüenza, la Idolatría, el Rencor y el Trono del Acusador.</p>
 <h3>👆 1. Une a los siervos</h3><p>Desliza el dedo sobre <b>3 o más siervos iguales</b> que se toquen (las diagonales cuentan). Van a tu <b>reserva</b>, abajo en la pantalla.</p>
 <p>Una cadena larga deja un siervo especial: 6 = <b>David</b>, 9 = <b>Elías</b>, 12 = <b>Moisés</b>.</p>
-<h3>✌️ 2. Hasta 3 caminos a la vez</h3><p>Después de tu 1.er camino tienes <b>5 segundos</b> para hacer un 2.º y un 3.º. Con 3 caminos logras el <b>TRIPLE CAMINO</b>: bonus ×1,5.</p>
+<h3>✌️ 2. Hasta 3 caminos a la vez</h3><p>Después de tu 1.er camino tienes el tiempo elegido al inicio (<b>5, 10 o 20 segundos</b>, o <b>sin límite</b>) para hacer un 2.º y un 3.º. Toca el contador «Lanzar ▶» para lanzarlos ya. Con 3 caminos logras el <b>TRIPLE CAMINO</b>: bonus ×1,5.</p>
 <h3>⚔️ 3. Toca ATACAR</h3><p>Cada clase de siervo da su ataque:</p><ul>
 <li><b>Profeta</b>: golpea la fortaleza.</li>
-<li><b>Pastor</b>: cura a tus soldados y rompe las cadenas.</li>
+<li><b>Maestro</b> (enseña la Palabra): cura a tus soldados y rompe las cadenas.</li>
 <li><b>Evangelista</b>: revela a los aliados escondidos (las casillas «?»), que se unen a tu ejército.</li>
 <li><b>Apóstol</b>: derriba las mentiras que bloquean casillas.</li>
 <li><b>Salmista</b> (alabanza): da un escudo y frena al enemigo.</li></ul>
@@ -13090,8 +13173,8 @@ const coeurStartStrategie = coeurStart; // l'ancien jeu de stratégie reste dans
 coeurStart = function () { M3.start(); };
 MODES[1][1] = 'Rassemble les serviteurs, attaque la forteresse';
 { const T39 = [['Rassemble les serviteurs, attaque la forteresse', 'Gather the servants, attack the fortress', 'Reúne a los siervos, ataca la fortaleza'],
-  ['Prophète', 'Prophet', 'Profeta'], ['Pasteur', 'Pastor', 'Pastor'], ['Évangéliste', 'Evangelist', 'Evangelista'], ['Apôtre', 'Apostle', 'Apóstol'], ['Chantre', 'Worship singer', 'Cantor'],
-  ['Attaque prophétique', 'Prophetic attack', 'Ataque profético'], ['Attaque pastorale', 'Pastoral attack', 'Ataque pastoral'], ['Annonce de l\'Évangile', 'Gospel proclamation', 'Anuncio del Evangelio'], ['Attaque apostolique', 'Apostolic attack', 'Ataque apostólico'], ['Louange', 'Praise', 'Alabanza'],
+  ['Prophète', 'Prophet', 'Profeta'], ['Docteur', 'Teacher', 'Maestro'], ['Évangéliste', 'Evangelist', 'Evangelista'], ['Apôtre', 'Apostle', 'Apóstol'], ['Chantre', 'Worship singer', 'Cantor'],
+  ['Attaque prophétique', 'Prophetic attack', 'Ataque profético'], ['Enseignement', 'Teaching', 'Enseñanza'], ['Annonce de l\'Évangile', 'Gospel proclamation', 'Anuncio del Evangelio'], ['Attaque apostolique', 'Apostolic attack', 'Ataque apostólico'], ['Louange', 'Praise', 'Alabanza'],
   ['Frappe fort la forteresse', 'Hits the fortress hard', 'Golpea fuerte la fortaleza'], ['Guérit : rend des soldats', 'Heals: brings soldiers back', 'Sana: devuelve soldados'], ['Libère les alliés cachés', 'Frees hidden allies', 'Libera aliados ocultos'], ['Renverse mensonges et murs', 'Topples lies and walls', 'Derriba mentiras y muros'], ['Bouclier, ralentit l\'ennemi', 'Shield, slows the enemy', 'Escudo, frena al enemigo'],
   ['Forteresse de l\'Avidité', 'Fortress of Greed', 'Fortaleza de la Avaricia'], ['Forteresse de la Peur', 'Fortress of Fear', 'Fortaleza del Miedo'], ['Forteresse de l\'Orgueil', 'Fortress of Pride', 'Fortaleza del Orgullo'],
   ['Flèches enflammées', 'Flaming arrows', 'Flechas encendidas'], ['Mensonges', 'Lies', 'Mentiras'], ['Chaînes', 'Chains', 'Cadenas'], ['Accusation', 'Accusation', 'Acusación'], ['Rempart', 'Rampart', 'Muralla'],
@@ -13101,7 +13184,10 @@ MODES[1][1] = 'Rassemble les serviteurs, attaque la forteresse';
   ['soldats guéris', 'soldiers healed', 'soldados sanados'], ['Bouclier de louange !', 'Shield of praise!', '¡Escudo de alabanza!'], ['unie', 'united', 'unido'], ['Niveau', 'Level', 'Nivel'], ['Menu', 'Menu', 'Menú'], ['Pause', 'Pause', 'Pausa'], ['Le Monde du Cœur', 'The World of the Heart', 'El Mundo del Corazón'],
   ['Aligne 3 pareils (diagonale aussi), puis ATTAQUE !', 'Match 3 (diagonals too), then ATTACK!', '¡Alinea 3 (también en diagonal) y ATACA!'], ['Rassemble d\'abord des serviteurs !', 'Gather some servants first!', '¡Primero reúne siervos!'],
   ['Pensée renversée', 'Thought overthrown', 'Pensamiento derribado'], ['Démon chassé !', 'Demon cast out!', '¡Demonio expulsado!'], ['Mélange !', 'Shuffle!', '¡Mezcla!'], ['+1 allié', '+1 ally', '+1 aliado'],
-  ['Parole de vie', 'Word of life', 'Palabra de vida'], ['Touche pour continuer', 'Tap to continue', 'Toca para continuar'],
+  ['Parole de vie', 'Word of life', 'Palabra de vida'], ['Forteresse de la Rancune', 'Fortress of Resentment', 'Fortaleza del Rencor'], ['Les chaînes de la rancune vont par deux', 'The chains of resentment come in pairs', 'Las cadenas del rencor van de dos en dos'],
+  ['Brises-en une (Docteur 📜 ou chemin à côté) : sa jumelle tombe aussi', 'Break one (Teacher 📜 or a path next to it): its twin falls too', 'Rompe una (Maestro 📜 o un camino al lado): su gemela cae también'], ['Pardon : 2 cœurs libérés', 'Forgiveness: 2 hearts set free', 'Perdón: 2 corazones libres'], ['La rancune répare la forteresse', 'Resentment repairs the fortress', 'El rencor repara la fortaleza'], ['Temps pour tes chemins', 'Time for your paths', 'Tiempo para tus caminos'], ['Après ton 1er chemin, combien de temps', 'After your 1st path, how much time', 'Tras tu 1.er camino, ¿cuánto tiempo'], ['pour tracer le 2e et le 3e ?', 'to draw the 2nd and 3rd?', 'para trazar el 2.º y el 3.º?'],
+  ['Sans limite', 'No limit', 'Sin límite'], ['Rapide', 'Fast', 'Rápido'], ['Normal', 'Normal', 'Normal'], ['Tranquille', 'Relaxed', 'Tranquilo'], ['Tu lances toi-même', 'You launch them', 'Tú los lanzas'], ['Touche ton choix', 'Tap your choice', 'Toca tu elección'], ['Lancer', 'Go', 'Lanzar'],
+  ['Pendant la partie, touche « Lancer ▶ » pour partir tout de suite', 'During the game, tap “Go ▶” to launch at once', 'Durante la partida, toca «Lanzar ▶» para lanzar ya'], ['Touche pour continuer', 'Tap to continue', 'Toca para continuar'],
   ['La forteresse est tombée !', 'The fortress has fallen!', '¡La fortaleza ha caído!'], ['Ton armée est tombée…', 'Your army has fallen…', 'Tu ejército ha caído…'], ['Niveau suivant', 'Next level', 'Siguiente nivel'], ['Revenir au menu', 'Back to menu', 'Volver al menú'], ['Réessayer', 'Try again', 'Reintentar'],
   ['Alliés libérés', 'Allies freed', 'Aliados liberados'], ['Attaques', 'Attacks', 'Ataques'], ['Forteresse', 'Fortress', 'Fortaleza'], ['Attaque plus souvent : l\'ennemi n\'attend pas !', 'Attack more often: the enemy won\'t wait!', '¡Ataca más a menudo: el enemigo no espera!'],
   ['Tu ne vaux rien', 'You are worthless', 'No vales nada'], ['Garde tout', 'Keep it all', 'Guárdalo todo'], ['Personne ne t\'aime', 'Nobody loves you', 'Nadie te ama'], ['Tu es seul', 'You are alone', 'Estás solo'], ['C\'est trop tard', 'It\'s too late', 'Es demasiado tarde'], ['J\'ai peur', 'I\'m afraid', 'Tengo miedo'], ['Tu as échoué', 'You failed', 'Fracasaste'], ['Dieu t\'a oublié', 'God forgot you', 'Dios te olvidó'],
@@ -13112,7 +13198,7 @@ MODES[1][1] = 'Rassemble les serviteurs, attaque la forteresse';
   ['ramène toute une sorte dans tes réserves', 'brings a whole kind into your reserves', 'trae toda una clase a tus reservas'], ['la foudre frappe la forteresse', 'lightning strikes the fortress', 'el rayo golpea la fortaleza'], ['toute l\'armée guérie + 2 boucliers', 'whole army healed + 2 shields', 'todo el ejército sanado + 2 escudos'],
   ['chaînes brisées, 6 alliés libérés', 'chains broken, 6 allies freed', 'cadenas rotas, 6 aliados liberados'], ['frappe très fort, nettoie le plateau, guérit tout', 'strikes hard, clears the board, heals all', 'golpea fuerte, limpia el tablero, sana todo'],
   ['se charge avec tous les serviteurs', 'charged by every servant', 'se carga con todos los siervos'], ['se charge avec les', 'charged by', 'se carga con los'],
-  ['Prophètes', 'Prophets', 'Profetas'], ['Pasteurs', 'Pastors', 'Pastores'], ['Évangélistes', 'Evangelists', 'Evangelistas'], ['Apôtres', 'Apostles', 'Apóstoles'], ['Chantres', 'Worship singers', 'Cantores'],
+  ['Prophètes', 'Prophets', 'Profetas'], ['Docteurs', 'Teachers', 'Maestros'], ['Évangélistes', 'Evangelists', 'Evangelistas'], ['Apôtres', 'Apostles', 'Apóstoles'], ['Chantres', 'Worship singers', 'Cantores'],
   ['Héraut', 'Herald', 'Heraldo'], ['Oint', 'Anointed', 'Ungido'], ['Colombe', 'Dove', 'Paloma'], ['toute la ligne !', 'the whole row!', '¡toda la fila!'], ['explosion !', 'explosion!', '¡explosión!'], ['tous les', 'all the', 'todos los'],
   ['encore', 'still', 'faltan'], ['Relie pour rassembler', 'Link to gather', 'Une para reunir'],
   ['Percée', 'Breakthrough', 'Avance'], ['Restauration', 'Restoration', 'Restauración'], ['Mission', 'Mission', 'Misión'], ['Trompettes', 'Trumpets', 'Trompetas'], ['Pentecôte !', 'Pentecost!', '¡Pentecostés!'],
@@ -13128,6 +13214,85 @@ MODES[1][1] = 'Rassemble les serviteurs, attaque la forteresse';
   ['ATTAQUE UNIE !', 'UNITED ATTACK!', '¡ATAQUE UNIDO!'], ['🌙  Mode nuit', '🌙  Night mode', '🌙  Modo noche'], ['☀️  Mode jour', '☀️  Day mode', '☀️  Modo día'], ['ATTAQUE !', 'ATTACK!', '¡ATAQUE!'],
   ['Tourne ton téléphone à la verticale pour ce mode', 'Turn your phone upright for this mode', 'Pon el teléfono en vertical para este modo']];
   for (const [fr, en, es] of T39) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
+
+// ================== Lot 19 : Esther au palais (choisi le 8 déc. 2026, proposition n° 6) ==================
+// Traverser le palais sans être vu : les gardes regardent vers toi un moment, puis détournent les yeux. Cache-toi derrière les rideaux.
+// Si un garde te voit, tu repars du dernier rideau (pas de vie perdue). Au bout, le roi tend son sceptre d'or (Est 5:2).
+LEVELS.push({ name:'Esther au palais', sub:'Traverse le palais sans être vu, jusqu\'au roi !', kind:'dem', foes:['Orgueil', 'Haine', 'Mensonge', 'Peur', 'Méchanceté'], strong:true, theme:'palais', song:'city', dark:0, x17:'esther' });
+{ const i = LEVELS.length - 1, row = Math.floor(i / 8), k = i % 8; MAPPTS.push([row % 2 ? 715 - k * 90 : 85 + k * 90, 92 + row * 47 + Math.sin(k * 1.3) * 6]); }
+THEMES.palais = Object.assign({}, THEMES.jerusalem, { amb:'dust', sky:['#3a1a4a', '#f3c88a'], far:'#8a6a8a', mid:'#b08a6a', near:'#a07a58', top:'#d8c08a', top2:'#f3e2b0', dirt:'#8a6a48', dirt2:'#5a4430', plat:['#e8d6a8', '#fff0c8', '#a8946a'], sun:'#ffe6b0', birds:false, deco:['jar', 'arch', 'jar'] });
+Object.assign(GIANT17, { esther:{ name:'Haman', look:'Orgueil', taunt:['Je suis Haman !', 'Tout le monde doit se prosterner devant moi !', 'Ton peuple va disparaître !'] } });
+STORIES.push(FES("Le méchant Haman veut faire disparaître le peuple de Dieu. La reine Esther doit aller voir le roi sans y être invitée… Elle a jeûné et prié : traverse le palais avec elle !",
+  'Wicked Haman wants to destroy God\'s people. Queen Esther must go to the king without being invited… She has fasted and prayed: cross the palace with her!',
+  'El malvado Amán quiere destruir al pueblo de Dios. La reina Ester debe ir a ver al rey sin ser invitada… Ha ayunado y orado: ¡cruza el palacio con ella!'));
+VERSES.splice(LEVELS.length - 1, 0, ['Est', '4:14', FES("Qui sait si ce n'est pas pour un temps comme celui-ci que tu es parvenue à la royauté ?",
+  'Who knoweth whether thou art come to the kingdom for such a time as this?', '¿Y quién sabe si para esta hora has llegado al reino?')]);
+if (!loadJ('sj-v20', false)) { versesGot = versesGot.map(i => i === LEVELS.length - 1 ? LEVELS.length : i); saveJ('sj-verses', versesGot); saveJ('sj-v20', true); } // le verset de la vue de haut reste le dernier
+Object.assign(BOOKS, { Est:['Esther', 'Esther', 'Ester', 'Ester', 'Ester', 'Esitele', 'Esta', 'أستير'] });
+QZ.push([FES("Qu'a fait le roi quand Esther est venue ?|Il a tendu son sceptre d'or|Il l'a chassée|Il s'est endormi", 'What did the king do when Esther came?|He held out his golden sceptre|He sent her away|He fell asleep', '¿Qué hizo el rey cuando vino Ester?|Le extendió su cetro de oro|La echó|Se durmió'),
+  FES("Qu'ont fait Esther et son peuple avant qu'elle aille voir le roi ?|Ils ont jeûné et prié|Ils ont fait la fête|Ils se sont cachés", 'What did Esther and her people do before she went to the king?|They fasted and prayed|They had a party|They hid', '¿Qué hicieron Ester y su pueblo antes de que fuera a ver al rey?|Ayunaron y oraron|Hicieron fiesta|Se escondieron')]);
+LVL_ADVICE.push(FES("Comme Esther, ose parler pour ceux qui ne peuvent pas se défendre : Dieu t'a placé là où tu es pour une raison.",
+  'Like Esther, dare to speak up for those who cannot defend themselves: God has placed you where you are for a reason.',
+  'Como Ester, atrévete a hablar por los que no pueden defenderse: Dios te ha puesto donde estás por una razón.'));
+for (const [fr, en, es] of [['Esther au palais', 'Esther at the palace', 'Ester en el palacio'], ['Traverse le palais sans être vu, jusqu\'au roi !', 'Cross the palace without being seen, all the way to the king!', '¡Cruza el palacio sin que te vean, hasta el rey!'],
+  ['Un garde t\'a vu ! Retour au rideau.', 'A guard saw you! Back to the curtain.', '¡Un guardia te vio! Vuelve a la cortina.'], ['Caché', 'Hidden', 'Escondido'], ['Vu par les gardes', 'Seen by guards', 'Visto por los guardias'],
+  ['Cache-toi derrière les rideaux quand le garde regarde vers toi !', 'Hide behind the curtains when the guard looks your way!', '¡Escóndete tras las cortinas cuando el guardia mire hacia ti!'],
+  ['Le roi tend son sceptre d\'or ! (Est 5:2)', 'The king holds out his golden sceptre! (Esth 5:2)', '¡El rey extiende su cetro de oro! (Est 5:2)'], ['Sans être vu', 'Never seen', 'Sin que te vean'],
+  ['Je suis Haman !', 'I am Haman!', '¡Soy Amán!'], ['Tout le monde doit se prosterner devant moi !', 'Everyone must bow down to me!', '¡Todos deben inclinarse ante mí!'], ['Ton peuple va disparaître !', 'Your people will disappear!', '¡Tu pueblo va a desaparecer!']])
+  for (const [l, v] of [['en', en], ['es', es]]) { TR[l].set(fr, v); TRU[l].set(fr.toUpperCase(), v.toUpperCase()); }
+trCache.clear();
+const GUARD19 = { skin:'#b07a50', hair:'#1e140c', top:'#8a1428', robe:'#c9a227', belt:'#4a2e14', legs:'#b07a50', shoe:'#3a2410', hairStyle:'short', beard:'short' };
+const ON19 = 210, OFF19 = 180, WARN19 = 55; // le garde regarde vers toi 3,5 s, puis détourne les yeux 3 s (avec « ! » juste avant qu'il se retourne)
+function lot19Build(n) {
+  if (!x17 || x17.k !== 'esther') return; const D = x17, G = grounds17(500, arenaX - 40).filter(b => b.w >= 260);
+  D.guards = []; D.curt = []; D.caught = 0; D.cp = START_X; D.king = false;
+  const st = G.length / 4; for (let i = 0; i < 4 && G.length; i++) { const b = G[Math.min(G.length - 1, Math.floor(i * st + st / 2))]; if (D.guards.some(q => q.b === b)) continue;
+    const gx = b.x + b.w * .72, cxp = b.x + b.w * .2; D.guards.push({ b, x:gx, y:b.y, t:(i * 97) % (ON19 + OFF19), seen:0 }); D.curt.push({ x:cxp, w:72, y:b.y }); }
+  for (const g of D.guards) foes = foes.filter(f => f.giant || f.boss || Math.abs(f.x + f.w / 2 - g.x) > 140); // pas d'ennemi collé à un garde
+}
+const look19 = g => (g.t % (ON19 + OFF19)) < ON19; // le garde regarde vers la gauche (vers le héros qui arrive)
+function lot19Update() {
+  const K = k17(); if (K !== 'esther' || !p) return; const D = x17, hx = p.x + p.w / 2, feet = p.y + p.h;
+  if (!D.told.hide && levelT > 60) { D.told.hide = true; say(hx, p.y - 50, tr('Cache-toi derrière les rideaux quand le garde regarde vers toi !'), '#ffe27a', true); }
+  D.hid = D.curt.some(c => hx > c.x - c.w / 2 && hx < c.x + c.w / 2 && Math.abs(feet - c.y) < 16 && !p.air);
+  for (const c of D.curt) if (hx > c.x - c.w / 2 && hx < c.x + c.w / 2 && c.x > D.cp) D.cp = c.x;
+  for (const g of D.guards) { g.t++; if (g.seen) g.seen--;
+    if (look19(g) && !D.hid && !D.flee && hx < g.x - 10 && hx > g.x - 230 && Math.abs(feet - g.y) < 70) { // vu !
+      g.seen = 60; D.caught++; sfx('hurt'); flash = Math.max(flash, .35); say(hx, p.y - 50, tr('Un garde t\'a vu ! Retour au rideau.'), '#ff9a8a', true);
+      p.x = D.cp - p.w / 2; p.y = surf17(D.cp) - p.h; p.vx = 0; p.vy = 0; D.flee = 20; } }
+  if (D.flee) D.flee--;
+  if (!D.king && gate && hx > gate.x - 240) { D.king = true; const bonus = D.caught ? 0 : 300; score += 500 + bonus; sfx('win'); flash = .3;
+    bigSay(tr('Le roi tend son sceptre d\'or ! (Est 5:2)'), '+' + (500 + bonus) + (bonus ? ' · ' + tr('Sans être vu') : '')); for (let i = 0; i < 4 && angels.length < MAX_ANGELS; i++) angels.push({ x:hx, y:p.y }); }
+}
+function lot19Back(over) { // colonnes, tentures et tapis rouge du palais de Suse (en 3D : seulement rideaux et trône, par-dessus le monde)
+  if (k17() !== 'esther') return; const D = x17;
+  if (!over) for (let x = Math.floor((cam * .8) / 230) * 230 - 230; x < cam * .8 + 1100; x += 230) { const X = x - cam * .8; if (X < -60 || X > 860) continue;
+    ctx.fillStyle = LG(X, 0, X + 30, 0, [[0, '#f3ead6'], [.5, '#fffaf0'], [1, '#d8ccb0']]); ctx.fillRect(X, 60, 30, FLOOR - 60); ctx.fillStyle = '#c9a227'; ctx.fillRect(X - 7, 50, 44, 12); ctx.fillRect(X - 7, FLOOR - 14, 44, 14);
+    ctx.fillStyle = 'rgba(120,20,60,.35)'; ctx.beginPath(); ctx.moveTo(X + 30, 64); ctx.quadraticCurveTo(X + 115, 120, X + 200, 64); ctx.lineTo(X + 200, 76); ctx.quadraticCurveTo(X + 115, 134, X + 30, 76); ctx.fill(); }
+  if (over) ctx.globalAlpha = .78; for (const c of D.curt) { const X = c.x - cam; if (X < -80 || X > 880) continue; const top = c.y - 120;
+    ctx.fillStyle = '#c9a227'; ctx.fillRect(X - c.w / 2 - 6, top - 6, c.w + 12, 6);
+    for (let i = 0; i < 6; i++) { const x0 = X - c.w / 2 + i * c.w / 6; ctx.fillStyle = i % 2 ? '#7a1440' : '#9a1e52'; ctx.beginPath(); ctx.moveTo(x0, top); ctx.lineTo(x0 + c.w / 6, top); ctx.quadraticCurveTo(x0 + c.w / 12 + Math.sin(Date.now() / 700 + i) * 2, c.y - 40, x0 + c.w / 6 + 2, c.y); ctx.lineTo(x0 - 2, c.y); ctx.fill(); } } ctx.globalAlpha = 1;
+  if (gate) { const X = gate.x - 150 - cam; if (X > -200 && X < 1000) { // le trône et le roi
+    ctx.fillStyle = '#a8182a'; ctx.fillRect(X - 220, FLOOR - 4, 300, 6); ctx.fillStyle = '#c9a227'; rrPath(ctx, X - 26, FLOOR - 110, 52, 110, 8); ctx.fill(); ctx.fillStyle = '#7a1028'; rrPath(ctx, X - 18, FLOOR - 98, 36, 60, 6); ctx.fill();
+    person18({ skin:'#c08a5e', hair:'#2a1a10', top:'#5a1a6a', robe:'#7a2a8a', belt:'#c9a227', legs:'#c08a5e', shoe:'#3a2410', hairStyle:'short', beard:'long' }, X, FLOOR - 12, -1, .95, 0);
+    ctx.font = '20px serif'; ctx.textAlign = 'center'; ctx.fillText('👑', X, FLOOR - 86); const k = D.king ? 1 : .3; ctx.strokeStyle = 'rgba(255,214,90,' + k + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X - 10, FLOOR - 50); ctx.lineTo(X - 10 - (D.king ? 46 : 14), FLOOR - 50 - (D.king ? 10 : 30)); ctx.stroke(); } }
+}
+function lot19Draw() { // les gardes et ce qu'ils voient
+  if (k17() !== 'esther') return; const D = x17;
+  for (const g of D.guards) { const X = g.x - cam; if (X < -260 || X > 880) continue; const on = look19(g), left = (ON19 + OFF19) - (g.t % (ON19 + OFF19)), warn = !on && left < WARN19;
+    if (on) { ctx.save(); const gr = ctx.createLinearGradient(X, 0, X - 230, 0); gr.addColorStop(0, g.seen ? 'rgba(255,80,80,.5)' : 'rgba(255,236,150,.42)'); gr.addColorStop(1, 'rgba(255,236,150,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(X - 6, g.y - 52); ctx.lineTo(X - 230, g.y - 96); ctx.lineTo(X - 230, g.y + 2); ctx.lineTo(X - 6, g.y - 40); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    person18(GUARD19, X, g.y, on ? -1 : 1, .9, 0); ctx.strokeStyle = '#5a3a1a'; ctx.lineWidth = 2.5; const sx = X + (on ? 14 : -14); ctx.beginPath(); ctx.moveTo(sx, g.y - 4); ctx.lineTo(sx, g.y - 78); ctx.stroke(); ctx.fillStyle = '#d8d8e0'; ctx.beginPath(); ctx.moveTo(sx - 4, g.y - 78); ctx.lineTo(sx + 4, g.y - 78); ctx.lineTo(sx, g.y - 90); ctx.fill();
+    if (warn && Math.floor(Date.now() / 150) % 2) { ctx.fillStyle = '#ffd84a'; ctx.font = 'bold 24px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', X, g.y - 92); } else if (!on) { ctx.font = '15px serif'; ctx.textAlign = 'center'; ctx.fillText('💤', X + 8, g.y - 88); } }
+}
+function lot19Over() { if (k17() !== 'esther' || !p || !x17.hid) return; const X = p.x + p.w / 2 - cam; ctx.fillStyle = 'rgba(20,10,30,.7)'; rrPath(ctx, X - 34, p.y - 78, 68, 20, 10); ctx.fill(); ctx.fillStyle = '#e8d8ff'; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🫥 ' + tr('Caché'), X, p.y - 63.5); }
+function lot19Hud() { if (k17() !== 'esther' || state !== 'play') return; const s = '👑 ' + tr('Vu par les gardes') + ' : ' + x17.caught; ctx.font = 'bold 14px Trebuchet MS, sans-serif'; const w = ctx.measureText(s).width + 24; ctx.fillStyle = 'rgba(20,12,30,.6)'; rrPath(ctx, 790 - w, 92, w, 26, 8); ctx.fill(); ctx.textAlign = 'right'; ctx.fillStyle = '#fff3c0'; ctx.fillText(s, 778, 110); ctx.textAlign = 'center'; }
+{ const f0 = lot17Build; lot17Build = function (n) { f0(n); lot19Build(n); }; }
+{ const f0 = lot17Update; lot17Update = function () { f0(); lot19Update(); }; }
+{ const f0 = lot17Back; lot17Back = function () { f0(); lot19Back(); }; }
+{ const f0 = lot17Draw; lot17Draw = function () { f0(); lot19Draw(); }; }
+{ const f0 = lot17Over; lot17Over = function () { f0(); lot19Over(); }; }
+{ const f0 = lot17Hud; lot17Hud = function () { f0(); lot19Hud(); }; }
+{ const r0 = g3Residual2D; g3Residual2D = function (K) { r0(K); if (K === 'esther') { lot19Back(true); lot19Draw(); } }; } // le monde en 3D : on dessine par-dessus
 
 buildLevel(0); placePlayer(); loop();
 </script>
