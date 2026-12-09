@@ -2457,7 +2457,7 @@ const GIANTS = [
   { name:'La Peur', look:'Colère' }, { name:'Le Chaos', look:'Rébellion' }, { name:"L'Angoisse", look:'Hypocrisie' }, { name:'Le Désespoir', look:'Tristesse' },
   { name:"L'Orgueil", look:'Colère' }, { name:'La Honte', look:'Tristesse' }, { name:'Le Doute', look:'Bêtise' }, { name:'La Convoitise', look:'Cupidité' }
 ];
-const wordSize = big => (big ? 21 : 19) + boost * 3; // les paroles grossissent avec le courage
+const wordSize = big => Math.round((big ? 20 : 18) + boost * 1.4); // les paroles grossissent avec le courage
 function wordWidth(t, fs) { ctx.font = 'bold ' + fs + 'px Trebuchet MS, sans-serif'; return ctx.measureText(t).width + 24; }
 function updateWords() {
   const bNow = !!(keys.b || keys.B);
@@ -2476,7 +2476,7 @@ function updateWords() {
       if (!q.angel) { q.life = 0; break; }
     }
     if (q.life <= 0) continue;
-    for (const f of foes) if (!f.dead && f.hurt <= 0 && !f.calm && hit(q, f)) { if (f.lion) { calmLion(f); q.life = 0; break; } damageFoe(f, q.dmg || 1); spawnFire(q.x + q.w / 2, q.y + 18, 16, true); q.life = 0; break; }
+    for (const f of foes) if (!f.dead && !f.calm && hit(q, f)) { if (f.lion) { calmLion(f); q.life = 0; break; } if (f.hurt > 0) { f.pend = Math.min((f.pend || 0) + (q.dmg || 1), 3); spawnFire(q.x + q.w / 2, q.y + 18, 5, true); q.life = 0; break; } damageFoe(f, q.dmg || 1); spawnFire(q.x + q.w / 2, q.y + 18, 16, true); q.life = 0; break; }
   }
   words = words.filter(q => q.life > 0 && Math.abs(q.x - p.x) < 900);
 }
@@ -2484,7 +2484,7 @@ function drawWords() {
   for (const q of words) {
     const X = q.x - cam, cx = X + q.w / 2, cy = q.y + q.h / 2, big = !!q.angel, fs = q.fs || (big ? 21 : 19);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, q.w * .7); g.addColorStop(0, 'rgba(255,235,150,.5)'); g.addColorStop(1, 'rgba(255,235,150,0)');
+    const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, q.w * .7); g.addColorStop(0, 'rgba(255,235,150,' + (.4 * (window.GLK || 1)).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,235,150,0)');
     ctx.fillStyle = g; ctx.fillRect(cx - q.w, cy - q.w, q.w * 2, q.w * 2); ctx.restore();
     if (big) { const f = Math.sin(Date.now() / 80) * 3; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(X - 6, cy - 2 - f, 10, 5, -.5, 0, 7); ctx.ellipse(X + q.w + 6, cy - 2 - f, 10, 5, .5, 0, 7); ctx.fill(); }
     rect(q.x - 2, q.y - 2, q.w + 4, q.h + 4, '#c9a227'); rect(q.x, q.y, q.w, q.h, q.gold ? '#fff0b0' : '#fffbe8'); rect(q.x, q.y, q.w, 3, '#ffffff');
@@ -2925,7 +2925,7 @@ function drawBigMsg() {
 function startStorm() {
   if (storm > 0) return;
   if (!rains) { say(p.x + p.w / 2, p.y - 30, 'Il faut 100 anges pour une pluie de foudre', '#e8e8ff'); return; }
-  rains--; storm = 170; flash = 1; shake = 9; lies = []; sfx('thunder'); sfx('bless');
+  rains--; storm = 170; flash = .6; shake = 9; lies = []; sfx('thunder'); sfx('bless');
   say(p.x + p.w / 2, p.y - 60, 'Pluie de foudre et de feu !', '#ffe27a', true);
 }
 function updateStorm() {
@@ -2939,12 +2939,12 @@ function updateStorm() {
       const all = foes.filter(f => !f.dead && !f.calm && f.x + f.w > cam && f.x < cam + 800), shield = horde.pool > 0 || foes.some(f => f.horde && !f.dead), vis = all.some(f => !f.boss) || shield ? all.filter(f => !f.boss) : all; // tant que la horde tient, elle protège le géant
       const f = vis.length ? vis[Math.floor(rnd() * vis.length)] : null, x = f ? f.x + f.w / 2 : cam + 60 + rnd() * 680;
       const y1 = f ? f.y + f.h * .4 : groundBelow(x, 0);
-      bolts.push({ x, y1, life:14, seed:rnd() * 1000 }); flash = Math.max(flash, .7); shake = Math.max(shake, 5);
+      bolts.push({ x, y1, life:14, seed:rnd() * 1000 }); flash = Math.max(flash, .22); shake = Math.max(shake, 3.5);
       if (storm % 27 === 0) sfx('thunder');
-      spawnFire(x, Math.min(y1 + 10, 400), 24, !!(f && f.kind === 'mal'));
+      spawnFire(x, Math.min(y1 + 10, 400), 12, !!(f && f.kind === 'mal'));
       if (f) { if (f.lion) calmLion(f); else { f.hurt = 0; damageFoe(f, 2); } }
     }
-    if (state !== 'tdplay') for (let i = 0; i < 2; i++) drops.push({ x:cam - 60 + rnd() * 920, y:-20 - rnd() * 40, vx:-1.2, vy:6 + rnd() * 3 });
+    if (state !== 'tdplay') for (let i = 0; i < (storm % 2 ? 2 : 1); i++) drops.push({ x:cam - 60 + rnd() * 920, y:-20 - rnd() * 40, vx:-1.2, vy:6 + rnd() * 3 });
   }
   for (const b of bolts) b.life--;
   bolts = bolts.filter(b => b.life > 0);
@@ -3052,12 +3052,14 @@ function update() {
   for (const b of blocks) if (hit(p, b)) { p.x = p.x + p.w / 2 < b.x + b.w / 2 ? b.x - p.w : b.x + b.w; p.vx = 0; }
   const prevBottom = p.y + p.h;
   p.y += p.vy; p.air = true; p.on = null;
-  for (const b of blocks) if (hit(p, b)) { if (p.vy > 0) { p.y = b.y - p.h; p.vy = 0; p.air = false; } else if (p.vy < 0) { p.y = b.y + b.h; p.vy = 0; } }
+  let sup = null; for (const b of blocks) if (hit(p, b)) { if (p.vy > 0) { p.y = b.y - p.h; p.vy = 0; p.air = false; (sup || (sup = [])).push(b); } else if (p.vy < 0) { p.y = b.y + b.h; p.vy = 0; } }
+  if (sup && !sup.some(b => p.x + p.w - 11 > b.x && p.x + 11 < b.x + b.w)) { const b = sup[0], dir = p.x + p.w / 2 < b.x + b.w / 2 ? -1 : 1; if (!(Math.sign(p.vx) === -dir && Math.abs(p.vx) > .5)) p.x += dir * 2.4; } // finitions 9 déc. 2026 : plus de héros qui tient debout sur le vide
   for (const q of plats) if (q.kind === 'seabed') { // la mer Rouge s'ouvre quand on approche
     const near = p.x + p.w > q.x - 170 && p.x < q.x + q.w + 170, o0 = q.open; q.open += ((near ? 1 : 0) - q.open) * .035;
     if (o0 < .3 && q.open >= .3) { sfx('thunder'); say(q.x + q.w / 2, 230, "La mer s'ouvre !", '#bfe6ff', true); }
   }
   if (p.vy >= 0) for (const q of plats) if ((q.kind !== 'seabed' || q.open > .85) && p.x + p.w > q.x && p.x < q.x + q.w && prevBottom <= q.y + 1 && p.y + p.h >= q.y) { p.y = q.y - p.h; p.vy = 0; p.air = false; p.on = q; }
+  if (p.on && !sup && !(p.x + p.w - 11 > p.on.x && p.x + 11 < p.on.x + p.on.w)) { const q = p.on, dir = p.x + p.w / 2 < q.x + q.w / 2 ? -1 : 1; if (!(Math.sign(p.vx) === -dir && Math.abs(p.vx) > .5)) p.x += dir * 2.4; }
   p.onWater = false;
   if (L.walkWater && !p.sinking && p.vy >= 0 && p.y + p.h >= 352 && prevBottom <= 360) { // marcher sur les eaux
     p.y = 352 - p.h; p.vy = 0; p.air = false; p.onWater = true;
@@ -3123,7 +3125,7 @@ function update() {
   }
   for (const f of foes) {
     if (f.dead) continue;
-    if (f.hurt > 0) f.hurt--;
+    if (f.hurt > 0) f.hurt--; else if (f.pend) { const d = f.pend; f.pend = 0; damageFoe(f, d); if (f.dead) continue; }
     if (f.horde && horde.on && !f.lion) { // la horde fonce sur le héros, en masse
       if ((levelT + f.ph) % 30 === 0) f.d = p.x + p.w / 2 < f.x + f.w / 2 ? -1 : 1;
       f.x += f.d * f.spd; f.x = Math.max(f.min, Math.min(f.max - f.w, f.x));
@@ -4335,8 +4337,8 @@ function angelSpr(G, part, f) {
 }
 function drawAngel(a, i) { // trois images déjà prêtes au lieu d'une douzaine de dégradés
   const x = a.x - cam - 34, y = a.y + 2 - 34, G = !!a.gold, ph = ((Date.now() + (i || 0) * 170) / 85 / (Math.PI * 2)) % 1, f = Math.floor(ph * ANG_F) % ANG_F;
-  const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(angelSpr(G, 'gh', 0), x, y, 68, 68);
-  ctx.globalCompositeOperation = op; ctx.drawImage(angelSpr(G, 'body', f), x, y, 68, 68);
+  const op = ctx.globalCompositeOperation, ga = ctx.globalAlpha; ctx.globalCompositeOperation = 'lighter'; if (angels.length > 24) ctx.globalAlpha = ga * (angels.length > 80 ? .55 : .72); ctx.drawImage(angelSpr(G, 'gh', 0), x, y, 68, 68);
+  ctx.globalCompositeOperation = op; ctx.globalAlpha = ga; ctx.drawImage(angelSpr(G, 'body', f), x, y, 68, 68);
 }
 
 // ---------- Décors du fond : ciel peint, nuages, montagnes dans la brume ----------
@@ -13293,6 +13295,43 @@ function lot19Hud() { if (k17() !== 'esther' || state !== 'play') return; const 
 { const f0 = lot17Over; lot17Over = function () { f0(); lot19Over(); }; }
 { const f0 = lot17Hud; lot17Hud = function () { f0(); lot19Hud(); }; }
 { const r0 = g3Residual2D; g3Residual2D = function (K) { r0(K); if (K === 'esther') { lot19Back(true); lot19Draw(); } }; } // le monde en 3D : on dessine par-dessus
+
+// ================== Lot 40 : finitions « premium » — décor cohérent, sons plus doux, attaques plus lisibles (9 déc. 2026) ==================
+// 1) les animaux et les passants ne naissent plus dans un mur, un rocher ou une maison : on vérifie qu'il y a de la place au-dessus du sol
+groundAt = function (x) { let best = null;
+  for (const b of blocks) { if (b.rock || !(x > b.x + 8 && x < b.x + b.w - 8) || Math.abs(b.y - FLOOR) >= 90) continue;
+    const box = { x:x - 15, y:b.y - 50, w:30, h:49 }; if (blocks.some(o => o !== b && hit(box, o))) continue;
+    if (!best || b.y < best.y) best = b; }
+  return best; };
+// 2) après la construction d'un niveau : pierres et ennemis sortis des murs
+function free40(bx) { return !blocks.some(o => hit(bx, o)); }
+function tidy40() {
+  for (const k of coins) { if (k.got) continue; const b = blocks.find(o => !o.secret && hit({ x:k.x - 7, y:k.y - 7, w:14, h:14 }, o)); if (!b) continue;
+    let y = b.y - 24; while (y > 40 && !free40({ x:k.x - 7, y:y - 7, w:14, h:14 })) y -= 20; if (y > 40) { k.y = y; continue; }
+    for (const nx of [b.x - 22, b.x + b.w + 22]) if (free40({ x:nx - 7, y:k.y - 7, w:14, h:14 })) { k.x = nx; break; } }
+  // les animaux et passants nés avant que les maisons et murailles soient posées : on les déplace sur un sol libre, sinon on les retire
+  const stuck = (x, y, h) => blocks.some(o => hit({ x:x - 14, y:y - h, w:28, h:h - 1 }, o));
+  const move = (o, h) => { for (let d = 40; d <= 600; d += 40) for (const s of [1, -1]) { const nx = o.x + s * d, g = groundAt(nx); if (g && !stuck(nx, g.y, h)) { o.x = nx; o.y = g.y; if ('gy' in o) o.gy = g.y; if ('x0' in o) o.x0 = nx; return true; } } return false; };
+  critters = critters.filter(c => c.k === 'bird' ? !stuck(c.x, c.y, 12) || move(c, 12) : !stuck(c.x, c.y, 26) || move(c, 26));
+  if (typeof passers !== 'undefined') passers = passers.filter(P => !stuck(P.x, P.y, 50) || move(P, 50));
+  for (const f of foes) { if (f.boss || f.dead) continue; const bb = () => ({ x:f.x + 3, y:f.y + 3, w:f.w - 6, h:f.h - 6 }), b = blocks.find(o => hit(bb(), o)); if (!b) continue;
+    const x0 = f.x; for (const nx of [b.x - f.w - 6, b.x + b.w + 6, b.x - f.w - 60, b.x + b.w + 60]) { f.x = nx; if (free40(bb())) break; f.x = x0; }
+    if (f.x !== x0) { if (f.min != null && f.x < f.min) f.min = f.x; if (f.max != null && f.x + f.w > f.max) f.max = f.x + f.w; if (f.x0 != null) f.x0 = f.x; } }
+}
+{ const b0 = buildLevel; buildLevel = function (n) { b0(n); try { tidy40(); } catch (e) { console.error(e); } }; }
+// 3) les bêlements : plus doux, et jamais deux à la fois
+{ let last = 0; SFX.baa = () => { const now = Date.now(); if (now - last < 1600) return; last = now; tone(560, .3, 'sawtooth', .016, 0, 470); tone(566, .3, 'triangle', .022, 0, 480); }; }
+// 4) attaques lisibles : quand l'écran se remplit de feu et de lumière, chaque éclat devient plus léger (plus de grosse tache blanche)
+window.GLK = 1;
+function glk40() { const d = fires.length + balls.length * 6 + words.length * 5 + drops.length * 1.5 + bolts.length * 10; window.GLK = d > 140 ? Math.max(.36, Math.pow(140 / d, .75)) : 1; return window.GLK; }
+{ const s0 = spawnFire; spawnFire = function (cx, by, n, light) { const L = fires.length; if (L > 280) return; s0(cx, by, L > 170 ? Math.ceil(n * .35) : L > 100 ? Math.ceil(n * .6) : n, light); }; }
+{ const e0 = emitFire; emitFire = function () { if (fires.length > 280) return; e0.apply(this, arguments); }; }
+{ const d0 = drawFireParticles; drawFireParticles = function () { if (fires.length > 320) fires.splice(0, fires.length - 320); const k = glk40(); ctx.globalAlpha = k; try { d0(); } finally { ctx.globalAlpha = 1; } }; }
+{ const d0 = drawBalls; drawBalls = function () { const k = window.GLK; ctx.globalAlpha = Math.max(.55, k); try { d0(); } finally { ctx.globalAlpha = 1; } }; }
+{ const d0 = drawStorm; drawStorm = function () { const k = window.GLK; ctx.globalAlpha = Math.max(.5, k); try { d0(); } finally { ctx.globalAlpha = 1; } }; }
+// 5) les paroles de vie partent sur trois hauteurs (haut, milieu, bas) au lieu de s'empiler les unes sur les autres
+{ let lane = 0; const u0 = updateWords; updateWords = function () { u0(); for (const q of words) if (q.lane == null) { q.lane = lane; lane = (lane + 1) % 3; if (!q.tgt) q.y += [0, -36, 36][q.lane]; else { const cx = q.x + q.w / 2, cy = q.y + q.h / 2; q.fs = Math.max(15, (q.fs || 21) - 5); q.w = wordWidth(q.t, q.fs); q.h = q.fs + 9; q.x = cx - q.w / 2; q.y = cy - q.h / 2; } }
+  while (words.length > 9) { const q = words.shift(); spawnFire(q.x + q.w / 2, q.y + q.h / 2, 4, true); } }; }
 
 buildLevel(0); placePlayer(); loop();
 </script>
