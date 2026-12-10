@@ -12631,8 +12631,8 @@ const M3 = (() => {
     for (const h of H) { const p = h.p.filter(([c, r]) => movable(c, r) && G.cell[r][c].p.k === h.k); if (!p.length) continue; resolveChain(p); all.push(...G.clear);
       if (tri) { const b = Math.round(p.length * .5); G.res[h.k] += b; } }
     G.clear = all; G.phase = 'clear'; G.pt = 0;
-    if (tri) { G.fx.push({ k:'triple', t:0 }); pop('✨ ' + tr('bonus ×1,5'), 200, BT + 196, '#ffe08a'); G.shake = 10; sfx('win'); } }
-  function resolveChain(path) { const n = path.length, k = G.cell[path[0][1]][path[0][0]].p.k, key = (c, r) => c + ',' + r, last = path[n - 1], made = specFor(n);
+    if (tri) { addPts(200); G.fx.push({ k:'triple', t:0 }); pop('✨ ' + tr('bonus ×1,5'), 200, BT + 196, '#ffe08a'); G.shake = 10; sfx('win'); } }
+  function resolveChain(path) { addPts(chainPts(path.length)); const n = path.length, k = G.cell[path[0][1]][path[0][0]].p.k, key = (c, r) => c + ',' + r, last = path[n - 1], made = specFor(n);
     const kill = new Map(); path.forEach(([c, r]) => kill.set(key(c, r), [c, r])); if (made) kill.delete(key(last[0], last[1]));
     const extra = new Map(), hitCell = (x, y) => { if (!inMask(x, y)) return; const C = G.cell[y][x]; if (C.boss) return; if (C.fire) { douse([[x, y]]); return; } if (C.p && C.p.cap) return; if (C.ob) { hitOb(x, y, 1); return; } if (C.fog) { reveal(x, y); return; } if (C.p && !kill.has(key(x, y)) && !(made && x === last[0] && y === last[1])) extra.set(key(x, y), [x, y]); };
     for (const [c, r] of path) { const s = G.cell[r][c].p.sp; if (!s) continue; // un spécial pris dans la chaîne se déclenche
@@ -12721,8 +12721,8 @@ const M3 = (() => {
   function shuffle() { const ps = []; for (const row of G.cell) for (const C of row) if (C && C.p && !C.fog && !C.ob && !C.ch) ps.push(C.p); for (let i = ps.length - 1; i > 0; i--) { const j = rnd(i + 1); [ps[i], ps[j]] = [ps[j], ps[i]]; }
     let i = 0; for (const row of G.cell) for (const C of row) if (C && C.p && !C.fog && !C.ob && !C.ch) C.p = ps[i++]; pop('Mélange !', 200, 410, '#fff'); }
   function checkEnd() { if (G.end) return;
-    if (G.fort.hp <= 0) { G.end = { k:'win', t:0 }; sfx('bless'); try { const b = loadJ('sj-m3', {}); b.lv = Math.min(LV.length - 1, Math.max(b.lv || 0, G.lv + 1)); saveJ('sj-m3', b); } catch (e) {} }
-    else if (G.sold <= 0) { G.end = { k:'lose', t:0 }; sfx('hurt'); } }
+    if (G.fort.hp <= 0) { scoreTick(); G.end = { k:'win', t:0 }; scoreWin(); sfx('bless'); try { const b = loadJ('sj-m3', {}); b.lv = Math.min(LV.length - 1, Math.max(b.lv || 0, G.lv + 1)); saveJ('sj-m3', b); } catch (e) {} }
+    else if (G.sold <= 0) { scoreTick(); G.end = { k:'lose', t:0 }; sfx('hurt'); } }
   // ---------- dessin ----------
   function pieces() { const t = G.t, s0 = CS / 40, h = CS / 2 - 1;
     ctx.save(); ctx.beginPath(); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (inMask(c, r)) ctx.rect(X0 + c * CS - 2, Y0 + r * CS - 2, CS + 4, CS + 4); ctx.clip();
@@ -12880,10 +12880,13 @@ const M3 = (() => {
       txt('« ' + tr('Aujourd\'hui le salut est entré dans cette maison') + ' »', 200, 292, 10.5, '#f3e6c4', 'center', PRM.serif, false); txt(tr('Luc 19:9'), 200, 307, 10, '#c9bfa8', 'center', PRM.serif, false);
       const st = G.sold >= G.L.sold ? 3 : G.sold >= G.L.sold / 2 ? 2 : 1; for (let i = 0; i < 3; i++) prmStar(164 + i * 36, i === 1 ? 346 : 350, i === 1 ? 14 : 11, i < st, e.t + i * 7);
       txt(tr('Alliés libérés') + ' : ' + G.freed, 200, 396, 12, '#fff', 'center'); txt(tr('Soldats') + ' : ' + G.sold + '   ·   ' + tr('Attaques') + ' : ' + G.attacks, 200, 418, 12, '#fff', 'center');
-      prmButton(G.lv < LV.length - 1 ? 'Niveau suivant' : 'Revenir au menu', 200, 500, e.t); }
+      txt(tr('Points') + ' : ' + fmtPts(G.pts || 0), 200, 448, 16, '#ffe08a', 'center', PRM.serif); txt(tr('dont bonus de victoire') + ' +' + fmtPts(G.bonus || 0), 200, 464, 9.5, '#c9bfa8', 'center', SAN, false);
+      if (G.newRec) txt('🏆 ' + tr('Nouveau record !'), 200, 486, 13, '#ffd84a', 'center'); else txt(tr('Record') + ' : ' + fmtPts(best(G.lv)) + (G.rank ? '   ·   ' + tr('Classement') + ' : n° ' + G.rank : ''), 200, 486, 11, '#f3e6c4', 'center');
+      prmButton(G.lv < LV.length - 1 ? 'Niveau suivant' : 'Revenir au menu', 200, 522, e.t); }
     else { prmTitle(tr('Ton armée est tombée…'), 200, 268, 22, '#e8d8ff', '#b070e0');
       txt('« ' + tr('Garde ton cœur plus que toute autre chose') + ' »', 200, 300, 10.5, '#f3e6c4', 'center', PRM.serif, false); txt(tr('Proverbes 4:23'), 200, 315, 10, '#c9bfa8', 'center', PRM.serif, false);
-      txt(tr('Forteresse') + ' : ' + G.fort.hp + ' / ' + G.fort.max, 200, 370, 13, '#fff', 'center'); txt(tr('Attaque plus souvent : l\'ennemi n\'attend pas !'), 200, 398, 11, '#f3e6c4', 'center', SAN, false); prmButton('Réessayer', 200, 500, e.t); }
+      txt(tr('Forteresse') + ' : ' + G.fort.hp + ' / ' + G.fort.max, 200, 370, 13, '#fff', 'center'); txt(tr('Attaque plus souvent : l\'ennemi n\'attend pas !'), 200, 398, 11, '#f3e6c4', 'center', SAN, false);
+      txt(tr('Points') + ' : ' + fmtPts(G.pts || 0), 200, 436, 14, '#ffe08a', 'center', PRM.serif); txt(tr('Record') + ' : ' + fmtPts(best(G.lv)), 200, 456, 11, '#c9bfa8', 'center'); prmButton('Réessayer', 200, 506, e.t); }
     ctx.restore(); }
   // ---------- la scène « waouh » d'une alliance (idée 1 choisie le 7 déc. 2026) : tout s'arrête, les 2 serviteurs se donnent la main ----------
   const CINE_T = 105;
@@ -12904,7 +12907,7 @@ const M3 = (() => {
       if (!it.all) txt(tr(INFO[it.a].n) + ' + ' + tr(INFO[it.b].n), 200, cy0 - 92, 13, '#e8d8ff', 'center', PRM.serif); else txt(tr('Les 5 serviteurs ensemble'), 200, cy0 - 150, 13, '#e8d8ff', 'center', PRM.serif); }
     ctx.restore(); }
   function draw() { if (!G) return; bake(); ctx.setTransform(2, 0, 0, 2, 0, 0); if (G.shake) ctx.translate(Math.sin(G.t * 7) * G.shake * .3, Math.cos(G.t * 9) * G.shake * .25);
-    bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress2(); ruleDraw(1); foes(); army2(); holdClock(); ctx.save(); ctx.translate(200, HY); ctx.scale(.86, .86); ctx.translate(-200, -562); heroBar(); ctx.restore(); reserves2(); attackBtn2(); hud(); effects(); impactDraw(); verseDraw(); cineDraw(); endScreen(); chooseDraw(); }
+    bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress2(); ruleDraw(1); foes(); army2(); holdClock(); ctx.save(); ctx.translate(200, HY); ctx.scale(.86, .86); ctx.translate(-200, -562); heroBar(); ctx.restore(); reserves2(); attackBtn2(); hud(); scoreHud(); effects(); impactDraw(); verseDraw(); cineDraw(); endScreen(); chooseDraw(); }
   // ---------- nouvelle disposition (demande du 7 déc. 2026) ----------
   // ---------- forteresse « illustrée » (demande du 8 déc. 2026 : plus design) ----------
   const FTH = { '$':['#2c2244', '245,200,90', '#c9a23a'], '!':['#1a2448', '150,185,255', '#4a6ad0'], '♛':['#34194e', '225,165,255', '#8a3ac0'], '♨':['#3e1424', '255,120,70', '#c8402a'],
@@ -13180,7 +13183,29 @@ const M3 = (() => {
   function move(e) { if (state !== 'cmatch' || !G || !G.path.length) return; const [X, Y] = at(e), c = Math.floor((X - X0) / CS), r = Math.floor((Y - Y0) / CS);
     if (!inMask(c, r) || Math.hypot(X - cx(c), Y - cy(r)) > CS * .46) return; pathAdd([c, r]); } // il faut passer près du centre : on n'attrape pas la voisine en diagonale par erreur
   addEventListener('pointermove', move); addEventListener('pointerup', () => { if (G && state === 'cmatch') pathEnd(); }); addEventListener('pointercancel', () => { if (G) G.path = []; });
-  return { start, update, draw, down, useHero, HER, bestChain, anyMove, attack, play:p => { G.path = p; G.pk = G.cell[p[0][1]][p[0][0]].p.k; pathEnd(); }, setPath:(p) => { G.path = p; G.pk = p.length ? G.cell[p[0][1]][p[0][0]].p.k : null; }, pathEnd, releaseHeld, foeAct, get G() { return G; }, get geo() { return { COLS, ROWS, CS, X0, Y0, n:MASK.join('').split('#').length - 1 }; } };
+
+  // ---------- Lot 43 : points et records (demande du 10 déc. 2026) ----------
+  // chaîne : 10 pts par serviteur (+60 David, +150 Élie, +300 Moïse) ; triple chemin +200 ; 10 pts par point de dégâts sur la forteresse ; 30 pts par allié libéré ;
+  // victoire : +1000, +20 par soldat encore debout, et un bonus de vitesse (jusqu'à +1800). Les 5 meilleurs scores de chaque forteresse sont gardés (sj-m3-rec).
+  const REC_KEY = 'sj-m3-rec';
+  const fmtPts = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const chainPts = n => n < 3 ? 0 : n * 10 + (n >= 12 ? 300 : n >= 9 ? 150 : n >= 6 ? 60 : 0);
+  function recs() { try { return loadJ(REC_KEY, {}) || {}; } catch (e) { return {}; } }
+  function best(lv) { const r = recs()[lv]; return r && r.length ? r[0].s : 0; }
+  function addPts(n) { if (!G || G.end || !n) return; G.pts = (G.pts || 0) + n; G.ptsT = 18; }
+  function scoreTick() { if (!G) return; if (G._hp == null) { G._hp = G.fort.hp; G._fr = G.freed; return; }
+    const d = G._hp - G.fort.hp; if (d > 0) addPts(d * 10); G._hp = G.fort.hp; const f = G.freed - G._fr; if (f > 0) addPts(f * 30); G._fr = G.freed; }
+  function scoreWin() { const secs = G.t / 60, bonus = 1000 + G.sold * 20 + Math.max(0, Math.round(1800 - secs * 6)); G.bonus = bonus; G.pts = (G.pts || 0) + bonus;
+    const all = recs(), list = all[G.lv] || [], old = list.length ? list[0].s : 0, me = { s:G.pts, d:Date.now() };
+    list.push(me); list.sort((a, b) => b.s - a.s); const top = list.slice(0, 5); G.rank = top.indexOf(me) + 1; G.newRec = G.rank === 1 && G.pts > old;
+    all[G.lv] = top; try { saveJ(REC_KEY, all); } catch (e) {} }
+  function scoreHud() { if (!G || G.choose) return; if (G.ptsT) G.ptsT--; const k = G.ptsT ? 1 + G.ptsT / 60 : 1;
+    ctx.save(); ctx.translate(384, 31); ctx.scale(k, k); txt(fmtPts(G.pts || 0) + ' pts', 0, 0, 12.5, '#ffe08a', 'right', PRM.serif); ctx.restore();
+    const b = best(G.lv); if (b) txt('🏆 ' + fmtPts(b), 384, 44, 8.5, 'rgba(243,230,196,.6)', 'right'); }
+  const totalBest = () => { const r = recs(); let t = 0; for (const k in r) if (r[k] && r[k].length) t += r[k][0].s; return t; };
+  { const u0 = update; update = function () { u0(); if (G && !G.end) scoreTick(); }; }
+  function restart() { if (G) start(G.lv); }
+  return { _g:() => G, restart, recs, totalBest, fmtPts, LV, start, update, draw, down, useHero, HER, bestChain, anyMove, attack, play:p => { G.path = p; G.pk = G.cell[p[0][1]][p[0][0]].p.k; pathEnd(); }, setPath:(p) => { G.path = p; G.pk = p.length ? G.cell[p[0][1]][p[0][0]].p.k : null; }, pathEnd, releaseHeld, foeAct, get G() { return G; }, get geo() { return { COLS, ROWS, CS, X0, Y0, n:MASK.join('').split('#').length - 1 }; } };
 })();
 { const d0 = drawNewStates; drawNewStates = function () { if (state === 'cmatch') { M3.update(); if (state === 'cmatch') M3.draw(); return true; } return d0(); }; }
 { const p0 = newPointer; newPointer = function (e) { if (state === 'cmatch') { M3.down(e); return true; } return p0(e); }; }
@@ -13352,6 +13377,7 @@ const M3V = (() => { let on = false;
   document.head.appendChild(st);
   const r2 = document.createElement('div'); r2.id = 'rotate2'; r2.innerHTML = '<div style="font-size:3rem">📱↺</div><p></p>'; document.body.appendChild(r2);
   function set(v) { if (v === on) return; on = v; cv.width = v ? 800 : 1600; cv.height = v ? 1600 : 800; document.body.classList.toggle('portrait', v);
+    ctx.setTransform(2, 0, 0, 2, 0, 0); // Lot 43 : changer la taille du canevas efface le zoom ×2 → le menu ne remplissait plus qu'un quart de l'écran au retour de Fight of Heart
     r2.querySelector('p').textContent = tr('Tourne ton téléphone à la verticale pour ce mode');
     try { if (window.SJOrient) SJOrient.postMessage(v ? 'portrait' : 'landscape'); } catch (e) {} // appli iPhone : fait tourner l'écran
     try { if ((document.fullscreenElement || document.webkitFullscreenElement) && screen.orientation && screen.orientation.lock) screen.orientation.lock(v ? 'portrait' : 'landscape').catch(() => {}); } catch (e) {} }
@@ -13563,6 +13589,59 @@ function glk40() { const d = fires.length + balls.length * 6 + words.length * 5 
 // 5) les paroles de vie partent sur trois hauteurs (haut, milieu, bas) au lieu de s'empiler les unes sur les autres
 { let lane = 0; const u0 = updateWords; updateWords = function () { u0(); for (const q of words) if (q.lane == null) { q.lane = lane; lane = (lane + 1) % 3; if (!q.tgt) q.y += [0, -36, 36][q.lane]; else { const cx = q.x + q.w / 2, cy = q.y + q.h / 2; q.fs = Math.max(15, (q.fs || 21) - 5); q.w = wordWidth(q.t, q.fs); q.h = q.fs + 9; q.x = cx - q.w / 2; q.y = cy - q.h / 2; } }
   while (words.length > 9) { const q = words.shift(); spawnFire(q.x + q.w / 2, q.y + q.h / 2, 4, true); } }; }
+// ================== Lot 43 (10 déc. 2026) : Recommencer + Records dans Fight of Heart, et la chute de moitié des niveaux dans Super Jésus ==================
+{ const T43 = [
+    ['Points', 'Points', 'Puntos'], ['dont bonus de victoire', 'incl. victory bonus', 'incl. bono de victoria'], ['Nouveau record !', 'New record!', '¡Nuevo récord!'],
+    ['Record', 'Best', 'Récord'], ['Classement', 'Rank', 'Puesto'], ['🔄  Recommencer la partie', '🔄  Restart the game', '🔄  Reiniciar la partida'],
+    ['🏆  Records', '🏆  High scores', '🏆  Récords'], ['Records de Fight of Heart', 'Fight of Heart high scores', 'Récords de Fight of Heart'], ['Score total', 'Total score', 'Puntuación total'],
+    ['Retour', 'Back', 'Volver'], ['Pas encore de score', 'No score yet', 'Aún sin puntuación'],
+    ['Le total additionne ton meilleur score de chaque forteresse. Bats-le, ou fais mieux que ta famille sur ce téléphone !', 'The total adds up your best score on each fortress. Beat it, or beat your family on this phone!', 'El total suma tu mejor puntuación de cada fortaleza. ¡Supérala, o gánale a tu familia en este teléfono!'],
+    ['Tu perds la moitié du chemin : retour au niveau', 'You lose half the way: back to level', 'Pierdes la mitad del camino: vuelves al nivel'] ];
+  for (const [fr, en, es] of T43) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
+// 1) Fight of Heart : « Recommencer la partie » et « Records » dans le menu Pause
+{ const st = document.createElement('style'); st.textContent = `
+    #pausemenu button.restb { background:rgba(70,120,60,.92); border-color:rgba(190,240,170,.55); }
+    #pausemenu button.recb { background:rgba(120,90,20,.92); border-color:rgba(255,220,130,.6); }
+    html.nuit #m3rec { filter:brightness(.8) sepia(.3); }
+    #m3rec { position:fixed; inset:0; z-index:62; display:none; flex-direction:column; align-items:center; background:#0d0819; color:#f3ecff; font-family:"Trebuchet MS", sans-serif; padding:max(14px, env(safe-area-inset-top)) 12px 12px; box-sizing:border-box; }
+    #m3rec.on { display:flex; }
+    #m3rec h2 { margin:0 0 4px; font-size:1.5rem; color:#ffc83d; text-shadow:2px 2px 0 #1a0e2e; }
+    #m3rec .tot { font-size:1.15rem; color:#ffe08a; margin-bottom:4px; }
+    #m3rec .why { font-size:.85rem; opacity:.75; max-width:560px; margin:0 0 8px; }
+    #m3rec .list { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; width:100%; max-width:560px; text-align:left; }
+    #m3rec .lv { background:rgba(255,255,255,.06); border:1px solid rgba(255,220,140,.25); border-radius:14px; padding:8px 12px; margin:0 0 8px; }
+    #m3rec .lv b { color:#ffe08a; } #m3rec .lv .row { display:flex; justify-content:space-between; font-size:.95rem; padding:2px 0; } #m3rec .lv .none { opacity:.5; font-size:.9rem; }
+    #m3rec .back { margin-top:10px; min-width:200px; padding:12px 24px; border-radius:30px; font:bold 1.1rem "Trebuchet MS", sans-serif; background:#e08a3a; border:3px solid #ffd9a8; color:#fff; cursor:pointer; }`;
+  document.head.appendChild(st);
+  const quit = pauseMenu.querySelector('.quit');
+  const rb = document.createElement('button'); rb.className = 'restb'; pauseMenu.insertBefore(rb, quit);
+  const kb = document.createElement('button'); kb.className = 'recb'; pauseMenu.insertBefore(kb, quit);
+  const ov = document.createElement('div'); ov.id = 'm3rec'; document.body.appendChild(ov);
+  for (const t of ['pointerdown', 'touchstart', 'touchend']) ov.addEventListener(t, e => e.stopPropagation());
+  const pt0 = pauseTexts; pauseTexts = function () { pt0(); const fh = state === 'cmatch'; rb.style.display = kb.style.display = fh ? '' : 'none'; rb.textContent = tr('🔄  Recommencer la partie'); kb.textContent = tr('🏆  Records'); };
+  rb.addEventListener('click', e => { e.stopPropagation(); if (state !== 'cmatch') return; pauseOff(); M3.restart(); });
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  window.showM3Records = function () { const R = M3.recs(), F = M3.fmtPts; let h = '<h2>🏆 ' + esc(tr('Records de Fight of Heart')) + '</h2><div class="tot">' + esc(tr('Score total')) + ' : ' + F(M3.totalBest()) + '</div><p class="why">' + esc(tr('Le total additionne ton meilleur score de chaque forteresse. Bats-le, ou fais mieux que ta famille sur ce téléphone !')) + '</p><div class="list">';
+    M3.LV.forEach((L, i) => { const r = R[i] || []; h += '<div class="lv"><b>' + esc(tr('Niveau') + ' ' + (i + 1) + ' · ' + tr(L.f)) + '</b>';
+      if (!r.length) h += '<div class="none">' + esc(tr('Pas encore de score')) + '</div>';
+      r.slice(0, 3).forEach((q, j) => { let d = ''; try { d = new Date(q.d).toLocaleDateString(LANG === 'en' ? 'en-GB' : LANG === 'es' ? 'es-ES' : 'fr-FR'); } catch (e) {} h += '<div class="row"><span>' + ['🥇', '🥈', '🥉'][j] + ' ' + F(q.s) + ' pts</span><span style="opacity:.6">' + esc(d) + '</span></div>'; });
+      h += '</div>'; });
+    h += '</div><button class="back">' + esc(tr('Retour')) + '</button>'; ov.innerHTML = h; ov.classList.add('on');
+    ov.querySelector('.back').addEventListener('click', e => { e.stopPropagation(); ov.classList.remove('on'); sfx('ok'); }); };
+  kb.addEventListener('click', e => { e.stopPropagation(); sfx('ok'); showM3Records(); });
+  addEventListener('keydown', e => { if (ov.classList.contains('on') && (e.key === 'Escape' || e.key === 'Enter')) { e.preventDefault(); e.stopImmediatePropagation(); ov.classList.remove('on'); } }, true);
+  rb.style.display = kb.style.display = 'none'; }
+// 2) Super Jésus : quand on perd toutes ses vies, on perd la moitié des niveaux (niveau 30 → 15, 20 → 10, 10 → 5), au lieu de recommencer le même niveau
+const dropLevel43 = lv => Math.max(0, Math.floor((lv + 1) / 2) - 1);
+{ const r0 = retryLevel; retryLevel = function () {
+    const fall = state === 'over' && !race && gameMode !== 'td';
+    if (fall) level = dropLevel43(level);
+    const out = r0.apply(this, arguments);
+    if (fall) saveProgress(); // « Continuer » repart du niveau où l'on est retombé
+    return out; }; }
+{ const b0 = banner; banner = function (t, s, s2) {
+    if (state === 'over' && !race && gameMode !== 'td' && t === 'PARTIE TERMINÉE') { const to = dropLevel43(level); if (to !== level) { s = tr('Tu perds la moitié du chemin : retour au niveau') + ' ' + (to + 1); s2 = LEVELS[to].name; } }
+    return b0.call(this, t, s, s2); }; }
 
 buildLevel(0); placePlayer(); loop();
 </script>
