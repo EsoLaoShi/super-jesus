@@ -11056,7 +11056,9 @@ const GEST = (() => {
   Z.addEventListener('pointermove', e => {
     const g = T.get(e.pointerId); if (!g) return;
     const d = Math.hypot(e.clientX - g.lx, e.clientY - g.ly); g.lx = e.clientX; g.ly = e.clientY; g.path += d;
-    if (g.mode === 'hold') { if (g.hold) { g.hold.style.left = e.clientX + 'px'; g.hold.style.top = e.clientY + 'px'; } return; }
+    if (g.mode === 'hold') { // Lot 44 : on a posé le doigt puis on s'est mis à frotter un peu tard → c'est une parole de vie, pas la main
+      if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > 40) { g.mode = '?'; off('x'); if (!ON.has('x')) keys.x = false; if (g.hold) { g.hold.remove(); g.hold = null; } g.path = RUB + 1; }
+      else { if (g.hold) { g.hold.style.left = e.clientX + 'px'; g.hold.style.top = e.clientY + 'px'; } return; } }
     if (g.mode === '?' && g.path > RUB) { g.mode = 'rub'; clearTimeout(g.timer); fx(e.clientX, e.clientY, '💬', 'w'); g.sinceWord = 0; note(); }
     if (g.mode === 'rub') { g.sinceWord += d; if (g.sinceWord > WORD_EVERY) { g.sinceWord = 0; fx(e.clientX, e.clientY, '💬', 'w'); }
       if (!g.rubOn) { g.rubOn = true; keys.b = true; on('b'); } clearTimeout(g.still); g.still = setTimeout(() => { if (g.rubOn) { g.rubOn = false; off('b'); if (!ON.has('b')) keys.b = false; } }, 260); }
@@ -13714,21 +13716,7 @@ function showRecords(which) {
 { const kb = pauseMenu.querySelector('.recb'), pt0 = pauseTexts;
   pauseTexts = function () { pt0(); if (state === 'play' && gameMode === 'plat' && !race) kb.style.display = ''; };
 }
-// 💬 Parole de vie : le geste « frotter » était trop difficile à trouver → un vrai bouton revient sur téléphone, à droite, au-dessus de la zone des gestes
-{ const st = document.createElement('style'); st.textContent = `
-  @media (pointer:coarse) {
-    .playing:not(.tdmode) .pad .acts [data-k="b"] { display:flex !important; align-items:center; justify-content:center; z-index:5; width:74px; height:74px; font-size:32px;
-      right:calc(max(14px, env(safe-area-inset-right)) + 8px); bottom:calc(max(14px, env(safe-area-inset-bottom)) + 96px);
-      background:rgba(70,140,220,.42); border:2.5px solid rgba(200,230,255,.9); box-shadow:0 0 14px rgba(120,200,255,.55); }
-    .playing:not(.tdmode) .pad .acts [data-k="b"]::before { content:attr(data-lbl); position:absolute; left:50%; top:-18px; transform:translateX(-50%); white-space:nowrap;
-      font:bold 11px "Trebuchet MS", sans-serif; color:#fff; text-shadow:0 1px 2px #000; pointer-events:none; }
-    .playing:not(.tdmode) .pad .acts [data-k="b"].on { background:rgba(255,200,61,.65); }
-    .paramode .pad .acts [data-k="b"] { visibility:hidden; }
-  }`; document.head.appendChild(st);
-  const b = document.querySelector('.pad .acts [data-k="b"]'); const lbl = () => { if (b) b.dataset.lbl = tr('Parole'); };
-  const ah = document.getElementById('acthint'), RW = { 'Frotte : parole de vie 💬':'Bouton 💬 ou frotte : parole de vie', 'Rub: word of life 💬':'💬 button or rub: word of life', 'Frota: palabra de vida 💬':'Botón 💬 o frota: palabra de vida' };
-  const fixHint = () => { if (ah) for (const k in RW) if (ah.innerHTML.includes(k)) ah.innerHTML = ah.innerHTML.replace(k, RW[k]); };
-  lbl(); fixHint(); if (typeof setLang === 'function') { const s0 = setLang; setLang = function () { const r = s0.apply(this, arguments); lbl(); fixHint(); return r; }; } }
+// (bouton 💬 essayé puis retiré le 10 déc. 2026 : on garde le geste « frotter », plus ergonomique)
 
 buildLevel(0); placePlayer(); loop();
 </script>
