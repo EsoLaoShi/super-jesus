@@ -13628,7 +13628,7 @@ function glk40() { const d = fires.length + balls.length * 6 + words.length * 5 
       h += '</div>'; });
     h += '</div><button class="back">' + esc(tr('Retour')) + '</button>'; ov.innerHTML = h; ov.classList.add('on');
     ov.querySelector('.back').addEventListener('click', e => { e.stopPropagation(); ov.classList.remove('on'); sfx('ok'); }); };
-  kb.addEventListener('click', e => { e.stopPropagation(); sfx('ok'); showM3Records(); });
+  kb.addEventListener('click', e => { e.stopPropagation(); sfx('ok'); if (state === 'cmatch') showM3Records(); else showRecords('sj'); });
   addEventListener('keydown', e => { if (ov.classList.contains('on') && (e.key === 'Escape' || e.key === 'Enter')) { e.preventDefault(); e.stopImmediatePropagation(); ov.classList.remove('on'); } }, true);
   rb.style.display = kb.style.display = 'none'; }
 // 2) Super Jésus : quand on perd toutes ses vies, on perd la moitié des niveaux (niveau 30 → 15, 20 → 10, 10 → 5), au lieu de recommencer le même niveau
@@ -13642,6 +13642,93 @@ const dropLevel43 = lv => Math.max(0, Math.floor((lv + 1) / 2) - 1);
 { const b0 = banner; banner = function (t, s, s2) {
     if (state === 'over' && !race && gameMode !== 'td' && t === 'PARTIE TERMINÉE') { const to = dropLevel43(level); if (to !== level) { s = tr('Tu perds la moitié du chemin : retour au niveau') + ' ' + (to + 1); s2 = LEVELS[to].name; } }
     return b0.call(this, t, s, s2); }; }
+// ================== Lot 44 (10 déc. 2026) : records par niveau dans Super Jésus + bouton 💬 Parole de vie sur téléphone ==================
+{ const T44 = [
+    ['Niveau terminé !', 'Level complete!', '¡Nivel completado!'], ['Points du niveau', 'Level points', 'Puntos del nivel'], ['Bonus de fin de niveau', 'Level-end bonus', 'Bono de fin de nivel'],
+    ['vies restantes', 'lives left', 'vidas restantes'], ['rapidité', 'speed', 'rapidez'], ['Continuer', 'Continue', 'Continuar'], ['Records de Super Jésus', 'Super Jesus high scores', 'Récords de Super Jesús'],
+    ['Le total additionne ton meilleur score de chaque niveau. Bats-le, ou fais mieux que ta famille sur ce téléphone !', 'The total adds up your best score on each level. Beat it, or beat your family on this phone!', 'El total suma tu mejor puntuación de cada nivel. ¡Supérala, o gánale a tu familia en este teléfono!'],
+    ['Ce niveau', 'This level', 'Este nivel'], ['Parole', 'Word', 'Palabra'] ];
+  for (const [fr, en, es] of T44) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
+const SJR = (() => {
+  const KEY = 'sj-lv-rec', F = M3.fmtPts;
+  const recs = () => { const r = loadJ(KEY, {}); return r && typeof r === 'object' ? r : {}; };
+  const best = lv => { const r = recs()[lv]; return r && r.length ? r[0].s : 0; };
+  const total = () => { const r = recs(); let t = 0; for (const k in r) if (r[k] && r[k].length) t += r[k][0].s; return t; };
+  const on = () => state === 'play' && gameMode === 'plat' && !race;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  const st = document.createElement('style'); st.textContent = `
+    #sjres { position:fixed; inset:0; z-index:61; display:none; align-items:center; justify-content:center; background:rgba(10,5,22,.72); font-family:"Trebuchet MS", sans-serif; color:#f3ecff; }
+    #sjres.on { display:flex; }
+    #sjres .card { width:min(460px, 88vw); max-height:92vh; overflow:auto; background:linear-gradient(#2a1a4a, #1a0f30); border:3px solid #ffc83d; border-radius:22px; padding:14px 20px 16px; text-align:center; box-shadow:0 8px 40px rgba(0,0,0,.6); }
+    #sjres h2 { margin:0; font-size:1.45rem; color:#ffc83d; text-shadow:2px 2px 0 #1a0e2e; } #sjres .nm { opacity:.8; margin:2px 0 8px; }
+    #sjres .pts { font-size:2rem; font-weight:bold; color:#ffe08a; margin:2px 0; } #sjres .det { font-size:.85rem; opacity:.75; }
+    #sjres .rec { margin:8px 0 2px; font-size:1.05rem; font-weight:bold; } #sjres .rec.new { color:#ffd84a; font-size:1.25rem; animation:sjPulse 1s ease-in-out infinite; }
+    #sjres .tot { font-size:.9rem; opacity:.8; margin-bottom:10px; }
+    #sjres button { margin:4px 6px 0; min-width:150px; padding:11px 20px; border-radius:30px; font:bold 1.05rem "Trebuchet MS", sans-serif; color:#fff; cursor:pointer; }
+    #sjres .go { background:#e08a3a; border:3px solid #ffd9a8; } #sjres .rb { background:rgba(120,90,20,.92); border:3px solid rgba(255,220,130,.6); }`;
+  document.head.appendChild(st);
+  const ov = document.createElement('div'); ov.id = 'sjres'; document.body.appendChild(ov);
+  for (const t of ['pointerdown', 'touchstart', 'touchend']) ov.addEventListener(t, e => e.stopPropagation());
+  let card = null; // { next } pendant que la carte des points est affichée
+  function finish() { if (!card) return; const n = card.next; card = null; ov.classList.remove('on'); clearInputs(); sfx('ok'); n(); }
+  function show(lv, pts, bonus, parts, rank, isNew, old) {
+    ov.innerHTML = '<div class="card"><h2>✨ ' + esc(tr('Niveau terminé !')) + '</h2><div class="nm">' + esc(tr('Niveau') + ' ' + (lv + 1) + ' · ' + tr(LEVELS[lv].name)) + '</div>'
+      + '<div class="det">' + esc(tr('Points du niveau')) + '</div><div class="pts">' + F(pts) + ' pts</div>'
+      + '<div class="det">' + esc(tr('Bonus de fin de niveau')) + ' +' + F(bonus) + ' (' + parts.map(esc).join(' · ') + ')</div>'
+      + (isNew ? '<div class="rec new">🏆 ' + esc(tr('Nouveau record !')) + '</div>' : '<div class="rec">' + esc(tr('Record')) + ' : ' + F(old) + (rank ? '   ·   ' + esc(tr('Classement')) + ' : n° ' + rank : '') + '</div>')
+      + '<div class="tot">' + esc(tr('Score total')) + ' : ' + F(total()) + '</div>'
+      + '<button class="go">' + esc(tr('Continuer')) + ' ▶</button><button class="rb">' + esc(tr('🏆  Records')) + '</button></div>';
+    ov.querySelector('.go').addEventListener('click', e => { e.stopPropagation(); finish(); });
+    ov.querySelector('.rb').addEventListener('click', e => { e.stopPropagation(); sfx('ok'); showRecords('sj'); });
+    ov.classList.add('on'); }
+  // fin de niveau : bonus (500 + 100 par vie + rapidité), on range le score du niveau dans le top 5, puis la carte ; « Continuer » reprend la suite normale (quiz, carte…)
+  const ld0 = levelDone; levelDone = function () {
+    if (race || gameMode !== 'plat' || card) return ld0.apply(this, arguments);
+    const secs = levelT / 60, bL = Math.max(0, lives) * 100, bS = Math.max(0, Math.round(1200 - secs * 6)), bonus = 500 + bL + bS; score += bonus;
+    const pts = Math.max(0, score - levelScore), lv = level, all = recs(), list = all[lv] || [], old = list.length ? list[0].s : 0, me = { s:pts, d:Date.now() };
+    list.push(me); list.sort((a, b) => b.s - a.s); const top = list.slice(0, 5); all[lv] = top; saveJ(KEY, all);
+    const rank = top.indexOf(me) + 1, isNew = rank === 1 && pts > old; if (typeof noteRecord === 'function') noteRecord(); sfx(isNew ? 'bless' : 'ok');
+    const args = arguments, self = this; card = { next:() => ld0.apply(self, args) };
+    show(lv, pts, bonus, ['500', tr('vies restantes') + ' +' + bL, tr('rapidité') + ' +' + bS], rank, isNew, old); };
+  // le jeu s'arrête pendant la carte
+  { const l0 = loop; loop = function () { if (card) { requestAnimationFrame(loop); return; } return l0.apply(this, arguments); }; }
+  addEventListener('keydown', e => { if (!card || document.getElementById('m3rec').classList.contains('on')) return; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) finish(); }, true);
+  // pendant le niveau : points du niveau + record, sous le panneau du haut
+  { const l0 = loop; loop = function () { const r = l0.apply(this, arguments); if (on() && !PAUSED && !card) { try {
+      const b = best(level), t = '⭐ ' + tr('Ce niveau') + ' : ' + F(Math.max(0, score - levelScore)) + (b ? '   🏆 ' + F(b) : '');
+      ctx.save(); ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.font = 'bold 11px Trebuchet MS, sans-serif'; const w = ctx.measureText(t).width + 18;
+      ctx.fillStyle = 'rgba(20,10,34,.55)'; ctx.beginPath(); ctx.roundRect(14, 92, w, 19, 9.5); ctx.fill(); ctx.fillStyle = '#ffe08a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, 23, 102); ctx.restore(); } catch (e) {} } return r; }; }
+  return { recs, best, total, show, isOpen:() => !!card };
+})();
+// la page des records sert aux deux jeux ; le bouton 🏆 du menu Pause marche aussi dans Super Jésus
+function showRecords(which) {
+  if (which !== 'sj') return showM3Records();
+  const ov = document.getElementById('m3rec'), R = SJR.recs(), F = M3.fmtPts, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  let h = '<h2>🏆 ' + esc(tr('Records de Super Jésus')) + '</h2><div class="tot">' + esc(tr('Score total')) + ' : ' + F(SJR.total()) + '</div><p class="why">' + esc(tr('Le total additionne ton meilleur score de chaque niveau. Bats-le, ou fais mieux que ta famille sur ce téléphone !')) + '</p><div class="list">';
+  LEVELS.forEach((L, i) => { const r = R[i] || []; h += '<div class="lv"><b>' + esc(tr('Niveau') + ' ' + (i + 1) + ' · ' + tr(L.name)) + '</b>';
+    if (!r.length) h += '<div class="none">' + esc(tr('Pas encore de score')) + '</div>';
+    r.slice(0, 3).forEach((q, j) => { let d = ''; try { d = new Date(q.d).toLocaleDateString(LANG === 'en' ? 'en-GB' : LANG === 'es' ? 'es-ES' : 'fr-FR'); } catch (e) {} h += '<div class="row"><span>' + ['🥇', '🥈', '🥉'][j] + ' ' + F(q.s) + ' pts</span><span style="opacity:.6">' + esc(d) + '</span></div>'; });
+    h += '</div>'; });
+  h += '</div><button class="back">' + esc(tr('Retour')) + '</button>'; ov.innerHTML = h; ov.classList.add('on');
+  ov.querySelector('.back').addEventListener('click', e => { e.stopPropagation(); ov.classList.remove('on'); sfx('ok'); }); }
+{ const kb = pauseMenu.querySelector('.recb'), pt0 = pauseTexts;
+  pauseTexts = function () { pt0(); if (state === 'play' && gameMode === 'plat' && !race) kb.style.display = ''; };
+}
+// 💬 Parole de vie : le geste « frotter » était trop difficile à trouver → un vrai bouton revient sur téléphone, à droite, au-dessus de la zone des gestes
+{ const st = document.createElement('style'); st.textContent = `
+  @media (pointer:coarse) {
+    .playing:not(.tdmode) .pad .acts [data-k="b"] { display:flex !important; align-items:center; justify-content:center; z-index:5; width:74px; height:74px; font-size:32px;
+      right:calc(max(14px, env(safe-area-inset-right)) + 8px); bottom:calc(max(14px, env(safe-area-inset-bottom)) + 96px);
+      background:rgba(70,140,220,.42); border:2.5px solid rgba(200,230,255,.9); box-shadow:0 0 14px rgba(120,200,255,.55); }
+    .playing:not(.tdmode) .pad .acts [data-k="b"]::before { content:attr(data-lbl); position:absolute; left:50%; top:-18px; transform:translateX(-50%); white-space:nowrap;
+      font:bold 11px "Trebuchet MS", sans-serif; color:#fff; text-shadow:0 1px 2px #000; pointer-events:none; }
+    .playing:not(.tdmode) .pad .acts [data-k="b"].on { background:rgba(255,200,61,.65); }
+    .paramode .pad .acts [data-k="b"] { visibility:hidden; }
+  }`; document.head.appendChild(st);
+  const b = document.querySelector('.pad .acts [data-k="b"]'); const lbl = () => { if (b) b.dataset.lbl = tr('Parole'); };
+  const ah = document.getElementById('acthint'), RW = { 'Frotte : parole de vie 💬':'Bouton 💬 ou frotte : parole de vie', 'Rub: word of life 💬':'💬 button or rub: word of life', 'Frota: palabra de vida 💬':'Botón 💬 o frota: palabra de vida' };
+  const fixHint = () => { if (ah) for (const k in RW) if (ah.innerHTML.includes(k)) ah.innerHTML = ah.innerHTML.replace(k, RW[k]); };
+  lbl(); fixHint(); if (typeof setLang === 'function') { const s0 = setLang; setLang = function () { const r = s0.apply(this, arguments); lbl(); fixHint(); return r; }; } }
 
 buildLevel(0); placePlayer(); loop();
 </script>
