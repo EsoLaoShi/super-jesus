@@ -14163,6 +14163,7 @@ const L46 = (() => {
 
   function pre() {
     if (!D) return; const B = boss();
+    if (B && D.stone && B.giant && GPOW[B.name] === 'dark') { B.pw = 0; if (gfx && gfx.k === 'dark') gfx = null; } // sous la terre, pas de pouvoir « tout devient sombre »
     if (B && B.l46h && !B.dead) { B.y = -4000; B.shot = -1e9; for (const q of words) if (q.tgt === B) q.tgt = null; for (const q of balls) if (q.tgt === B) q.tgt = null; }
   }
 
@@ -14404,6 +14405,7 @@ const L46 = (() => {
   if (!on) return; try { if (layer === 2) L46.world(); if (layer === 3) L46.front(); } catch (e) { console.error(e); } }; }
 { const dl0 = drawLiquid; drawLiquid = function () { const r = dl0.apply(this, arguments); if (L46.inW()) { try { L46.back(); } catch (e) { console.error(e); } } return r; }; }
 { const d0 = damageFoe; damageFoe = function (f, dmg) { if (L46.shield(f)) return; return d0(f, dmg); }; }
+{ const g0 = drawGiantDark; drawGiantDark = function () { const D = L46.D(); if (D && D.stone && (D.in || D.up)) return; return g0.apply(this, arguments); }; } // pas d'effet sombre dans les cavernes
 { const s0 = g3SyncAll; g3SyncAll = function () { const N = L46.npc(); if (!N.length) return s0(); const c0 = captives; captives = c0.concat(N); try { s0(); } finally { captives = c0; } }; }
 
 buildLevel(0); placePlayer(); loop();
