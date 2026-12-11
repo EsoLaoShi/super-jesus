@@ -11075,8 +11075,14 @@ const GEST = (() => {
     if (g.mode === 'hold') { off('x'); if (!ON.has('x')) keys.x = false; if (g.hold) g.hold.remove(); }
   };
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) Z.addEventListener(t, end);
+  // le doigt levé ailleurs que sur la zone (sur un bouton, à gauche, hors de l'écran) : on le voit quand même, sinon la main reste tendue
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (T.has(e.pointerId)) end(e); }, true);
+  // filet de sécurité : la main ne reste tendue que si un doigt est vraiment posé en « appui long »
+  setInterval(() => { if (ON.has('x') && ![...T.values()].some(g => g.mode === 'hold')) { ON.delete('x'); keys.x = false; } }, 250);
   const reset = () => { for (const g of T.values()) { clearTimeout(g.timer); if (g.hold) g.hold.remove(); } if (T.size) keys.x = false; T.clear(); ON.clear(); };
   addEventListener('blur', reset); document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+  // plus aucun doigt sur l'écran : tous les gestes sont finis, quoi qu'aient dit les autres événements
+  for (const t of ['touchend', 'touchcancel']) addEventListener(t, e => { if (e.touches.length === 0 && T.size) reset(); }, true);
   return { hint, reset };
 })();
 { const sl0 = typeof setLang === 'function' ? setLang : null; if (sl0 && GEST) setLang = function () { const r = sl0.apply(this, arguments); GEST.hint(); return r; }; }
