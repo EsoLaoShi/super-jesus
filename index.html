@@ -14514,8 +14514,8 @@ for (const [fr, en, es] of [["B : 7 louanges sur les murailles", "B: 7 praises o
 trCache.clear();
 // Lot 48 : Goliath et Haman lancent leurs propres paroles, tendent le bras pour frapper et tombent quand ils sont vaincus
 // l'armée des Philistins (1 S 17) et les gens d'Haman (Esther 3-4)
-const HORDE_WORDS = { Goliath:['Israël tremble devant nous !', 'Retourne garder tes moutons !', 'Ta fronde ne sert à rien', "Personne n'ose l'affronter !", 'Tu es trop jeune pour la guerre'],
-  Haman:['Le décret du roi est signé !', 'Le roi ne te recevra pas', "Qui entre sans être appelé mourra !", 'Ton peuple est perdu', 'Reste caché, tais-toi !'] };
+const HORDE_WORDS = { Goliath:['Tu as peur !', 'Tu es trop petit !', 'Rentre chez toi !', 'Ta fronde ne sert à rien', 'Tu vas perdre !'],
+  Haman:['Le roi ne t’écoutera pas', 'Reste caché !', 'Tais-toi !', 'Personne ne t’aidera', 'Tu vas perdre !'] };
 const HUMAN_WORDS = { Goliath:['Suis-je un chien ?', 'Viens vers moi, petit !', 'Tu es bien trop petit !', 'Personne ne peut me battre !'],
   Haman:['Ton peuple va disparaître !', 'Prosterne-toi devant moi !', "Le roi m'écoute, pas toi !"] };
 { const u0 = update; update = function () { u0();
@@ -14530,10 +14530,9 @@ const HUMAN_WORDS = { Goliath:['Suis-je un chien ?', 'Viens vers moi, petit !', 
     ctx.font = 'bold 12px Trebuchet MS, sans-serif'; const w = ctx.measureText(tr(q.t)).width + 14; if (q.vx < 0) q.x += q.w - w; q.w = w;
     if (own) { B.thr = 16; B.d = q.vx < 0 ? -1 : 1; } }
 }; }
-for (const [fr, en, es] of [['Israël tremble devant nous !', 'Israel trembles before us!', '¡Israel tiembla ante nosotros!'], ['Retourne garder tes moutons !', 'Go back to your sheep!', '¡Vuelve a cuidar tus ovejas!'],
-  ['Ta fronde ne sert à rien', 'Your sling is useless', 'Tu honda no sirve de nada'], ["Personne n'ose l'affronter !", 'Nobody dares to face him!', '¡Nadie se atreve a enfrentarlo!'], ['Tu es trop jeune pour la guerre', 'You are too young for war', 'Eres demasiado joven para la guerra'],
-  ['Le décret du roi est signé !', "The king's decree is signed!", '¡El decreto del rey está firmado!'], ['Le roi ne te recevra pas', 'The king will not receive you', 'El rey no te recibirá'],
-  ['Qui entre sans être appelé mourra !', 'Whoever enters uncalled will die!', '¡Quien entre sin ser llamado morirá!'], ['Ton peuple est perdu', 'Your people are lost', 'Tu pueblo está perdido'], ['Reste caché, tais-toi !', 'Stay hidden, be quiet!', '¡Quédate escondido, cállate!'],
+for (const [fr, en, es] of [['Tu as peur !', 'You are afraid!', '¡Tienes miedo!'], ['Tu es trop petit !', 'You are too small!', '¡Eres demasiado pequeño!'], ['Rentre chez toi !', 'Go home!', '¡Vete a casa!'],
+  ['Ta fronde ne sert à rien', 'Your sling is useless', 'Tu honda no sirve de nada'], ['Tu vas perdre !', 'You will lose!', '¡Vas a perder!'], ['Le roi ne t’écoutera pas', 'The king will not listen to you', 'El rey no te escuchará'],
+  ['Reste caché !', 'Stay hidden!', '¡Quédate escondido!'], ['Tais-toi !', 'Be quiet!', '¡Cállate!'], ['Personne ne t’aidera', 'Nobody will help you', 'Nadie te ayudará'],
   ['Suis-je un chien ?', 'Am I a dog?', '¿Soy yo un perro?'], ['Viens vers moi, petit !', 'Come here, little one!', '¡Ven aquí, pequeño!'], ['Tu es bien trop petit !', 'You are far too small!', '¡Eres demasiado pequeño!'],
   ['Personne ne peut me battre !', 'Nobody can beat me!', '¡Nadie puede vencerme!'], ['Prosterne-toi devant moi !', 'Bow down before me!', '¡Inclínate ante mí!'], ["Le roi m'écoute, pas toi !", 'The king listens to me, not you!', '¡El rey me escucha a mí, no a ti!'],
   ['Ton peuple va disparaître !', 'Your people will disappear!', '¡Tu pueblo va a desaparecer!']]) for (const [l, v] of [['en', en], ['es', es]]) { TR[l].set(fr, v); TRU[l].set(fr.toUpperCase(), v.toUpperCase()); }
