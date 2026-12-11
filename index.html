@@ -3909,7 +3909,7 @@ function draw() {
   drawBigMsg();
   if (levelT < 220 && state === 'play' && !bigMsg) { ctx.globalAlpha = Math.min(1, (220 - levelT) / 40); label(L.name, 400, 130, 34, '#ffc83d'); label(L.sub, 400, 162, 20, '#fff'); ctx.globalAlpha = 1; }
   if (boss && !boss.dead && p.x > arenaX) {
-    label(boss.name.toUpperCase(), 620, 30, 15, '#ffd0d0'); label('B ou 💬 : paroles de vie', 620, 72, 13, '#fff3a0');
+    label(boss.name.toUpperCase(), 620, 30, 15, '#ffd0d0'); label((typeof L46 !== 'undefined' && L46.hud()) || 'B ou 💬 : paroles de vie', 620, 72, 13, '#fff3a0');
     ctx.fillStyle = '#000'; ctx.fillRect(520, 38, 200, 14); ctx.fillStyle = '#d62020'; ctx.fillRect(522, 40, 196 * Math.max(0, boss.hp) / boss.hpMax, 10);
   }
 }
@@ -5152,7 +5152,7 @@ function tdHUD() {
   for (let i = 0; i < lives; i++) heartIcon(150 + i * 17, 44, 7, '#e8364f');
   if (angels.length) { gEll(ctx, 255, 70, 6, 6, 'rgba(255,240,180,.9)'); ctx.fillStyle = '#fff'; ctx.fillText('× ' + angels.length, 266, 75); }
   if (boss && !boss.dead && T.arenaOn) {
-    label(boss.name.toUpperCase(), 620, 30, 15, '#ffd0d0'); label('B ou 💬 : paroles de vie', 620, 72, 13, '#fff3a0');
+    label(boss.name.toUpperCase(), 620, 30, 15, '#ffd0d0'); label((typeof L46 !== 'undefined' && L46.hud()) || 'B ou 💬 : paroles de vie', 620, 72, 13, '#fff3a0');
     ctx.fillStyle = '#000'; ctx.fillRect(520, 38, 200, 14); ctx.fillStyle = '#d62020'; ctx.fillRect(522, 40, 196 * Math.max(0, boss.hp) / boss.hpMax, 10);
   }
 }
@@ -9672,7 +9672,7 @@ function draw3D() {
   drawHUD(L, boss); lot17Hud();
   drawVerseShow(); drawBigMsg();
   if (levelT < 220 && state === 'play' && !bigMsg) { ctx.globalAlpha = Math.min(1, (220 - levelT) / 40); label(L.name, 400, 130, 34, '#ffc83d'); label(L.sub, 400, 162, 20, '#fff'); ctx.globalAlpha = 1; }
-  if (boss && !boss.dead && p.x > arenaX) { label(boss.name.toUpperCase(), 620, 30, 15, '#ffd0d0'); label('B ou 💬 : paroles de vie', 620, 72, 13, '#fff3a0'); ctx.fillStyle = '#000'; ctx.fillRect(520, 38, 200, 14); ctx.fillStyle = '#d62020'; ctx.fillRect(522, 40, 196 * Math.max(0, boss.hp) / boss.hpMax, 10); }
+  if (boss && !boss.dead && p.x > arenaX) { label(boss.name.toUpperCase(), 620, 30, 15, '#ffd0d0'); label((typeof L46 !== 'undefined' && L46.hud()) || 'B ou 💬 : paroles de vie', 620, 72, 13, '#fff3a0'); ctx.fillStyle = '#000'; ctx.fillRect(520, 38, 200, 14); ctx.fillStyle = '#d62020'; ctx.fillRect(522, 40, 196 * Math.max(0, boss.hp) / boss.hpMax, 10); }
 }
 { const d0 = draw; draw = function () { if (g3On()) { try { draw3D(); return; } catch (e) { console.error(e); G3.st = -1; } } d0(); }; }
 LEVELS[LV3D].calm = true; // pas de rafales dans le niveau 24
@@ -14129,6 +14129,7 @@ const L46 = (() => {
       if (UNDER.has(k) || k === 'tempete' || k === 'mer') deco = deco.filter(d => d.x < A + 60 || d.x > BARRIER);
       if (quest && UNDER.has(k)) quest.vx = A + 40; } // le berger (ou la boulangère) attend devant la pierre
     if (HIDE.has(k)) {
+      if (B.guard) D.guard = 1; B.guard = false; B.pows = []; B.warned = true; B.cheered = true; // le défi remplace le gardien : pas de pouvoirs, pas de « Gardien vaincu »
       B.l46h = true; B.talked = true; B.y = -4000; B.spd = 0; B.shot = -1e9; horde.on = true; D.pool = horde.pool; horde.pool = 0;
       for (const f of foes) if (f.horde) { f.fz = 1; f.min = f.x; f.max = f.x + f.w; } // la horde attend qu'on entre
     }
@@ -14139,7 +14140,7 @@ const L46 = (() => {
     }
     if (k === 'mer') { foes = foes.filter(f => !f.horde); D.pool = 0; gauge('La mer Rouge', 100, 100); }
     if (k === 'carmel') {
-      D.alt = A + 450; D.pool = 8; D.stones = [100, 160, 220, 280, 340, 390, 520, 580, 640, 700, 760, 820].map((dx, i) => ({ x:A + dx, y:i % 2 ? FLOOR - 112 : FLOOR - 18, got:0, fly:0 }));
+      D.alt = A + 450; D.pool = 8; D.stones = [100, 160, 220, 280, 340, 390, 520, 580, 640, 700, 760, 820].map((dx, i) => ({ x:A + dx, y:FLOOR - 18, got:0, fly:0 }));
       gauge("L'autel de pierres", 12, 12);
     }
     if (k === 'tempete') { D.pool = 10; D.hold = 0; gauge('La tempête', 100, 100); }
@@ -14158,6 +14159,48 @@ const L46 = (() => {
       D.stone = { x:A + 150, r:44, rot:0, roll:0, sink:0 }; D.sb = { x:A + 106, y:FLOOR - 88, w:88, h:88, house:true, l46:'pierre' }; blocks.push(D.sb); D.push = 0; D.in = 0; D.up = 0; D.fade = 0;
     }
   }
+  // ce que dit Barnabé en entrant dans le combat (fr, en, es)
+  const MENT = {
+    jericho:['Josué a fait le tour des murailles en louant Dieu. Loue-le, et les murs tomberont !', 'Joshua marched around the walls praising God. Praise Him, and the walls will fall!', 'Josué rodeó las murallas alabando a Dios. ¡Alábalo y los muros caerán!'],
+    mer:["Ne crains rien : l'Éternel combat pour toi. Avance, la mer s'ouvre !", 'Do not be afraid: the Lord fights for you. Go forward, the sea is opening!', 'No temas: el Señor pelea por ti. ¡Avanza, el mar se abre!'],
+    carmel:["Élie, qui parla avec Jésus sur la montagne, rebâtit l'autel avec 12 pierres. Fais comme lui : Dieu répondra par le feu !", 'Elijah, who spoke with Jesus on the mountain, rebuilt the altar with 12 stones. Do as he did: God will answer with fire!', 'Elías, que habló con Jesús en el monte, reconstruyó el altar con 12 piedras. Haz como él: ¡Dios responderá con fuego!'],
+    tempete:['Jésus a parlé au vent et à la mer. Dis avec lui : « Silence, tais-toi ! »', 'Jesus spoke to the wind and the sea. Say with Him: “Quiet! Be still!”', 'Jesús habló al viento y al mar. Di con él: «¡Calla, enmudece!»'],
+    veille:["Veillez et priez. Ne t'endors pas : l'aube va venir !", "Watch and pray. Don't fall asleep: the dawn is coming!", '¡Velad y orad! No te duermas: ¡el alba va a llegar!'],
+    lazare:['Jésus est la résurrection et la vie. Chasse le désespoir, puis appelle Lazare !', 'Jesus is the resurrection and the life. Drive out despair, then call Lazarus!', 'Jesús es la resurrección y la vida. Expulsa la desesperación y luego llama a Lázaro.'],
+    pente:["Les disciples ont peur. Apporte-leur le feu de l'Esprit : ensemble, vous serez forts !", "The disciples are afraid. Bring them the fire of the Spirit: together you will be strong!", 'Los discípulos tienen miedo. Llévales el fuego del Espíritu: ¡juntos seréis fuertes!'],
+    lions:['Dieu a fermé la gueule des lions pour Daniel. Parle-leur avec foi !', 'God shut the lions’ mouths for Daniel. Speak to them with faith!', 'Dios cerró la boca de los leones por Daniel. ¡Háblales con fe!'],
+    sous:['Une pierre ferme la caverne. Jésus a roulé la pierre du tombeau : pousse-la !', 'A stone closes the cave. Jesus rolled away the stone of the tomb: push it!', 'Una piedra cierra la cueva. Jesús removió la piedra del sepulcro: ¡empújala!'],
+  };
+  const MENT_WIN = ['Gloire à Dieu ! Ce que tu as vu, la Bible le raconte : Il est le même aujourd’hui.', 'Glory to God! What you saw, the Bible tells: He is the same today.', '¡Gloria a Dios! Lo que viste, la Biblia lo cuenta: Él es el mismo hoy.'];
+  // la ligne sous la jauge, en haut à droite
+  function hud() {
+    if (!D) return null; const K = D.k;
+    if (K === 'jericho') return 'B : 7 louanges sur les murailles';
+    if (K === 'mer') return "→ Cours jusqu'à l'autre rive !";
+    if (K === 'carmel') return "Ramasse les 12 pierres de l'autel";
+    if (K === 'tempete') return 'Garde B appuyé : « Silence ! »';
+    if (K === 'veille') return "Tiens bon jusqu'à l'aube";
+    if (K === 'lazare') return D.ph ? 'B vers le tombeau : « Lazare, sors ! »' : 'Chasse les gardiens du tombeau';
+    if (K === 'lions') return 'B : calme les lions';
+    if (K === 'pente') return D.lit < D.dis.length ? 'Langues de feu → disciples' : null;
+    return null;
+  }
+  // les mensonges de la horde parlent du combat en cours
+  const LIE = {
+    jericho:['Ces murs sont trop hauts', 'Chanter ne sert à rien', 'Tu ne passeras jamais'],
+    mer:['Pharaon va te rattraper', "La mer va t'engloutir", 'Retourne en Égypte'],
+    carmel:['Le feu ne tombera pas', 'Ton Dieu ne répond pas', 'Personne ne t’écoute'],
+    tempete:['Le bateau va couler', 'Dieu dort', 'Tu vas te noyer'],
+    veille:['Dors, tu es fatigué', 'La nuit ne finira jamais', 'Ils t’ont tous laissé'],
+    lazare:['C’est trop tard', 'Il est mort depuis 4 jours', 'Rien ne peut le sauver'],
+    pente:['Restez cachés', 'Vous avez peur', 'Vous êtes seuls'],
+    lions:['Les lions vont te dévorer', 'Personne ne viendra', 'Tu es perdu'],
+    sous:['Tu es enfermé sous la terre', 'Tu ne remonteras pas', 'Personne ne te voit ici'],
+  };
+  function lieTheme() {
+    const T = LIE[D.k]; if (!T || p.x < D.A - 120) return;
+    for (const q of lies) if (!q.l46) { q.l46 = 1; q.t = T[Math.floor(Math.random() * T.length)]; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; const w = ctx.measureText(tr(q.t)).width + 14; if (q.vx < 0) q.x += q.w - w; q.w = w; }
+  }
   function release() { for (const f of foes) if (f.horde && f.fz) { f.fz = 0; f.min = D.A + 20; f.max = D.maxX || BARRIER - 6; } horde.pool = D.pool || 0; if (D.k === 'veille') { horde.every = 60; horde.cap = 7; } }
 
   function win(t, sub) {
@@ -14165,6 +14208,8 @@ const L46 = (() => {
     B.l46h = false; B.x = Math.min(BARRIER - B.w - 10, p.x + 140); B.y = FLOOR - B.h - 60; B.hurt = 0; B.hp = 1;
     force = true; try { damageFoe(B, 99); } finally { force = false; }
     B.y = -4000; bigSay(t, sub); sfx('win');
+    if (D.guard) lives = Math.min(9, lives + 1);
+    if (MENT[D.k]) mentorSay(MENT_WIN);
   }
 
   function pre() {
@@ -14176,6 +14221,8 @@ const L46 = (() => {
   function post() {
     if (!D) return; D.t++; const B = boss(), hx = p.x + p.w / 2, A = D.A, L = LEVELS[level];
     if (UNDER.has(D.k)) under(B, hx);
+    lieTheme();
+    if (!D.ment && MENT[D.k] && hx > A + (UNDER.has(D.k) ? -120 : 40)) { D.ment = 1; mentorSay(MENT[D.k]); }
     if (!D.entered && hx > A + (UNDER.has(D.k) ? 190 : 90)) { D.entered = true; if (HIDE.has(D.k)) release(); enter(hx); }
     const K = D.k;
     if (K === 'jericho') {
@@ -14381,7 +14428,7 @@ const L46 = (() => {
     }
     if (D.fade) { const a = Math.sin(Math.PI * D.fade / 50) * .92; ctx.save(); ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.fillStyle = 'rgba(70,46,28,' + a.toFixed(2) + ')'; ctx.fillRect(0, 0, 800, 400); ctx.restore(); }
   }
-  return { build, pre, post, back, world, front, D:() => D, npc:() => (D ? D.npc : []), shield:f => !!(f && f.l46h && !force), setW:v => { inW = v; }, inW:() => inW, low:() => (D && UNDER.has(D.k) && D.in ? -20 : 0) };
+  return { build, pre, post, back, world, front, D:() => D, hud, npc:() => (D ? D.npc : []), shield:f => !!(f && f.l46h && !force), setW:v => { inW = v; }, inW:() => inW, low:() => (D && UNDER.has(D.k) && D.in ? -20 : 0) };
 })();
 { for (const [fr, en, es] of [
   ['Les murailles', 'The walls', 'Las murallas'], ['La mer Rouge', 'The Red Sea', 'El mar Rojo'], ["L'autel de pierres", 'The stone altar', 'El altar de piedras'], ['La tempête', 'The storm', 'La tormenta'], ['La nuit', 'The night', 'La noche'],
@@ -14406,6 +14453,27 @@ const L46 = (() => {
   trCache.clear(); }
 // branchements du lot 46
 { const b0 = buildLevel; buildLevel = function (n) { const r = b0.apply(this, arguments); try { L46.build(n); } catch (e) { console.error(e); } return r; }; }
+// Lot 47 (11 déc. 2026) : un ennemi qui marche reste sur le sol qui le porte (toits, rochers et montagnes ajoutés après coup)
+function keepFoesOnGround() {
+  if (gameMode !== 'plat') return;
+  const G = blocks.filter(b => !b.rock).concat(plats.filter(q => !q.kind || q.kind === 'l45br'));
+  const on = (x, y) => G.find(b => x > b.x && x < b.x + b.w && Math.abs(b.y - y) < 8);
+  for (const f of foes) {
+    if (f.dead || f.fly || f.boss || f.giant || f.horde || f.l46l || f.l46p || f.l46d || f.bh || f.wave || f.min === undefined) continue; // les cavaliers de la grande bataille sautent les ravins : on les laisse
+    let cx = f.x + f.w / 2, feet = (f.yb !== undefined ? f.yb : f.y) + f.h, g = on(cx, feet);
+    if (!g) { // en l'air : on le pose sur le sol juste en dessous
+      const below = G.filter(b => cx > b.x + 4 && cx < b.x + b.w - 4 && b.y >= feet - 8).sort((a, b) => a.y - b.y)[0]; if (!below) continue;
+      const dy = below.y - feet; f.y += dy; if (f.yb !== undefined) f.yb += dy; feet = below.y; g = below; }
+    let L = g.x, R = g.x + g.w, grew = true; // le sol continu de part et d'autre
+    while (grew) { grew = false; for (const b of G) if (Math.abs(b.y - g.y) < 6 && b.x <= R + 2 && b.x + b.w >= L - 2 && (b.x < L || b.x + b.w > R)) { L = Math.min(L, b.x); R = Math.max(R, b.x + b.w); grew = true; } }
+    // pas de passage à travers un mur posé sur ce sol (maison, rocher)
+    for (const b of blocks) if (b.y < feet - 10 && b.y + b.h > feet - 10) { if (b.x + b.w <= cx && b.x + b.w > L) L = b.x + b.w; if (b.x >= cx && b.x < R) R = b.x; }
+    f.min = Math.max(f.min, L + 2); f.max = Math.min(f.max, R - 2); // f.max = bord droit permis du corps
+    if (f.max - f.w < f.min) { f.min = Math.max(L + 2, Math.min(R - 2 - f.w, f.x)); f.max = f.min + f.w; }
+    f.x = Math.max(f.min, Math.min(f.max - f.w, f.x));
+  }
+}
+{ const b0 = buildLevel; buildLevel = function (n) { const r = b0.apply(this, arguments); try { keepFoesOnGround(); } catch (e) { console.error(e); } return r; }; }
 { const u0 = update; update = function () { const on = state === 'play' && gameMode === 'plat'; if (on) { try { L46.pre(); } catch (e) { console.error(e); } } u0(); if (on && state === 'play') { try { L46.post(); } catch (e) { console.error(e); } } }; }
 { const r0 = g3Render; g3Render = function (layer) { const on = gameMode === 'plat' && !!L46.D(); if (on && layer === 2) L46.setW(true); try { r0(layer); } finally { L46.setW(false); }
   if (!on) return; try { if (layer === 2) L46.world(); if (layer === 3) L46.front(); } catch (e) { console.error(e); } }; }
@@ -14414,6 +14482,8 @@ const L46 = (() => {
 { const g0 = drawGiantDark; drawGiantDark = function () { const D = L46.D(); if (D && D.stone && (D.in || D.up)) return; return g0.apply(this, arguments); }; } // pas d'effet sombre dans les cavernes
 { const s0 = g3SyncAll; g3SyncAll = function () { const N = L46.npc(); if (!N.length) return s0(); const c0 = captives; captives = c0.concat(N); try { s0(); } finally { captives = c0; } }; }
 
+for (const [fr, en, es] of [["B : 7 louanges sur les murailles", "B: 7 praises on the walls", "B: 7 alabanzas sobre las murallas"], ["→ Cours jusqu'à l'autre rive !", "→ Run to the other shore!", "→ ¡Corre hasta la otra orilla!"], ["Ramasse les 12 pierres de l'autel", "Pick up the 12 stones of the altar", "Recoge las 12 piedras del altar"], ["Garde B appuyé : « Silence ! »", "Hold B: “Quiet!”", "Mantén B: «¡Silencio!»"], ["Tiens bon jusqu'à l'aube", "Hold on until dawn", "Resiste hasta el alba"], ["B vers le tombeau : « Lazare, sors ! »", "B at the tomb: “Lazarus, come out!”", "B hacia el sepulcro: «¡Lázaro, sal fuera!»"], ["Chasse les gardiens du tombeau", "Drive away the tomb guards", "Expulsa a los guardianes del sepulcro"], ["B : calme les lions", "B: calm the lions", "B: calma a los leones"], ["Langues de feu → disciples", "Tongues of fire → disciples", "Lenguas de fuego → discípulos"], ["Ces murs sont trop hauts", "These walls are too high", "Estos muros son demasiado altos"], ["Chanter ne sert à rien", "Singing is useless", "Cantar no sirve de nada"], ["Tu ne passeras jamais", "You will never get through", "Nunca pasarás"], ["Pharaon va te rattraper", "Pharaoh will catch you", "El faraón te alcanzará"], ["La mer va t'engloutir", "The sea will swallow you", "El mar te tragará"], ["Retourne en Égypte", "Go back to Egypt", "Vuelve a Egipto"], ["Le feu ne tombera pas", "The fire will not fall", "El fuego no caerá"], ["Ton Dieu ne répond pas", "Your God does not answer", "Tu Dios no responde"], ["Personne ne t’écoute", "No one is listening to you", "Nadie te escucha"], ["Le bateau va couler", "The boat will sink", "El barco se hundirá"], ["Dieu dort", "God is asleep", "Dios duerme"], ["Tu vas te noyer", "You will drown", "Te vas a ahogar"], ["Dors, tu es fatigué", "Sleep, you are tired", "Duerme, estás cansado"], ["La nuit ne finira jamais", "The night will never end", "La noche nunca terminará"], ["Ils t’ont tous laissé", "They all left you", "Todos te dejaron"], ["C’est trop tard", "It is too late", "Es demasiado tarde"], ["Il est mort depuis 4 jours", "He has been dead for 4 days", "Lleva 4 días muerto"], ["Rien ne peut le sauver", "Nothing can save him", "Nada puede salvarlo"], ["Restez cachés", "Stay hidden", "Quedaos escondidos"], ["Vous avez peur", "You are afraid", "Tenéis miedo"], ["Vous êtes seuls", "You are alone", "Estáis solos"], ["Les lions vont te dévorer", "The lions will eat you", "Los leones te devorarán"], ["Personne ne viendra", "No one will come", "Nadie vendrá"], ["Tu es perdu", "You are lost", "Estás perdido"], ["Tu es enfermé sous la terre", "You are shut in under the earth", "Estás encerrado bajo tierra"], ["Tu ne remonteras pas", "You will never come back up", "Nunca volverás a subir"], ["Personne ne te voit ici", "No one sees you here", "Nadie te ve aquí"]]) for (const [l, v] of [['en', en], ['es', es]]) { TR[l].set(fr, v); TRU[l].set(fr.toUpperCase(), v.toUpperCase()); }
+trCache.clear();
 buildLevel(0); placePlayer(); loop();
 </script>
 </body>
