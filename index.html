@@ -2257,6 +2257,7 @@ function tr(s) {
   ctx.measureText = function (t) { return mt.call(this, tr(t)); }; }
 const keys = {};
 let state = 'title', stT = 0, sel = 0, lives = 5, score = 0, cam = 0, level = 0, levelT = 0;
+let camV = 0; // caméra verticale : descend le décor quand le héros grimpe tout en haut (arbre, palmier, corde, char de feu)
 let p, coins = [], foes = [], fires = [], lies = [], texts = [], god = { x:0, y:0 }, cp = 60;
 let captives = [], cage = null, horde = { pool:0, t:0, cap:0, on:false };
 let encs = [], boost = 0, rains = 0, rainMark = 0, storm = 0, bolts = [], drops = [], bigMsg = null;
@@ -2764,7 +2765,7 @@ function drawCaptives() {
 }
 function placePlayer() {
   p = { x:START_X, y:FLOOR - 60, w:36, h:60, vx:0, vy:0, face:1, air:true, punch:0, cd:0, inv:0, dj:false, prevJ:false, coy:0, buf:0, jumping:false, on:null };
-  cam = 0; cp = START_X; cpY = FLOOR; p.ride = 0; p.still = 0; p.sinking = false; fires = []; lies = []; texts = []; flameParts = []; god = { x:p.x - 70, y:p.y - 90 };
+  cam = 0; camV = 0; cp = START_X; cpY = FLOOR; p.ride = 0; p.still = 0; p.sinking = false; fires = []; lies = []; texts = []; flameParts = []; god = { x:p.x - 70, y:p.y - 90 };
   words = []; balls = []; for (const a of angels) { a.x = p.x; a.y = p.y; }
   p.mount = null; p2Reset();
 }
@@ -3187,6 +3188,7 @@ function update() {
   if (p.x > LEVEL_W - 120 && (!boss || boss.dead)) { levelDone(); return; }
   const tc = Math.max(0, Math.min(LEVEL_W - 800, p.x - 300 + p.face * (p.ride > 0 ? 130 : 40)));
   cam += (tc - cam) * .1;
+  { const lo = typeof L45 !== 'undefined' ? L45.low() : 0, tv = Math.max(lo, Math.min(260, 120 - p.y)); camV += (tv - camV) * (Math.abs(tv) > Math.abs(camV) ? .14 : .08); if (Math.abs(camV) < .5) camV = 0; }
 }
 
 // ---------- Dessin ----------
@@ -9638,6 +9640,8 @@ function draw3D() {
   ctx.save(); ctx.translate(sx, sy);
   if (!G3.full) { drawBackground(L, T); if (!G3.water) drawLiquid(T); }
   ctx.restore();
+  if (camV) { if (curT && curT.sky) { ctx.fillStyle = camV > 0 ? curT.sky[0] : (curT.dirt2 || '#2a1a10'); ctx.fillRect(0, 0, 800, 400); } ctx.save(); ctx.translate(0, camV); if (!G3.full) drawBackground(L, T); ctx.restore(); } // le ciel descend un peu avec le reste
+  ctx.setTransform(2, 0, 0, 2, 0, 2 * camV);
   g3Render(2); // le monde
   ctx.save(); ctx.translate(sx, sy);
   if (K === 'jonas') lot17Back();
@@ -9663,6 +9667,7 @@ function draw3D() {
   if (K === 'samar' && x17.man && !x17.man.carry && !x17.man.safe) { ctx.globalAlpha = .7 + Math.sin(t / 250) * .3; label('Le blessé', x17.man.x - cam, x17.man.y - 44, 15, '#ffe27a'); ctx.globalAlpha = 1; }
   for (const x of texts) { ctx.globalAlpha = Math.min(1, x.life / 25); const pop = x.big ? 32 * Math.min(1, .5 + (90 - x.life) / 12) : 18; label(x.t, Math.max(90, Math.min(710, x.x - cam)), x.y, Math.round(pop), x.col); ctx.globalAlpha = 1; }
   ctx.restore(); shake *= .86;
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
   drawGiantDark();
   drawHUD(L, boss); lot17Hud();
   drawVerseShow(); drawBigMsg();
@@ -10592,9 +10597,9 @@ const OB26 = (() => {
     const busy = (x0, x1) => jets.some(j => j.x > x0 - 30 && j.x < x1 + 30); // les ronces de ce sol seront remplacées
     const NEW = new Set(['tree', 'current', 'ford', 'storm']), order = types.slice(); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
     order.sort((a, b) => (NEW.has(b) ? 1 : 0) - (NEW.has(a) ? 1 : 0)); // les parcours 12, 13, 14, 17 passent en premier
-    let placed = 0; const usedB = new Set(), usedG = new Set();
-    for (let round = 0; round < 2 && placed < 4; round++) for (const t of order) {
-      if (placed >= 4) break;
+    let placed = 0; const usedB = new Set(), usedG = new Set(), MAX26 = (typeof L45 !== 'undefined' && L45.wants(L)) ? 2 : 4; // Lot 45 : on laisse de la place aux nouveaux passages
+    for (let round = 0; round < 2 && placed < MAX26; round++) for (const t of order) {
+      if (placed >= MAX26) break;
       if (GAP_T.has(t)) { const g = gaps.find(q => !usedG.has(q)); if (!g) continue; usedG.add(g); makeGap(t, g, R); placed++; }
       else { const b = free.find(q => !usedB.has(q)); if (!b) continue; const x0 = b.x + b.w * .3, x1 = b.x + b.w * .75; if (busy(x0, x1)) { usedB.add(b); continue; } usedB.add(b); thorns = thorns.filter(q => !(q.x + q.w > b.x - 10 && q.x < b.x + b.w + 10)); makeBlock(t, b, R); placed++; }
     }
@@ -13717,6 +13722,689 @@ function showRecords(which) {
   pauseTexts = function () { pt0(); if (state === 'play' && gameMode === 'plat' && !race) kb.style.display = ''; };
 }
 // (bouton 💬 essayé puis retiré le 10 déc. 2026 : on garde le geste « frotter », plus ergonomique)
+
+// ================== Lot 45 (11 déc. 2026) : monter et descendre, un piège propre à chaque lieu, des plateformes vivantes, et Bartimée ==================
+// Idée 1 : toits à escalader (villes), montagne à gravir (Sinaï, Carmel…), grotte où l'on descend (désert, vallée…)
+// Idée 3 : Jéricho (murailles qui tombent sous les paroles de vie), Jérusalem (tables des marchands à renverser),
+//          Nazareth (l'atelier du charpentier : frappe le bois pour bâtir le pont), Gethsémani et Oliviers (le pressoir à huile)
+// Idée 4 : ascenseurs, planche-balançoire au-dessus d'un ravin, éboulements (regarde les ombres)
+// Niveau 37 : « Bartimée et la foule » — chaque malade guéri se met à suivre le héros et combat à ses côtés
+const L45 = (() => {
+  const BY = {
+    galilee:['toits', 'balance'], nazareth:['atelier', 'toits', 'balance'], jordan:['balance', 'grotte'], desert:['grotte', 'eboul', 'mont'],
+    jericho:['murailles', 'toits'], capharnaum:['toits', 'balance'], bethanie:['toits', 'grotte'], jerusalem:['tables', 'toits', 'ascenseur'],
+    lake:['balance'], merrouge:['grotte', 'eboul'], carmel:['mont', 'eboul', 'ascenseur'], sinai:['mont', 'eboul', 'ascenseur'], ciel:['ascenseur'],
+    fournaise:['ascenseur', 'grotte'], lions:['grotte', 'eboul'], garden:['pressoir', 'balance'], oliviers:['pressoir', 'mont'],
+    pentecote:['toits', 'ascenseur'], tentation:['mont', 'eboul', 'grotte'], valley:['grotte', 'eboul'],
+  };
+  let S = null;
+  const reset = () => { S = { houses:[], mounts:[], caves:[], walls:[], tables:[], piles:[], bridges:[], press:[], els:[], saws:[], rockZ:[], rocks:[], told:{} }; };
+  reset();
+  const tell = (k, x, y, t) => { if (S.told[k]) return; S.told[k] = true; say(x, y, t, '#fff3a0', true); };
+
+  // ---------- petits outils ----------
+  function hexRGB(h) { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(h); if (m) return [+m[1], +m[2], +m[3]]; h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function sh(h, k) { const c = hexRGB(h).map(v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)); return 'rgb(' + c.join(',') + ')'; }
+  function box(x, y, w, h, c, r) { ctx.beginPath(); if (ctx.roundRect && r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, sh(c, .14)); g.addColorStop(1, sh(c, -.16)); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = sh(c, -.55); ctx.lineWidth = 2.2; ctx.stroke(); }
+  const vis = (x, w) => x + (w || 0) > cam - 60 && x < cam + 860;
+  const busy = [];
+  const free = (a, b) => !busy.some(([x0, x1]) => b > x0 && a < x1);
+  function grounds() {
+    return blocks.filter(b => !b.rock && !b.secret && !b.brick && !b.wall18 && !b.mount18 && !b.house && !b.wall26 && !b.cliff && !b.climbB && !b.darkB && !b.l45
+      && b.w >= 540 && b.x > 700 && b.x + b.w < arenaX - 60 && b.y >= FLOOR - 100).sort((a, b) => a.x - b.x);
+  }
+  // vider une bande du niveau : planches simples, pierres, décor ; les ennemis s'écartent
+  function clear(x0, x1, top) {
+    plats = plats.filter(q => q.range || q.kind || q.crumble || q.hid || q.x + q.w < x0 || q.x > x1 || q.y > top);
+    coins = coins.filter(c => c.got || c.x < x0 || c.x > x1);
+    deco = deco.filter(d => d.x < x0 - 20 || d.x > x1 + 20);
+    thorns = thorns.filter(t => t.x + t.w < x0 - 10 || t.x > x1 + 10);
+    if (typeof encs !== 'undefined') encs = encs.filter(e => e.x < x0 - 10 || e.x > x1 + 10);
+    for (const h of hearts) if (h.x > x0 - 10 && h.x < x1 + 10) { h.x = x0 - 60; h.y = top - 40; }
+    if (vscroll && vscroll.x > x0 - 10 && vscroll.x < x1 + 10) { vscroll.x = x1 + 70; vscroll.y = top - 40; }
+    for (const f of foes) {
+      if (f.fly || f.boss || f.horde || f.lion) continue;
+      if (f.max < x0 || f.min > x1 || f.y + f.h < top - 30) continue;
+      const L = [f.min, x0 - 10], Rg = [x1 + 10, f.max], use = (L[1] - L[0]) >= (Rg[1] - Rg[0]) ? L : Rg;
+      if (use[1] - use[0] < f.w + 20) { f.min = x1 + 20; f.max = x1 + 160; } else { f.min = use[0]; f.max = use[1]; }
+      f.x = Math.max(f.min, Math.min(f.max - f.w, f.x));
+    }
+    // les souffrants et les passants s'écartent
+    const out = x => x > x0 - 50 && x < x1 + 50;
+    const surf = x => { let y = 999; for (const o of blocks) if (!o.l45 && !o.rock && x > o.x + 20 && x < o.x + o.w - 20 && o.y < y) y = o.y; return y; };
+    const move = (o, keepY) => { for (const nx of [x1 + 90, x0 - 90, x1 + 170, x0 - 170, x1 + 260, x0 - 260]) { const y = surf(nx); if (y < 900 && Math.abs(y - top) < 120 && free(nx - 30, nx + 30)) { o.x = nx; if (!keepY) o.y = y; return; } } o.x = x0 - 90; };
+    if (typeof SUF !== 'undefined') for (const s of SUF.S || []) if (out(s.x)) move(s);
+    if (typeof passers !== 'undefined') for (const P of passers) if (out(P.x)) { move(P); if (P.x0 !== undefined) P.x0 = P.x; }
+    busy.push([x0 - 30, x1 + 30]);
+  }
+  // trouver une place libre de largeur w sur un sol (en partant du milieu)
+  function spot(b, w, mL, mR) { mR = mR === undefined ? mL : mR; const a = b.x + mL, z = b.x + b.w - mR - w; if (z < a) return null;
+    const c = (a + z) / 2, xs = []; for (let x = a; x <= z; x += 15) xs.push(x); xs.push(z); xs.sort((u, v) => Math.abs(u - c) - Math.abs(v - c));
+    for (const x of xs) if (free(x, x + w)) return x; return null; }
+  const addCoin = (x, y, kind) => coins.push({ x, y, got:false, kind:kind || 'gold' });
+
+  // ---------- IDÉE 1 : monter et descendre ----------
+  function toits(b) { // trois maisons à toit plat, de plus en plus hautes
+    const W = [110, 100, 120], Hh = [70, 135, 200], gap = 34, tot = W[0] + W[1] + W[2] + gap * 2;
+    const x0 = spot(b, tot, 80, 70); if (x0 === null) return false; const x1 = x0 + tot; clear(x0, x1, b.y);
+    let x = x0;
+    for (let i = 0; i < 3; i++) { const h = { x, y:b.y - Hh[i], w:W[i], h:Hh[i], house:true, l45:'toit', i }; blocks.push(h); S.houses.push(h);
+      addCoin(x + W[i] * .35, h.y - 26, i === 2 ? 'red' : 'gold'); addCoin(x + W[i] * .7, h.y - 26, i === 1 ? 'blue' : 'gold'); x += W[i] + gap; }
+    const top = S.houses[S.houses.length - 1]; addCoin(top.x + top.w / 2, top.y - 70, 'glory');
+    return true;
+  }
+  function mont(b) { // une montagne en gradins, un sommet, puis la descente
+    let up = [70, 140, 210], dn = [150, 70], sumH = 265; const wU = 85, wS = 110, wD = 70; let tot = wU * 3 + wS + wD * 2;
+    let x0 = spot(b, tot, 60, 50); if (x0 === null) { up = [70, 140]; dn = [90]; sumH = 200; tot = wU * 2 + wS + wD; x0 = spot(b, tot, 60, 50); } if (x0 === null) return false; const x1 = x0 + tot; clear(x0, x1, b.y);
+    const M = { x:x0, w:tot, base:b.y, parts:[] }; let x = x0;
+    const put = (w, h, sum) => { const o = { x, y:b.y - h, w, h, house:true, l45:'mont', sum }; blocks.push(o); M.parts.push(o); x += w; };
+    for (const h of up) put(wU, h); put(wS, sumH, true); for (const h of dn) put(wD, h);
+    S.mounts.push(M);
+    up.forEach((h, i) => addCoin(x0 + wU * (i + .5), b.y - h - 28, i % 2 ? 'purple' : 'blue'));
+    const sx = x0 + wU * up.length + wS / 2; addCoin(sx - 25, b.y - sumH - 35, 'gold'); addCoin(sx + 25, b.y - sumH - 35, 'gold'); addCoin(sx, b.y - sumH - 80, 'glory');
+    return true;
+  }
+  function grotte(b) { // le sol s'enfonce : on descend dans une grotte, on remonte de l'autre côté
+    const w = 300, cx0 = spot(b, w, 150, 140); if (cx0 === null) return false; const cx1 = cx0 + w; clear(cx0, cx1, b.y);
+    const end = b.x + b.w, top = b.y; b.w = cx0 - b.x;
+    const C = { x:cx0, y:top + 70, w, h:600 - top, house:true, l45:'grotte', top }; blocks.push(C);
+    blocks.push({ x:cx1, y:top, w:end - cx1, h:b.h, l45:'bord' });
+    S.caves.push(C);
+    for (let i = 0; i < 4; i++) addCoin(cx0 + 50 + i * 66, C.y - 28, i === 2 ? 'purple' : 'gold');
+    addCoin(cx0 + w / 2, C.y - 95, 'glory');
+    const L = LEVELS[level], names = L.foes.length ? L.foes : DEMONS;
+    for (let k = 0; k < 2; k++) { const name = names[(k * 3 + level) % names.length], fw = 32, fh = 28;
+      foes.push({ name, kind:L.kind, x:cx0 + 70 + k * 120, y:C.y - fh, w:fw, h:fh, min:cx0 + 10, max:cx1 - 10, d:k ? 1 : -1, dead:false,
+        hp:1 + (L.strong ? 1 : 0), hurt:0, spd:.8, col:(L.kind === 'mal' ? SICK : EVIL)[k % 6] }); }
+    total = foes.filter(f => !f.boss && !f.horde && f.kind === L.kind).length;
+    return true;
+  }
+  // un ravin : on coupe un sol en deux (pour le pont du charpentier et la balançoire)
+  function ravin(b, gw) {
+    const s0 = spot(b, gw + 80, 120, 110); if (s0 === null) return null; const g0 = s0 + 40, g1 = g0 + gw; clear(g0 - 40, g1 + 40, b.y);
+    const end = b.x + b.w; b.w = g0 - b.x; blocks.push({ x:g1, y:b.y, w:end - g1, h:b.h, l45:'bord' });
+    return { g0, g1, top:b.y };
+  }
+
+  // ---------- IDÉE 3 : un piège propre à chaque lieu ----------
+  function murailles(b) { // Jéricho : la muraille tombe sous les paroles de vie (B)
+    const s0 = spot(b, 170, 80); if (s0 === null) return false; const x = s0 + 60; clear(x - 60, x + 110, b.y);
+    const W = { x, y:b.y - 190, w:50, h:190, house:true, l45:'mur', hp:5, hpMax:5, shk:0 }; blocks.push(W); S.walls.push(W); return true;
+  }
+  function tables(b) { // Jérusalem : les tables des marchands du Temple (X les renverse)
+    const s0 = spot(b, 370, 60); if (s0 === null) return false; const x0 = s0 + 40; clear(x0 - 40, x0 + 330, b.y);
+    for (let i = 0; i < 2; i++) { const T = { x:x0 + i * 190, y:b.y - 175, w:90, h:175, house:true, l45:'table', top:b.y }; blocks.push(T); S.tables.push(T); }
+    return true;
+  }
+  function atelier(b) { // Nazareth : frappe le tas de bois (X) et le pont se construit
+    const R = ravin(b, 240); if (!R) return false;
+    const P = { x:R.g0 - 70, y:R.top, R, built:0, planks:[] }; S.piles.push(P); return true;
+  }
+  function pressoir(b) { // Gethsémani (« pressoir à huile ») : les meules tombent, passe quand elles remontent
+    let k = 2, s0 = spot(b, 330, 60); if (s0 === null) { k = 1; s0 = spot(b, 160, 60); } if (s0 === null) return false; const x0 = s0 + 30; clear(x0 - 30, x0 + (k === 2 ? 300 : 130), b.y);
+    for (let i = 0; i < k; i++) S.press.push({ x:x0 + i * 170, w:84, top:b.y, y:b.y - 230, ph:i * 80, st:0 });
+    return true;
+  }
+
+  // ---------- IDÉE 4 : des plateformes vivantes ----------
+  function ascenseur(b) {
+    const s0 = spot(b, 280, 60); if (s0 === null) return false; const x0 = s0 + 20; clear(x0 - 20, x0 + 260, b.y);
+    const E = { x:x0, y:b.y - 20, w:80, h:12, kind:'l45el', ob26:1, lo:b.y - 22, hi:b.y - 250, ph:0, dy:0 }; plats.push(E); S.els.push(E);
+    const ledge = { x:x0 + 105, y:b.y - 250, w:140, h:14 }; plats.push(ledge);
+    addCoin(ledge.x + 30, ledge.y - 28, 'blue'); addCoin(ledge.x + 70, ledge.y - 28, 'gold'); addCoin(ledge.x + 110, ledge.y - 28, 'red'); addCoin(ledge.x + 70, ledge.y - 80, 'glory');
+    return true;
+  }
+  function balance(b) { // une planche posée sur un pivot au-dessus d'un ravin : elle penche du côté où tu marches
+    const R = ravin(b, 220); if (!R) return false;
+    const n = 8, L = 280, x0 = (R.g0 + R.g1) / 2 - L / 2, Wv = { piv:(R.g0 + R.g1) / 2, y:R.top - 6, L, a:-.3, segs:[] };
+    for (let i = 0; i < n; i++) { const q = { x:x0 + i * L / n, y:Wv.y, w:L / n + 1, h:10, kind:'l45saw', ob26:1, dy:0 }; plats.push(q); Wv.segs.push(q); }
+    S.saws.push(Wv); addCoin(Wv.piv, R.top - 90, 'purple'); return true;
+  }
+  function eboul(b) { // des pierres tombent de la montagne : leur ombre te prévient
+    const x0 = spot(b, 320, 60); if (x0 === null) return false; const x1 = x0 + 320; busy.push([x0, x1]);
+    S.rockZ.push({ x0, x1, top:b.y, t:40 }); return true;
+  }
+  const MAKE = { toits, mont, grotte, murailles, tables, atelier, pressoir, ascenseur, balance, eboul };
+
+  function build(n) {
+    reset(); busy.length = 0;
+    const L = LEVELS[n]; if (!L || gameMode !== 'plat' || race || n === LV3D || L.boss || (L.x17 && L.x17 !== 'suivre')) return;
+    const list = BY[L.theme]; if (!list) return;
+    // ce qui est déjà pris par les autres obstacles
+    const O = (typeof OB26 !== 'undefined') ? OB26.O : {};
+    for (const t of O.trees || []) busy.push([t.tx - 150, t.tx + 150]);
+    for (const w of O.wells || []) busy.push([w.hb.x - 140, w.hb.x + w.hb.w + 30]);
+    for (const pl of O.palms || []) busy.push([pl.x - 40, pl.x + 130]);
+    for (const z of O.sands || []) busy.push([z.x - 40, z.x + z.w + 40]);
+    for (const w of O.walls || []) busy.push([w.b.x - 90, w.b.x + w.b.w + 60]);
+    for (const g of O.gens || []) busy.push([g.x - 320, g.x + 60]);
+    for (const j of jets) busy.push([j.x - 50, j.x + 50]);
+    for (const b of blocks) if (b.rock) busy.push([b.x - 30, b.x + b.w + 30]);
+    for (const q of plats) if (q.kind && q.kind !== 'boat') busy.push([q.x - 40, q.x + q.w + 40]);
+    for (const ch of chariots) busy.push([ch.x - 60, ch.x + 120]);
+    const G = grounds(), used = new Set(); let placed = 0; S.busy = busy; S.G = G;
+    for (const k of list) { if (placed >= 3) break;
+      const order = G.filter(b => !used.has(b)); // une pièce par sol, en allant du début vers la fin
+      const pick = order[Math.min(order.length - 1, Math.floor(order.length * (placed + .5) / 3))];
+      for (const b of [pick].concat(order)) { if (!b || used.has(b)) continue; let ok = false; try { ok = MAKE[k](b); } catch (e) { console.error(e); } if (ok) { used.add(b); placed++; break; } }
+    }
+  }
+
+  // ---------- avant le mouvement du héros : ascenseurs et balançoires bougent, et le portent ----------
+  function pre() {
+    const t = levelT, hx = p.x + p.w / 2;
+    for (const E of S.els) { const k = (1 - Math.cos(t * .012 + E.ph)) / 2, ny = E.lo + (E.hi - E.lo) * k; E.dy = ny - E.y; E.y = ny; if (p.on === E) p.y += E.dy; }
+    for (const W of S.saws) {
+      const near = Math.abs(hx - W.piv) < W.L / 2 + 160, tgt = near ? Math.max(-.32, Math.min(.32, (hx - W.piv) / 150 * .32)) : W.a;
+      W.a += (tgt - W.a) * .08;
+      for (const q of W.segs) { const cx = q.x + q.w / 2, ny = W.y + (cx - W.piv) * Math.tan(W.a); q.dy = ny - q.y; q.y = ny; if (p.on === q) p.y += q.dy; }
+    }
+  }
+
+  // ---------- après le mouvement du héros ----------
+  function post() {
+    const t = levelT, hx = p.x + p.w / 2, feet = p.y + p.h;
+    const punch = p.punch === 12 ? { x:p.face > 0 ? p.x + p.w - 4 : p.x - 52, y:p.y, w:56, h:p.h } : null;
+    for (const H of S.houses) if (H.i === 0 && Math.abs(hx - H.x) < 260) tell('toits', H.x + 60, H.y - 70, 'Grimpe sur les toits : tout en haut, une récompense !');
+    for (const M of S.mounts) if (Math.abs(hx - M.x) < 260) tell('mont', M.x + 80, M.base - 120, 'Gravis la montagne jusqu\'au sommet !');
+    for (const C of S.caves) if (Math.abs(hx - C.x) < 280) tell('grotte', C.x + 40, C.top - 70, 'Une grotte ! Descends chercher les trésors.');
+    // Jéricho : les paroles de vie frappent la muraille
+    for (const W of S.walls) { if (W.down) { W.down++; continue; }
+      if (Math.abs(hx - W.x) < 320) tell('mur', W.x - 60, W.y - 20, 'Loue Dieu : lance des paroles de vie (B) sur la muraille !');
+      for (const w of words) if (!w.l45 && hit(w, W)) { w.l45 = 1; w.life = 0; W.hp--; W.shk = 10; sfx('pop'); dust(W.x + W.w / 2, w.y + 10, 4); }
+      if (W.shk > 0) W.shk--;
+      if (W.hp <= 0) { W.down = 1; blocks = blocks.filter(o => o !== W); shake = 10; flash = Math.max(flash, .4); sfx('thunder'); score += 200; for (let i = 0; i < 10; i++) dust(W.x + Math.random() * W.w, W.top || W.y + W.h, 4);
+        say(W.x + W.w / 2, W.y + 40, 'Les murailles tombent ! (Josué 6:20)', '#ffe27a', true); for (let i = 0; i < 4; i++) dropGem(W.x + W.w / 2, W.y + W.h - 60, false, (i - 1.5) * 1.8, true); }
+    }
+    // Jérusalem : renverser les tables des marchands
+    for (const T of S.tables) { if (T.down) { T.down++; continue; }
+      if (Math.abs(hx - T.x) < 300) tell('tables', T.x + 40, T.y - 30, 'Ma maison est une maison de prière ! Renverse les tables (X)');
+      if (punch && hit(punch, T)) { T.down = 1; blocks = blocks.filter(o => o !== T); sfx('hit'); shake = 6; score += 120; dust(T.x + T.w / 2, T.top, 8);
+        for (let i = 0; i < 5; i++) dropGem(T.x + T.w / 2, T.top - 60, false, (i - 2) * 1.6, true); say(T.x + T.w / 2, T.y + 30, 'Table renversée !', '#ffe27a'); }
+    }
+    // Nazareth : l'atelier du charpentier
+    for (const P of S.piles) {
+      if (Math.abs(hx - P.x) < 300 && !P.built) tell('atelier', P.x, P.y - 80, 'Jésus était charpentier : frappe le bois (X) pour bâtir le pont !');
+      if (!P.built && punch && hit(punch, { x:P.x - 30, y:P.y - 50, w:60, h:50 })) { P.built = 1; sfx('ok'); }
+      if (P.built && P.built < 999) { P.built++;
+        const R = P.R, n = 8, w = (R.g1 - R.g0 + 20) / n, k = Math.min(n, Math.floor(P.built / 6));
+        while (P.planks.length < k) { const i = P.planks.length, q = { x:R.g0 - 10 + i * w, y:R.top - 4, w:w + 1, h:10, kind:'l45br', ob26:1 }; plats.push(q); P.planks.push(q); sfx('step'); dust(q.x + w / 2, q.y, 3); }
+        if (k >= n) { P.built = 999; score += 100; say((R.g0 + R.g1) / 2, R.top - 60, 'Le pont est prêt !', '#ffe27a', true); }
+      }
+    }
+    // Gethsémani : les meules du pressoir
+    for (const M of S.press) {
+      const c = (t + M.ph) % 200; // 0-110 : en haut · 110-125 : tremble · 125-135 : tombe · 135-170 : en bas · 170-200 : remonte
+      const hi = M.top - 230, lo = M.top - 62;
+      M.st = c < 110 ? 0 : c < 125 ? 1 : c < 135 ? 2 : c < 170 ? 3 : 4;
+      M.y = M.st <= 1 ? hi : M.st === 2 ? hi + (lo - hi) * (c - 125) / 10 : M.st === 3 ? lo : lo + (hi - lo) * (c - 170) / 30;
+      if (c === 134 && Math.abs(M.x - cam - 400) < 500) { shake = Math.max(shake, 4); sfx('poof'); dust(M.x + M.w / 2, M.top, 6); }
+      if (Math.abs(hx - M.x) < 320) tell('press', M.x, hi - 20, 'Le pressoir à huile : passe quand la meule remonte !');
+      if ((M.st === 2 || M.st === 3) && p.inv <= 0 && !p.ride && hit(p, { x:M.x + 6, y:M.y, w:M.w - 12, h:60 })) { die(); return; }
+    }
+    // éboulements
+    for (const Z of S.rockZ) {
+      const on = hx > Z.x0 - 120 && hx < Z.x1 + 60 && feet > Z.top - 200;
+      if (on) { tell('eboul', hx, p.y - 60, 'Éboulement ! Regarde les ombres sur le sol.'); if (--Z.t <= 0) { Z.t = 55 + Math.floor(Math.random() * 45);
+        const x = Math.max(Z.x0, Math.min(Z.x1, hx + p.vx * 30 + (Math.random() - .5) * 160)); S.rocks.push({ x, y:-120 - camV, vy:0, r:14 + Math.random() * 6, gy:Z.top, warn:45, spin:0 }); } }
+    }
+    for (const r of S.rocks) {
+      if (r.warn > 0) { r.warn--; continue; }
+      r.vy = Math.min(r.vy + .5, 14); r.y += r.vy; r.spin += .2;
+      if (!r.hitG && p.inv <= 0 && !p.ride && Math.hypot(r.x - hx, r.y - (p.y + p.h / 2)) < r.r + 18) { r.dead = true; die(); return; }
+      if (r.y + r.r >= r.gy) { r.dead = true; dust(r.x, r.gy, 6); sfx('poof'); }
+    }
+    S.rocks = S.rocks.filter(r => !r.dead);
+    bart();
+  }
+  // la caméra descend un peu dans les grottes
+  function low() { const hx = p.x + p.w / 2, feet = p.y + p.h; for (const C of S.caves) if (hx > C.x - 20 && hx < C.x + C.w + 20 && feet > 372) return Math.max(-60, 372 - feet); return 0; }
+
+  // ---------- dessin ----------
+  function world() {
+    const T = THEMES[LEVELS[level].theme] || THEMES.galilee, t = Date.now() / 1000;
+    for (const C of S.caves) { if (!vis(C.x, C.w)) continue; const X = C.x - cam, rock = sh(T.dirt || '#6a4a2c', -.25);
+      ctx.fillStyle = '#1a1220'; ctx.fillRect(X, C.top + 4, C.w, 70); // le creux
+      box(X, C.y, C.w, 600 - C.y, rock); ctx.fillStyle = sh(rock, .25); ctx.fillRect(X + 2, C.y + 2, C.w - 4, 4);
+      ctx.fillStyle = sh(rock, -.3); for (let i = 0; i < 6; i++) { const sx = X + 20 + i * 52; ctx.beginPath(); ctx.moveTo(sx, C.top + 4); ctx.lineTo(sx + 8, C.top + 22 + (i % 3) * 8); ctx.lineTo(sx + 16, C.top + 4); ctx.fill(); }
+      for (let i = 0; i < 3; i++) { const cx = X + 40 + i * 110, cy = C.y + 26 + (i % 2) * 14; ctx.fillStyle = 'rgba(160,220,255,' + (.55 + Math.sin(t * 2 + i) * .2).toFixed(2) + ')'; ctx.beginPath(); ctx.moveTo(cx, cy - 9); ctx.lineTo(cx + 6, cy); ctx.lineTo(cx, cy + 9); ctx.lineTo(cx - 6, cy); ctx.fill(); }
+    }
+    for (const H of S.houses) { if (!vis(H.x, H.w)) continue; const X = H.x - cam, c = ['#e6d2a8', '#d8bf92', '#eadbb8'][H.i % 3];
+      box(X, H.y + 6, H.w, H.h - 6, c, 3); box(X - 5, H.y, H.w + 10, 9, sh(c, -.2), 2);
+      box(X + H.w / 2 - 13, H.y + H.h - 40, 26, 40, '#7a4a2a', 10);
+      for (let y = H.y + 24; y < H.y + H.h - 50; y += 50) { box(X + 16, y, 18, 20, '#3a2a40', 3); box(X + H.w - 34, y, 18, 20, '#3a2a40', 3); }
+    }
+    for (const M of S.mounts) { if (!vis(M.x, M.w)) continue; const c = sh(T.plat ? T.plat[0] : '#8a7a66', -.1);
+      ctx.beginPath(); ctx.moveTo(M.x - cam - 6, M.base + 2); for (const o of M.parts) { ctx.lineTo(o.x - cam, o.y); ctx.lineTo(o.x + o.w - cam, o.y); } ctx.lineTo(M.x + M.w - cam + 6, M.base + 2); ctx.closePath();
+      const g = ctx.createLinearGradient(0, M.base - 270, 0, M.base); g.addColorStop(0, sh(c, .25)); g.addColorStop(1, sh(c, -.25)); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = sh(c, -.55); ctx.lineWidth = 2.4; ctx.stroke();
+      for (const o of M.parts) { ctx.fillStyle = sh(c, .4); ctx.fillRect(o.x - cam + 3, o.y + 1, o.w - 6, 4); if (o.sum) { ctx.fillStyle = '#f4f2ec'; ctx.beginPath(); ctx.moveTo(o.x - cam, o.y + 2); ctx.lineTo(o.x + o.w - cam, o.y + 2); ctx.lineTo(o.x + o.w - cam - 14, o.y + 22); ctx.lineTo(o.x - cam + 14, o.y + 22); ctx.fill(); } }
+      ctx.strokeStyle = sh(c, -.4); ctx.lineWidth = 1.3; ctx.beginPath(); for (let i = 0; i < 9; i++) { const sx = M.x - cam + 20 + i * 55, sy = M.base - 30 - (i * 37 % 120); ctx.moveTo(sx, sy); ctx.lineTo(sx + 12, sy + 6); } ctx.stroke();
+    }
+    for (const W of S.walls) { if (W.down > 60 || !vis(W.x, W.w)) continue; const X = W.x - cam + (W.shk ? (Math.random() - .5) * 4 : 0);
+      if (W.down) { ctx.globalAlpha = Math.max(0, 1 - W.down / 60); }
+      const y = W.y + (W.down ? W.down * W.down * .06 : 0), c = '#c4a670'; box(X, y, W.w, W.y + W.h - y, c);
+      ctx.strokeStyle = sh(c, -.4); ctx.lineWidth = 1.2; ctx.beginPath(); for (let yy = y + 14, r = 0; yy < W.y + W.h; yy += 14, r++) { ctx.moveTo(X, yy); ctx.lineTo(X + W.w, yy); for (let xx = X + (r % 2 ? 12 : 0); xx < X + W.w; xx += 25) { ctx.moveTo(xx, yy); ctx.lineTo(xx, yy + 14); } } ctx.stroke();
+      for (let k = 0; k < 3; k++) box(X + k * 18, y - 12, 13, 13, c);
+      ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 2; ctx.beginPath(); for (let k = 0; k < W.hpMax - W.hp; k++) { const cx = X + 10 + (k * 13) % 30, cy = y + 30 + k * 30; ctx.moveTo(cx, cy); ctx.lineTo(cx + 9, cy + 12); ctx.lineTo(cx + 3, cy + 22); } ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    for (const T2 of S.tables) { if (T2.down > 50 || !vis(T2.x, T2.w)) continue; const X = T2.x - cam, base = T2.top;
+      if (T2.down) { ctx.save(); ctx.translate(X + T2.w, base); ctx.rotate(Math.min(1.5, T2.down * .08)); ctx.globalAlpha = Math.max(0, 1 - T2.down / 50); ctx.translate(-(X + T2.w), -base); }
+      box(X + 6, base - 175, 6, 120, '#6a4226'); box(X + T2.w - 12, base - 175, 6, 120, '#6a4226');
+      ctx.beginPath(); ctx.moveTo(X - 8, base - 150); for (let i = 0; i <= 6; i++) ctx.lineTo(X - 8 + i * (T2.w + 16) / 6, base - 175 + (i % 2) * 8); ctx.lineTo(X + T2.w + 8, base - 150); ctx.closePath(); ctx.fillStyle = '#c4161c'; ctx.fill(); ctx.strokeStyle = '#6a0a0e'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 3; i++) ctx.fillRect(X - 2 + i * 34, base - 162, 12, 10);
+      box(X, base - 58, T2.w, 12, '#8a5a34'); box(X + 8, base - 46, 7, 46, '#6a4226'); box(X + T2.w - 15, base - 46, 7, 46, '#6a4226');
+      for (let i = 0; i < 5; i++) { ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.arc(X + 14 + i * 15, base - 63, 5, 0, 7); ctx.fill(); ctx.strokeStyle = '#a07800'; ctx.lineWidth = 1; ctx.stroke(); }
+      box(X + 30, base - 100, 30, 36, '#c9a46a', 4); ctx.fillStyle = '#f4f0e6'; ctx.beginPath(); ctx.ellipse(X + 45, base - 80, 8, 6, 0, 0, 7); ctx.fill();
+      if (T2.down) ctx.restore();
+    }
+    for (const P of S.piles) { if (!vis(P.x - 40, 80)) continue; const X = P.x - cam;
+      if (!P.built) { for (let r = 0; r < 3; r++) for (let i = 0; i < 3 - r; i++) box(X - 30 + i * 20 + r * 10, P.y - 14 - r * 13, 22, 13, '#a0703e', 5);
+        box(X + 30, P.y - 46, 4, 46, '#6a4226'); box(X + 16, P.y - 60, 34, 22, '#d8c49a', 3); ctx.fillStyle = '#3a2a1a'; ctx.font = 'bold 13px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('X', X + 33, P.y - 44); }
+    }
+    const plank = (q, c) => { const X = q.x - cam; if (X < -60 || X > 860) return; box(X, q.y, q.w, q.h, c, 2); };
+    for (const P of S.piles) for (const q of P.planks) plank(q, '#b0804a');
+    for (const W of S.saws) { if (!vis(W.piv - W.L / 2, W.L)) continue; const X = W.piv - cam;
+      ctx.beginPath(); ctx.moveTo(X - 18, W.y + 110); ctx.lineTo(X, W.y + 6); ctx.lineTo(X + 18, W.y + 110); ctx.closePath(); ctx.fillStyle = '#7a6a5a'; ctx.fill(); ctx.strokeStyle = '#3a2e24'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.save(); ctx.translate(X, W.y + 5); ctx.rotate(W.a); box(-W.L / 2, -5, W.L, 11, '#b0804a', 3); ctx.restore();
+      ctx.fillStyle = '#3a2e24'; ctx.beginPath(); ctx.arc(X, W.y + 6, 5, 0, 7); ctx.fill(); }
+    for (const E of S.els) { if (!vis(E.x, E.w)) continue; const X = E.x - cam;
+      ctx.strokeStyle = '#5a4a3a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X + 8, E.y); ctx.lineTo(X + 8, E.hi - 40); ctx.moveTo(X + E.w - 8, E.y); ctx.lineTo(X + E.w - 8, E.hi - 40); ctx.stroke();
+      box(X - 4, E.hi - 48, E.w + 8, 10, '#6a4226', 2); box(X, E.y, E.w, E.h, '#c9a46a', 3); ctx.fillStyle = '#6a4226'; ctx.font = 'bold 11px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⇅', X + E.w / 2, E.y + 10); }
+    for (const M of S.press) { if (!vis(M.x, M.w)) continue; const X = M.x - cam, hi = M.top - 230;
+      box(X - 12, hi - 40, 8, 40 + M.top - hi - 40, '#6a4226'); box(X + M.w + 4, hi - 40, 8, 40 + M.top - hi - 40, '#6a4226'); box(X - 16, hi - 48, M.w + 32, 12, '#7a4a2a', 3);
+      ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X + M.w / 2, hi - 36); ctx.lineTo(X + M.w / 2, M.y); ctx.stroke();
+      if (M.st === 1 || M.st === 0) { const sh2 = M.st === 1 ? .5 : .18; ctx.fillStyle = 'rgba(0,0,0,' + sh2 + ')'; ctx.beginPath(); ctx.ellipse(X + M.w / 2, M.top - 2, M.w / 2, 7, 0, 0, 7); ctx.fill(); }
+      const jx = M.st === 1 ? (Math.random() - .5) * 4 : 0; box(X + jx, M.y, M.w, 60, '#9a948a', 28);
+      ctx.strokeStyle = 'rgba(60,50,40,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X + M.w / 2 + jx, M.y + 30, 12, 0, 7); ctx.stroke();
+      ctx.fillStyle = '#5a7a2a'; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.ellipse(X - 20 + i * 30, M.top - 4, 4, 3, 0, 0, 7); ctx.fill(); } }
+  }
+  function front() {
+    for (const r of S.rocks) { const X = r.x - cam; if (X < -40 || X > 840) continue;
+      const k = r.warn > 0 ? 1 - r.warn / 45 : 1, a = .15 + k * .35; ctx.fillStyle = 'rgba(0,0,0,' + a.toFixed(2) + ')'; ctx.beginPath(); ctx.ellipse(X, r.gy - 2, r.r * (.6 + k * .5), 5, 0, 0, 7); ctx.fill();
+      if (r.warn > 0) continue; ctx.save(); ctx.translate(X, r.y); ctx.rotate(r.spin); box(-r.r, -r.r, r.r * 2, r.r * 2, '#8a7a6a', r.r * .7); ctx.restore(); }
+  }
+
+  // ================== Bartimée : les guéris suivent le héros et combattent avec lui ==================
+  function bartBuild() {
+    if (!x17 || x17.k !== 'suivre') return; const D = x17;
+    Object.assign(D, { free:[], army:[], trail:[], atk:[], pc:false, healed:0, R:rng(level * 97 + 3 + LSALT) });
+  }
+  function bartJoin(f) {
+    const D = x17; if (!D || D.k !== 'suivre' || !D.free || D.army.length >= 16) return;
+    const P = { x:f.x + f.w / 2, y:f.y + f.h, c:captiveLook(D.R), f:p.x < f.x ? -1 : 1, t:0, ph:D.R() * 6, said:true, cd:30 };
+    D.free.push(P); D.healed++;
+    say(P.x, P.y - 80, D.healed === 1 ? 'Bartimée voit ! Il te suit (Marc 10:52)' : D.healed + ' guéris te suivent !', '#bfffd0', true);
+  }
+  function bart() {
+    const D = x17; if (!D || D.k !== 'suivre' || !D.free) return;
+    const hx = p.x + p.w / 2, feet = p.y + p.h, t = levelT;
+    if (t === 60) tell('bart', cam + 400, 150, 'Guéris les malades (X) : ils te suivront et combattront avec toi !');
+    for (const P of D.free) { P.t++; if (!P.follow && P.t > 50) joinArmy18(P); }
+    const last = D.trail[0]; if (!last || Math.abs(hx - last.x) + Math.abs(feet - last.y) > 3) { D.trail.unshift({ x:hx, y:feet, f:p.face, air:p.air }); if (D.trail.length > 700) D.trail.pop(); }
+    const at = d => { let acc = 0; for (let i = 1; i < D.trail.length; i++) { acc += Math.abs(D.trail[i].x - D.trail[i - 1].x) + Math.abs(D.trail[i].y - D.trail[i - 1].y) * .5; if (acc >= d) return D.trail[i]; } return D.trail[D.trail.length - 1]; };
+    for (const P of D.army) { const T = at(34 + P.slot * 19); if (!T) continue; const tx = T.x - T.f * ((P.slot % 3) - 1) * 6, ox = P.x;
+      if (Math.abs(tx - P.x) > 700) { P.x = tx; P.y = T.y; } P.x += (tx - P.x) * .2; P.vxl = P.x - ox; P.y += (T.y - P.y) * .35;
+      if (Math.abs(tx - P.x) > 1.5) P.f = tx > P.x ? 1 : -1; else P.f = T.f; P.air = T.air;
+      // ils combattent d'eux-mêmes : un ennemi tout près reçoit la main de lumière
+      if (--P.cd <= 0) { const e = foes.find(f => !f.dead && !f.calm && f.hurt <= 0 && Math.abs(f.x + f.w / 2 - P.x) < 62 && Math.abs(f.y + f.h - P.y) < 70);
+        if (e) { P.f = e.x + e.w / 2 > P.x ? 1 : -1; armyAttack18(P, 'x'); P.cd = 40 + (P.slot % 4) * 6; } else P.cd = 8; }
+    }
+    if (D.army.length) { // et ils refont aussi tes attaques, chacun un peu après l'autre
+      const cNow = !!(keys.c || keys.C), cEdge = cNow && !D.pc; D.pc = cNow;
+      const fire = k => D.army.forEach((P, i) => D.atk.push({ P, k, at:t + 3 + i * 3 }));
+      if (p.wcd === (hero().wcd || 26)) fire('w'); if (cEdge) fire('c'); if (p.punch === 12) fire('x');
+      for (const A of D.atk) if (t >= A.at) { A.done = true; armyAttack18(A.P, A.k); }
+      D.atk = D.atk.filter(A => !A.done);
+    }
+  }
+  const wants = L => !!(L && BY[L.theme] && !L.boss && (!L.x17 || L.x17 === 'suivre'));
+  return { build, pre, post, world, front, low, bartBuild, bartJoin, wants, get S() { return S; } };
+})();
+// le niveau de Bartimée
+LEVELS.push({ name:'Bartimée et la foule', sub:'Guéris les malades (X) : ils te suivent et combattent avec toi !', kind:'mal', foes:['Cécité', 'Surdité', 'Mutisme', 'Asthme', 'Paludisme', 'Grippe', 'Épilepsie', 'Diabète'], theme:'jericho', song:'desert', dark:0, x17:'suivre' });
+{ const i = LEVELS.length - 1, row = Math.floor(i / 8), k = i % 8; MAPPTS.push([row % 2 ? 715 - k * 90 : 85 + k * 90, 92 + row * 47 + Math.sin(k * 1.3) * 6]); }
+Object.assign(GIANT17, { suivre:{ name:'Désespoir', look:'Tristesse', taunt:['Je suis le Désespoir !', 'Personne ne te suivra !', 'Tu es tout seul…'] } });
+STORIES.push(FES("Au bord du chemin de Jéricho, l'aveugle Bartimée crie : « Jésus, aie pitié de moi ! » Jésus le guérit… et Bartimée se met à le suivre. Guéris les malades : chacun deviendra ton compagnon de route !",
+  'By the road to Jericho, blind Bartimaeus cries out: "Jesus, have mercy on me!" Jesus heals him… and Bartimaeus follows him. Heal the sick: each one will become your companion!',
+  'Junto al camino de Jericó, el ciego Bartimeo grita: «¡Jesús, ten compasión de mí!» Jesús lo sana… y Bartimeo lo sigue. Sana a los enfermos: ¡cada uno será tu compañero de camino!'));
+VERSES.splice(LEVELS.length - 1, 0, ['Mc', '10:52', FES("Va, ta foi t'a sauvé. Aussitôt il recouvra la vue, et suivit Jésus dans le chemin.",
+  'Go thy way; thy faith hath made thee whole. And immediately he received his sight, and followed Jesus in the way.', 'Vete, tu fe te ha salvado. Y en seguida recobró la vista, y seguía a Jesús en el camino.')]);
+if (!loadJ('sj-v45', false)) { versesGot = versesGot.map(i => i === LEVELS.length - 1 ? LEVELS.length : i); saveJ('sj-verses', versesGot); saveJ('sj-v45', true); } // le verset de la vue de haut reste le dernier
+QZ.push([FES("Qu'a fait Bartimée après avoir été guéri ?|Il a suivi Jésus sur le chemin|Il est rentré dormir|Il s'est caché", 'What did Bartimaeus do after he was healed?|He followed Jesus on the road|He went home to sleep|He hid', '¿Qué hizo Bartimeo después de ser sanado?|Siguió a Jesús en el camino|Se fue a dormir|Se escondió'),
+  FES("Que criait Bartimée au bord du chemin ?|Jésus, aie pitié de moi !|Laissez-moi tranquille !|J'ai faim !", 'What did Bartimaeus shout by the road?|Jesus, have mercy on me!|Leave me alone!|I am hungry!', '¿Qué gritaba Bartimeo junto al camino?|¡Jesús, ten compasión de mí!|¡Déjenme en paz!|¡Tengo hambre!')]);
+LVL_ADVICE.push(FES("Quand Jésus te fait du bien, ne reste pas assis au bord du chemin : suis-le, et entraîne d'autres avec toi.",
+  'When Jesus does you good, do not stay sitting by the road: follow him, and bring others with you.', 'Cuando Jesús te hace bien, no te quedes sentado junto al camino: síguelo, y lleva a otros contigo.'));
+{ for (const [fr, en, es] of [['Bartimée et la foule', 'Bartimaeus and the crowd', 'Bartimeo y la multitud'], ['Guéris les malades (X) : ils te suivent et combattent avec toi !', 'Heal the sick (X): they follow you and fight by your side!', '¡Sana a los enfermos (X): te siguen y luchan a tu lado!'],
+    ['Guéris les malades (X) : ils te suivront et combattront avec toi !', 'Heal the sick (X): they will follow you and fight by your side!', '¡Sana a los enfermos (X): te seguirán y lucharán a tu lado!'],
+    ['Bartimée voit ! Il te suit (Marc 10:52)', 'Bartimaeus can see! He follows you (Mark 10:52)', '¡Bartimeo ve! Te sigue (Marcos 10:52)'], ['guéris te suivent !', 'healed people follow you!', '¡sanados te siguen!'],
+    ['Désespoir', 'Despair', 'Desesperación'], ['Je suis le Désespoir !', 'I am Despair!', '¡Soy la Desesperación!'], ['Personne ne te suivra !', 'Nobody will follow you!', '¡Nadie te seguirá!'], ['Tu es tout seul…', 'You are all alone…', 'Estás completamente solo…'],
+    ['Grimpe sur les toits : tout en haut, une récompense !', 'Climb the rooftops: a reward waits at the top!', '¡Sube a los tejados: arriba te espera una recompensa!'],
+    ['Gravis la montagne jusqu\'au sommet !', 'Climb the mountain to the summit!', '¡Sube la montaña hasta la cima!'], ['Une grotte ! Descends chercher les trésors.', 'A cave! Go down and find the treasures.', '¡Una cueva! Baja a buscar los tesoros.'],
+    ['Loue Dieu : lance des paroles de vie (B) sur la muraille !', 'Praise God: throw words of life (B) at the wall!', '¡Alaba a Dios: lanza palabras de vida (B) contra la muralla!'], ['Les murailles tombent ! (Josué 6:20)', 'The walls fall down! (Joshua 6:20)', '¡Las murallas caen! (Josué 6:20)'],
+    ['Ma maison est une maison de prière ! Renverse les tables (X)', 'My house is a house of prayer! Overturn the tables (X)', '¡Mi casa es casa de oración! Vuelca las mesas (X)'], ['Table renversée !', 'Table overturned!', '¡Mesa volcada!'],
+    ['Jésus était charpentier : frappe le bois (X) pour bâtir le pont !', 'Jesus was a carpenter: strike the wood (X) to build the bridge!', 'Jesús era carpintero: ¡golpea la madera (X) para construir el puente!'], ['Le pont est prêt !', 'The bridge is ready!', '¡El puente está listo!'],
+    ['Le pressoir à huile : passe quand la meule remonte !', 'The oil press: go through when the stone goes up!', 'La prensa de aceite: ¡pasa cuando la piedra sube!'], ['Éboulement ! Regarde les ombres sur le sol.', 'Rockfall! Watch the shadows on the ground.', '¡Desprendimiento! Mira las sombras en el suelo.']])
+  for (const [l, v] of [['en', en], ['es', es]]) { TR[l].set(fr, v); TRU[l].set(fr.toUpperCase(), v.toUpperCase()); }
+  trCache.clear(); }
+// branchements
+{ const b0 = buildLevel; buildLevel = function (n) { const r = b0.apply(this, arguments); try { L45.build(n); L45.bartBuild(); } catch (e) { console.error(e); } return r; }; }
+{ const u0 = update; update = function () { const on = state === 'play' && gameMode === 'plat'; if (on) { try { L45.pre(); } catch (e) { console.error(e); } } u0(); if (on && state === 'play') { try { L45.post(); } catch (e) { console.error(e); } } }; }
+{ const r0 = g3Render; g3Render = function (layer) { r0(layer); if (gameMode !== 'plat') return; try { if (layer === 2) L45.world(); if (layer === 3) L45.front(); } catch (e) { console.error(e); } }; }
+{ const d0 = damageFoe; damageFoe = function (f, dmg) { const was = f.dead; d0(f, dmg); if (!was && f.dead && f.kind === 'mal' && !f.boss) L45.bartJoin(f); }; }
+
+// ================== Lot 46 : des fins de niveau différentes + combat sous la terre (11 déc. 2026) ==================
+// 1 Jéricho : 7 louanges font tomber les murailles · 2 mer Rouge : traversée poursuivie, la mer se referme
+// 3 Carmel : 12 pierres, le feu du ciel · 4 tempête : garder B, « Silence ! » · 5 Gethsémani : veiller jusqu'à l'aube
+// 6 Béthanie : Lazare sort du tombeau · 7 Pentecôte : les langues de feu sur les disciples · 8 fosse aux lions sous la terre
+// + le passage sous la terre par la pierre roulée (fosse aux lions, désert de Judée, désert de la tentation)
+// Quand il n'y a pas de géant, il est caché (l46h) et sa barre de vie sert de jauge de l'épreuve ; la victoire le fait tomber d'un coup.
+const L46 = (() => {
+  const BY = { jericho:'jericho', merrouge:'mer', carmel:'carmel', storm:'tempete', garden:'veille', bethanie:'lazare', pentecote:'pente', lions:'lions', desert:'sous', tentation:'sous' };
+  const HIDE = new Set(['jericho', 'mer', 'carmel', 'tempete', 'veille', 'lazare', 'lions']), UNDER = new Set(['lions', 'sous']);
+  const RAIN0 = LEVELS.map(L => L.rain), DARK0 = LEVELS.map(L => L.dark), NIGHT = 2700;
+  const LAZ = { fem:false, skin:'#c68e61', hair:'#2a1c12', top:'#f4f0e6', robe:'#f4f0e6', legs:'#c68e61', shoe:'#e8e4dc', hairStyle:'short' };
+  const DIS = [['#7a5a3a', '#c68e61', '#2a1c12'], ['#3f6fa4', '#e0aa82', '#6a3a1e'], ['#8a3a2a', '#a86a3b', '#1a0f08'], ['#4f7a3c', '#f6dac6', '#a0461e'], ['#6a4a8a', '#c68e61', '#3a2216'], ['#b08a3a', '#6e4228', '#1a0f08']];
+  let D = null, force = false, inW = false;
+  const boss = () => foes.find(f => f.boss);
+  const vis = (x, m) => x > cam - (m || 160) && x < cam + 800 + (m || 160);
+  function tell(k, x, y, t) { if (D.told[k]) return; D.told[k] = 1; say(x, y, t, '#fff3a0', true); }
+  function gauge(name, left, max) { const B = boss(); if (!B || B.dead || !B.l46h) return; B.name = name; B.hpMax = max; B.hp = Math.max(.001, Math.min(max, left)); }
+
+  function build(n) {
+    D = null; const L = LEVELS[n]; if (!L) return;
+    L.rain = RAIN0[n]; L.dark = DARK0[n];
+    if (gameMode !== 'plat' || race || n === LV3D || L.x17 || L.boss) return;
+    const k = BY[L.theme], B = boss(); if (!k || !B || !isFinite(arenaX)) return;
+    const A = arenaX; D = { k, A, told:{}, npc:[], t:0, n:0, entered:false, won:0 };
+    { const away = o => { for (const nx of [A - 150, A - 230, A - 320, A - 420]) { const g = groundAt(nx); if (g && Math.abs(g.y - (o.y || FLOOR)) < 90) { o.x = nx; if (o.y !== undefined) o.y = g.y; return; } } }; // les passants quittent l'arène
+      if (typeof passers !== 'undefined') for (const P of passers) if (P.x > A - 40) { away(P); P.x0 = P.x; }
+      if (typeof SUF !== 'undefined') for (const S of SUF.S || []) if (S.x > A - 40) away(S);
+      if (UNDER.has(k) || k === 'tempete' || k === 'mer') deco = deco.filter(d => d.x < A + 60 || d.x > BARRIER);
+      if (quest && UNDER.has(k)) quest.vx = A + 40; } // le berger (ou la boulangère) attend devant la pierre
+    if (HIDE.has(k)) {
+      B.l46h = true; B.talked = true; B.y = -4000; B.spd = 0; B.shot = -1e9; horde.on = true; D.pool = horde.pool; horde.pool = 0;
+      for (const f of foes) if (f.horde) { f.fz = 1; f.min = f.x; f.max = f.x + f.w; } // la horde attend qu'on entre
+    }
+    if (k === 'jericho') {
+      const W = { x:A + 580, y:FLOOR - 240, w:70, h:240, house:true, l46:'rempart' }; blocks.push(W); D.wall = W; D.maxX = W.x - 4; D.pool = 0;
+      let i = 0; for (const f of foes) if (f.horde) { f.x = A + 320 + (i++ * 47) % 200; f.min = f.x; f.max = f.x + f.w; }
+      gauge('Les murailles', 7, 7);
+    }
+    if (k === 'mer') { foes = foes.filter(f => !f.horde); D.pool = 0; gauge('La mer Rouge', 100, 100); }
+    if (k === 'carmel') {
+      D.alt = A + 450; D.pool = 8; D.stones = [100, 160, 220, 280, 340, 390, 520, 580, 640, 700, 760, 820].map((dx, i) => ({ x:A + dx, y:i % 2 ? FLOOR - 112 : FLOOR - 18, got:0, fly:0 }));
+      gauge("L'autel de pierres", 12, 12);
+    }
+    if (k === 'tempete') { D.pool = 10; D.hold = 0; gauge('La tempête', 100, 100); }
+    if (k === 'veille') { D.pool = 9999; D.T = 0; gauge('La nuit', 100, 100); }
+    if (k === 'lazare') { D.pool = 8; D.tomb = { x:A + 690, w:150 }; D.ph = 0; D.roll = 0; D.max = foes.filter(f => f.horde).length + 8; gauge('Les gardiens du tombeau', D.max, D.max); }
+    if (k === 'pente') {
+      D.dis = DIS.map((c, i) => ({ x:A + 40 + i * 38, y:FLOOR, c:{ fem:i === 5, skin:c[1], hair:c[2], top:c[0], robe:c[0], legs:c[1], shoe:'#3a2a1e', hairStyle:i === 5 ? 'long' : 'short' }, f:1, free:0, ph:i, fire:0, cd:0 }));
+      D.npc.push(...D.dis); D.tongues = D.dis.map((d, i) => ({ x:A + 360 + i * 84, y:FLOOR - 78 - (i % 2) * 52, got:0 })); D.carry = 0; D.lit = 0;
+    }
+    if (k === 'lions') {
+      foes = foes.filter(f => !f.horde); D.pool = 0;
+      for (const dx of [330, 470, 610, 760]) foes.push({ name:'Lion', kind:'lion', lion:true, l46l:true, x:A + dx, y:FLOOR - 34, w:58, h:34, min:A + 300, max:BARRIER - 6, d:-1, dead:false, hp:99, hurt:0, spd:1.5 + rnd() * .5, col:'#c08a3a' });
+      gauge('Les lions', 4, 4);
+    }
+    if (UNDER.has(k)) { // la grosse pierre ronde ferme l'entrée de la caverne
+      D.stone = { x:A + 150, r:44, rot:0, roll:0, sink:0 }; D.sb = { x:A + 106, y:FLOOR - 88, w:88, h:88, house:true, l46:'pierre' }; blocks.push(D.sb); D.push = 0; D.in = 0; D.up = 0; D.fade = 0;
+    }
+  }
+  function release() { for (const f of foes) if (f.horde && f.fz) { f.fz = 0; f.min = D.A + 20; f.max = D.maxX || BARRIER - 6; } horde.pool = D.pool || 0; if (D.k === 'veille') { horde.every = 60; horde.cap = 7; } }
+
+  function win(t, sub) {
+    const B = boss(); if (D.won) return; D.won = D.t || 1; if (!B || B.dead) return;
+    B.l46h = false; B.x = Math.min(BARRIER - B.w - 10, p.x + 140); B.y = FLOOR - B.h - 60; B.hurt = 0; B.hp = 1;
+    force = true; try { damageFoe(B, 99); } finally { force = false; }
+    B.y = -4000; bigSay(t, sub); sfx('win');
+  }
+
+  function pre() {
+    if (!D) return; const B = boss();
+    if (B && B.l46h && !B.dead) { B.y = -4000; B.shot = -1e9; for (const q of words) if (q.tgt === B) q.tgt = null; for (const q of balls) if (q.tgt === B) q.tgt = null; }
+  }
+
+  function post() {
+    if (!D) return; D.t++; const B = boss(), hx = p.x + p.w / 2, A = D.A, L = LEVELS[level];
+    if (UNDER.has(D.k)) under(B, hx);
+    if (!D.entered && hx > A + (UNDER.has(D.k) ? 190 : 90)) { D.entered = true; if (HIDE.has(D.k)) release(); enter(hx); }
+    const K = D.k;
+    if (K === 'jericho') {
+      const W = D.wall;
+      if (W && !D.fall) for (const q of words) if (q.life > 0 && hit(q, W)) {
+        q.life = 0; D.n++; sfx('bless'); shake = Math.max(shake, 4); spawnFire(W.x, q.y + 10, 14, true); say(W.x - 10, W.y - 30, 'Louange !', '#ffe27a');
+        gauge('Les murailles', 7 - D.n, 7); if (D.n >= 7) { D.fall = 1; sfx('thunder'); }
+      }
+      if (W && D.fall) { D.fall++; W.y += 3; W.h -= 3; shake = Math.max(shake, 6); if (D.fall % 3 === 0) dust(W.x + rnd() * W.w, FLOOR, 6);
+        if (W.h <= 8) { blocks.splice(blocks.indexOf(W), 1); D.wall = null; win('Les murailles de Jéricho tombent !', 'Josué 6:20'); } }
+    }
+    if (K === 'mer') {
+      if (!D.chase && hx > A + 140) {
+        D.chase = 1; sfx('thunder'); shake = 6;
+        for (let i = 0; i < 8; i++) { spawnHorde(A - 90 - i * 44); const f = foes[foes.length - 1]; f.fly = false; f.kind = 'dem'; f.name = 'Peur'; f.y = FLOOR - f.h; f.min = A - 700; f.max = BARRIER - 6; f.spd = 2.1 + rnd() * .7; f.d = 1; f.l46p = i + 1; }
+        say(hx, p.y - 50, "Cours ! L'armée de Pharaon te poursuit !", '#ff8a6a', true);
+      }
+      if (D.chase && !D.won) {
+        gauge('La mer Rouge', 100 * (1 - Math.max(0, Math.min(1, (hx - A - 140) / 660))), 100);
+        if (p.inv >= 115) for (const f of foes) if (f.l46p && !f.dead) f.x = Math.min(f.x, p.x - 240 - f.l46p * 40); // on revient : l'armée recule
+        if (hx > A + 800) { D.close = 1; sfx('thunder'); win('La mer se referme !', 'Exode 14:28'); }
+      }
+      if (D.close) { D.close++; if (p.x < A + 800) { p.x = A + 800; p.vx = Math.max(0, p.vx); } }
+    }
+    if (K === 'carmel') {
+      for (const s of D.stones) {
+        if (!s.got && hit(p, { x:s.x - 13, y:s.y - 13, w:26, h:26 })) { s.got = 1; s.fly = 1; s.fx = s.x; s.fy = s.y; s.slot = D.n++; sfx('pop'); say(s.x, s.y - 22, "Une pierre pour l'autel !", '#ffe27a'); gauge("L'autel de pierres", 12 - D.n, 12); }
+        if (s.fly && s.fly < 40) s.fly++;
+      }
+      if (D.n >= 12 && !D.fire && D.stones.every(s => s.fly >= 40)) { D.fire = 1; sfx('thunder'); flash = .5; }
+      if (D.fire && !D.won) {
+        D.fire++; for (let i = 0; i < 4; i++) fires.push({ x:D.alt + (rnd() - .5) * 50, y:-30 + rnd() * 60 - camV, vx:(rnd() - .5) * .6, vy:7 + rnd() * 3, life:44, max:44, sz:8 + rnd() * 9, seed:rnd() * 10 });
+        if (D.fire > 34) spawnFire(D.alt, FLOOR - 30, 4); if (D.fire === 50) { flash = .8; shake = 10; win('Le feu du ciel est tombé !', '1 Rois 18:38'); }
+      }
+      if (D.won) { if (D.t % 3 === 0 && D.t - D.won < 600) emitFire(D.alt, FLOOR - 56, 30, 10, 1.6, 30); }
+    }
+    if (K === 'tempete' && !D.won && D.entered && hx < BARRIER) {
+      if (keys.b || keys.B) { D.hold++; if (D.hold % 40 === 1) say(hx, p.y - 40, 'Silence, tais-toi !', '#e8f4ff'); }
+      const w = Math.min(1.2 * (1 - D.hold / 300), p.x - (A + 30)); if (!p.ride && w > 0) { p.x -= w; for (const b of blocks) if (hit(p, b)) { p.x += w; break; } }
+      gauge('La tempête', 100 - D.hold / 3, 100);
+      if (D.hold >= 300) { L.rain = false; L.dark = 0; win('Le vent tombe, grand calme !', 'Marc 4:39'); }
+    }
+    if (K === 'veille' && D.entered && !D.won) {
+      D.T++; L.dark = DARK0[level] * (1 - D.T / NIGHT); gauge('La nuit', 100 * (1 - D.T / NIGHT), 100);
+      if (D.T >= NIGHT) { L.dark = 0; win('Le soleil se lève : tu as veillé !', 'Matthieu 26:41'); }
+    }
+    if (K === 'lazare') {
+      if (!D.ph) { const alive = foes.filter(f => f.horde && !f.dead).length; gauge('Les gardiens du tombeau', alive + horde.pool, D.max);
+        if (D.entered && !alive && horde.pool <= 0) { D.ph = 1; gauge('Lazare, sors !', 1, 1); tell('laz', D.tomb.x + 40, FLOOR - 160, 'Lance une parole de vie (B) vers le tombeau : « Lazare, sors ! »'); } }
+      if (D.ph === 1) for (const q of words) if (q.life > 0 && hit(q, { x:D.tomb.x, y:FLOOR - 140, w:D.tomb.w, h:140 })) { q.life = 0; D.ph = 2; sfx('bless'); flash = .5; say(D.tomb.x + 75, FLOOR - 150, 'Lazare, sors !', '#ffffff', true); break; }
+      if (D.ph === 2) { D.roll++;
+        if (D.roll === 60) { D.laz = { x:D.tomb.x + 75, y:FLOOR, c:LAZ, f:-1, free:0, ph:0 }; D.npc.push(D.laz); spawnFire(D.laz.x, FLOOR - 30, 24, true); sfx('heal'); }
+        if (D.laz && D.roll < 150) { D.laz.x -= .7; D.laz.free = 131; }
+        if (D.roll === 150) { D.laz.free = 0; say(D.laz.x, FLOOR - 90, 'Je suis vivant !', '#ffffff', true); }
+        if (D.roll === 200) win('Lazare sort du tombeau !', 'Jean 11:43-44'); }
+      if (D.laz && D.won && D.t - D.won > 120) { D.laz.x += 1.2; D.laz.f = 1; D.laz.free = 131; if (D.laz.x > LEVEL_W - 60) { D.npc = D.npc.filter(o => o !== D.laz); D.laz = null; } }
+    }
+    if (K === 'pente') pente(B, hx);
+    if (K === 'lions' && D.in && !D.won) { const Ls = foes.filter(f => f.l46l), c = Ls.filter(f => f.calm).length; gauge('Les lions', Ls.length - c, Ls.length); if (c === Ls.length) win('Les lions sont calmés !', 'Daniel 6:23'); }
+  }
+  function enter(hx) {
+    const y = p.y - 50, K = D.k;
+    if (K === 'jericho') say(hx + 60, y, 'Loue Dieu : lance 7 paroles de vie (B) sur les murailles !', '#fff3a0', true);
+    if (K === 'carmel') say(hx + 60, y, "Ramasse 12 pierres pour bâtir l'autel !", '#fff3a0', true);
+    if (K === 'tempete') say(hx + 60, y, 'Garde B appuyé : « Silence, tais-toi ! »', '#fff3a0', true);
+    if (K === 'veille') say(hx + 60, y, "Veille et prie : tiens bon jusqu'à l'aube !", '#fff3a0', true);
+    if (K === 'lazare') say(hx + 60, y, 'Chasse les ennemis devant le tombeau de Lazare !', '#fff3a0', true);
+    if (K === 'pente') say(hx + 60, y, 'Attrape les langues de feu et pose-en une sur chaque disciple !', '#fff3a0', true);
+    if (K === 'lions') say(hx + 60, y, 'Calme les lions par la parole (B) !', '#fff3a0', true);
+  }
+  function pente(B, hx) {
+    for (const T of D.tongues) if (!T.got && hit(p, { x:T.x - 15, y:T.y - 24, w:30, h:38 })) { T.got = 1; D.carry++; sfx('bless'); spawnFire(T.x, T.y, 10, true); say(T.x, T.y - 28, 'Une langue de feu !', '#ffb43a'); }
+    for (const d of D.dis) if (!d.fire && D.carry > 0 && Math.abs(d.x - hx) < 34 && p.y + p.h > FLOOR - 40) {
+      d.fire = 1; d.slot = D.lit++; D.carry--; spawnFire(d.x, FLOOR - 50, 22, true); sfx('heal'); say(d.x, FLOOR - 86, "Rempli de l'Esprit !", '#ffe27a');
+      if (D.lit === D.dis.length) bigSay("Tous les disciples brûlent du feu de l'Esprit !", 'Actes 2:3-4');
+    }
+    for (const d of D.dis) {
+      if (!d.fire) { d.free = 0; d.f = hx < d.x ? -1 : 1; continue; }
+      const tx = hx - p.face * (44 + d.slot * 26), dx = tx - d.x;
+      if (Math.abs(dx) > 6) { d.x += Math.sign(dx) * Math.min(3.4, Math.abs(dx) * .12 + 1); d.f = dx > 0 ? 1 : -1; d.free = 131; } else d.free = 0;
+      if (d.cd > 0) { d.cd--; continue; }
+      let best = null, bd = 74; for (const f of foes) { if (f.dead || f.calm || f.lion || f.l46h || f.y < FLOOR - 220) continue; const e = Math.abs(f.x + f.w / 2 - d.x); if (e < bd) { bd = e; best = f; } }
+      if (best && (!best.boss || best.talked)) { damageFoe(best, 1); d.cd = best.boss ? 70 : 44; spawnFire(best.x + best.w / 2, best.y + best.h, 10, true); d.f = best.x > d.x ? 1 : -1; }
+    }
+  }
+  function under(B, hx) {
+    const S = D.stone, A = D.A;
+    if (!S.roll) {
+      if (hx > A - 260) tell('pierre', D.sb.x + 40, FLOOR - 130, 'Pousse la pierre (→ ou X) : derrière, une caverne descend sous la terre !');
+      const touch = p.x + p.w >= D.sb.x - 4 && p.x < D.sb.x && p.y + p.h > FLOOR - 20;
+      if (touch && (keys.ArrowRight || keys.d || keys.D)) { D.push++; if (D.push % 8 === 0) dust(D.sb.x, FLOOR, 3); }
+      if (p.punch === 12 && hx > D.sb.x - 70 && hx < D.sb.x + 20) { D.push += 16; shake = Math.max(shake, 3); }
+      if (D.push >= 50) { S.roll = 1; blocks.splice(blocks.indexOf(D.sb), 1); sfx('thunder'); shake = 7; dust(D.sb.x + 44, FLOOR, 16); }
+    } else if (S.roll < 70) { S.roll++; S.x += 2; S.rot += 2 / S.r; if (S.roll > 45) S.sink += 3.6; if (S.roll === 69) dust(S.x, FLOOR, 18); }
+    if (S.roll && !D.in && !D.up && hx > A + 190) { D.in = 1; D.fade = 1; sfx('poof'); say(hx, p.y - 30, 'Sous la terre !', '#ffe0a0', true); }
+    if (D.fade) { D.fade++; if (D.fade > 50) D.fade = 0; }
+    if (D.in && !D.up && B && B.dead) D.up = 1;
+    if (D.up) { D.up++;
+      if (D.up === 30) { p.vy = -16; p.air = true; p.jumping = false; spawnFire(hx, p.y + p.h, 30, true); sfx('angel'); say(hx, p.y - 40, 'Il remonte, vainqueur !', '#ffe27a', true); }
+      if (D.up > 150) D.in = 0; }
+  }
+
+  // ---------- le dessin ----------
+  function rock(x, y, w, h, c, ol) { ctx.beginPath(); rrPath(ctx, x, y, w, h, Math.min(6, h / 3)); ctx.fillStyle = c; ctx.fill(); if (ol) { ctx.lineWidth = ol; ctx.strokeStyle = '#3a2414'; ctx.stroke(); } }
+  function flame(x, y, s, ph) {
+    const w = Math.sin(D.t * .25 + (ph || 0)) * 2.5; ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    const G = ctx.createRadialGradient(0, -4, 2, 0, -4, 26); G.addColorStop(0, 'rgba(255,220,120,.55)'); G.addColorStop(1, 'rgba(255,180,60,0)'); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(0, -4, 26, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w, -24); ctx.bezierCurveTo(13, -9, 11, 8, 0, 10); ctx.bezierCurveTo(-11, 8, -13, -9, w, -24); ctx.fillStyle = '#ff7a1a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#a83a08'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w * .6, -12); ctx.bezierCurveTo(6, -4, 6, 6, 0, 7); ctx.bezierCurveTo(-6, 6, -6, -4, w * .6, -12); ctx.fillStyle = '#ffe27a'; ctx.fill(); ctx.restore();
+  }
+  function back() { // après le ciel, avant le sol
+    if (!D) return; const K = D.k, t = D.t;
+    if (UNDER.has(K) && caveA() > 0) { // le mur de la caverne
+      const x0 = Math.max(-20, D.A + 100 - cam), x1 = Math.min(820, LEVEL_W - cam); if (x1 > x0) {
+        ctx.save(); ctx.globalAlpha = caveA(); const G = ctx.createLinearGradient(0, -200, 0, FLOOR); G.addColorStop(0, '#7e5a3c'); G.addColorStop(1, '#a37a52');
+        ctx.fillStyle = G; ctx.fillRect(x0, -400, x1 - x0, FLOOR + 420);
+        for (let i = 0; i < 40; i++) { const wx = D.A + 110 + hsh(i * 7 + 1) * 1240, X = wx - cam; if (X < x0 - 60 || X > x1 + 60) continue; const y = 30 + hsh(i * 3 + 2) * (FLOOR - 60), r = 14 + hsh(i + 9) * 26;
+          ctx.beginPath(); ctx.ellipse(X, y, r * 1.3, r, 0, 0, 7); ctx.fillStyle = i % 3 ? 'rgba(90,60,36,.35)' : 'rgba(200,160,110,.3)'; ctx.fill(); }
+        for (let i = 0; i < 9; i++) { const X = D.A + 160 + i * 140 + hsh(i + 50) * 60 - cam, y = 60 + hsh(i + 70) * 150; if (X < x0 || X > x1) continue; // des cristaux qui brillent
+          ctx.beginPath(); ctx.moveTo(X, y - 12); ctx.lineTo(X + 6, y); ctx.lineTo(X, y + 12); ctx.lineTo(X - 6, y); ctx.closePath(); ctx.fillStyle = ['#9ee6ff', '#ffd86a', '#c8a0ff'][i % 3]; ctx.globalAlpha = caveA() * (.6 + Math.sin(t * .05 + i) * .3); ctx.fill(); ctx.globalAlpha = caveA(); }
+        ctx.restore(); }
+    }
+    if (K === 'mer') { // les murailles d'eau, de chaque côté du chemin
+      const x0 = D.A + 110 - cam, x1 = D.A + 870 - cam; if (x1 > -40 && x0 < 840) {
+        const G = ctx.createLinearGradient(0, FLOOR - 300, 0, FLOOR); G.addColorStop(0, '#7cc6f4'); G.addColorStop(1, '#2468b8');
+        ctx.beginPath(); ctx.moveTo(x0, FLOOR); for (let x = x0; x <= x1; x += 10) { const e = Math.min(1, (x - x0) / 60, (x1 - x) / 60); ctx.lineTo(x, FLOOR - 40 - 230 * e + Math.sin((x + cam) * .03 + t * .06) * 7); } ctx.lineTo(x1, FLOOR); ctx.closePath(); ctx.fillStyle = G; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.stroke();
+        for (let i = 0; i < 7; i++) { const dir = i % 2 ? 1 : -1, span = x1 - x0 - 80, fx = x0 + 40 + (((i * 137 + t * .7 * dir) % span) + span) % span, fy = FLOOR - 50 - i * 28; // des poissons
+          ctx.beginPath(); ctx.ellipse(fx, fy, 9, 5, 0, 0, 7); ctx.moveTo(fx - dir * 8, fy); ctx.lineTo(fx - dir * 15, fy - 5); ctx.lineTo(fx - dir * 15, fy + 5); ctx.closePath(); ctx.fillStyle = 'rgba(20,60,120,.45)'; ctx.fill(); }
+      }
+    }
+    if (K === 'veille') { const k = D.T / NIGHT; if (k > 0) { const y = 330 - 230 * k, X = 640; // le soleil se lève
+      const G = ctx.createRadialGradient(X, y, 10, X, y, 120); G.addColorStop(0, 'rgba(255,220,140,' + (.7 * k).toFixed(2) + ')'); G.addColorStop(1, 'rgba(255,170,90,0)'); ctx.fillStyle = G; ctx.fillRect(X - 130, y - 130, 260, 260);
+      ctx.beginPath(); ctx.arc(X, y, 26, 0, 7); ctx.fillStyle = 'rgba(255,214,110,' + Math.min(1, k * 1.5).toFixed(2) + ')'; ctx.fill(); } }
+  }
+  function world() { // après le sol, avant les personnages
+    if (!D) return; const K = D.k, t = D.t;
+    if (K === 'jericho' && D.wall) { const W = D.wall, X = W.x - cam; if (X > -160 && X < 960) {
+      ctx.save(); ctx.beginPath(); ctx.rect(X - 40, W.y - 40, W.w + 80, FLOOR - W.y + 40); ctx.clip();
+      rock(X - 16, W.y, W.w + 32, FLOOR - W.y, '#dcbc7c', 2.5);
+      ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(120,80,40,.5)'; for (let y = W.y + 8, r = 0; y < FLOOR - 4; y += 22, r++) for (let x = X - 16 + (r % 2 ? 14 : 0); x < X + W.w + 10; x += 28) ctx.strokeRect(x, y, 28, 22);
+      for (let i = 0; i < 4; i++) rock(X - 16 + i * 27, W.y - 18, 16, 20, '#dcbc7c', 2);
+      ctx.strokeStyle = '#5a3a1a'; ctx.lineWidth = 2; for (let i = 0; i < D.n; i++) { const cx = X + 8 + hsh(i + 3) * (W.w - 16), cy = W.y + 30 + hsh(i + 13) * 150; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 8, cy + 14); ctx.lineTo(cx - 3, cy + 26); ctx.lineTo(cx + 6, cy + 40); ctx.stroke(); }
+      ctx.restore(); } }
+    if (K === 'carmel') {
+      const X = D.alt - cam; if (X > -120 && X < 920) { // l'autel : les pierres s'empilent
+        const P = []; for (let r = 0, n = 0; r < 3; r++) for (let i = 0; i < 5 - r; i++, n++) if (n < 12) P.push([X - (5 - r) * 13 + i * 26 + 13, FLOOR - 16 - r * 16]);
+        ctx.globalAlpha = .35; for (const [x, y] of P) rock(x - 12, y, 24, 16, '#8a8478', 1.5); ctx.globalAlpha = 1;
+        for (const s of D.stones) if (s.got) { const [x, y] = P[s.slot], k = Math.min(1, s.fly / 40), sx = s.fx - cam + (x - (s.fx - cam)) * k, sy = s.fy + (y - s.fy) * k - Math.sin(k * Math.PI) * 60; rock(sx - 12, sy, 24, 16, '#b8b0a2', 1.8); }
+        if (D.n >= 12) { ctx.fillStyle = '#7a4a22'; for (let i = 0; i < 3; i++) rock(X - 34 + i * 4, FLOOR - 70 - i * 6, 68, 7, '#8a5a2e', 1.5); }
+      }
+      for (const s of D.stones) if (!s.got && vis(s.x)) { const y = s.y + Math.sin(t * .08 + s.x) * 3; rock(s.x - 12 - cam, y - 8, 24, 16, '#c8c0b2', 2); ctx.fillStyle = 'rgba(255,240,180,.8)'; ctx.fillRect(s.x - 6 - cam, y - 5, 5, 3); }
+    }
+    if (K === 'tempete') { const x0 = D.A + 14 - cam, x1 = D.A + 876 - cam; if (x1 > -40 && x0 < 840) { // la barque
+      ctx.fillStyle = '#2f6eaa'; ctx.fillRect(x0 - 30, FLOOR + 4, x1 - x0 + 60, 140);
+      ctx.beginPath(); ctx.moveTo(x0 - 10, FLOOR - 8); ctx.lineTo(x1 + 10, FLOOR - 8); ctx.lineTo(x1 - 40, FLOOR + 52); ctx.lineTo(x0 + 50, FLOOR + 52); ctx.closePath(); ctx.fillStyle = '#9a6234'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#3a2414'; ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(60,30,10,.5)'; for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(x0 + i * 12, FLOOR - 8 + i * 15); ctx.lineTo(x1 - i * 12, FLOOR - 8 + i * 15); ctx.stroke(); }
+      rock(x0 - 10, FLOOR - 12, x1 - x0 + 20, 6, '#c08850', 1.5);
+      const mx = (x0 + x1) / 2, sw = D.won ? 0 : Math.sin(t * .2) * 12 * (1 - D.hold / 300); rock(mx - 5, FLOOR - 250, 10, 240, '#7a4a22', 2);
+      ctx.beginPath(); ctx.moveTo(mx + 5, FLOOR - 240); ctx.quadraticCurveTo(mx + 70 + sw, FLOOR - 170, mx + 5, FLOOR - 90); ctx.closePath(); ctx.fillStyle = '#efe6d2'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#3a2414'; ctx.stroke(); } }
+    if (K === 'lazare') { const T = D.tomb, X = T.x - cam; if (X > -200 && X < 1000) { // le tombeau taillé dans le rocher
+      ctx.beginPath(); ctx.moveTo(X, FLOOR); ctx.quadraticCurveTo(X + 10, FLOOR - 130, X + 75, FLOOR - 132); ctx.quadraticCurveTo(X + 140, FLOOR - 130, X + T.w, FLOOR); ctx.closePath(); ctx.fillStyle = '#c4a47a'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#3a2414'; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X + 52, FLOOR); ctx.lineTo(X + 52, FLOOR - 50); ctx.arc(X + 75, FLOOR - 50, 23, Math.PI, 0); ctx.lineTo(X + 98, FLOOR); ctx.closePath(); ctx.fillStyle = '#4a3222'; ctx.fill(); ctx.stroke();
+      const k = D.ph === 2 ? Math.min(1, D.roll / 50) : 0, sx = X + 75 + k * 62, a = k * 2.2;
+      ctx.save(); ctx.translate(sx, FLOOR - 30); ctx.rotate(a); ctx.beginPath(); ctx.arc(0, 0, 30, 0, 7); ctx.fillStyle = '#a49c8e'; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke(); ctx.beginPath(); ctx.moveTo(-18, -6); ctx.lineTo(16, 8); ctx.strokeStyle = 'rgba(60,50,40,.5)'; ctx.stroke(); ctx.restore();
+      if (D.ph === 2 && D.roll > 40 && D.roll < 160) { const G = ctx.createRadialGradient(X + 75, FLOOR - 40, 4, X + 75, FLOOR - 40, 90); G.addColorStop(0, 'rgba(255,245,200,.7)'); G.addColorStop(1, 'rgba(255,245,200,0)'); ctx.fillStyle = G; ctx.fillRect(X - 20, FLOOR - 140, 190, 140); } } }
+  }
+  function caveA() { if (!D || !UNDER.has(D.k)) return 0; if (D.up) return Math.max(0, 1 - D.up / 140); return D.in ? 1 : 0; }
+  function front() { // devant les personnages
+    if (!D) return; const K = D.k, t = D.t;
+    if (UNDER.has(K)) {
+      const S = D.stone, X0 = D.A + 100 - cam;
+      if (!D.in && !D.up && X0 < 860) { // la colline qui cache la caverne
+        ctx.beginPath(); ctx.moveTo(X0 - 40, FLOOR + 2); ctx.bezierCurveTo(X0 - 10, FLOOR - 150, X0 + 60, FLOOR - 250, X0 + 230, FLOOR - 262); ctx.lineTo(X0 + 1400, FLOOR - 262); ctx.lineTo(X0 + 1400, FLOOR + 2); ctx.closePath();
+        const G = ctx.createLinearGradient(0, FLOOR - 262, 0, FLOOR); G.addColorStop(0, '#b8925e'); G.addColorStop(1, '#8e6a44'); ctx.fillStyle = G; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#3a2414'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(X0 - 6, FLOOR - 130); ctx.bezierCurveTo(X0 + 30, FLOOR - 220, X0 + 80, FLOOR - 252, X0 + 230, FLOOR - 262); ctx.lineTo(X0 + 1400, FLOOR - 262); ctx.lineWidth = 8; ctx.strokeStyle = '#7aa84a'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(X0 + 6, FLOOR); ctx.lineTo(X0 + 6, FLOOR - 64); ctx.arc(X0 + 50, FLOOR - 64, 44, Math.PI, 0); ctx.lineTo(X0 + 94, FLOOR); ctx.closePath(); ctx.fillStyle = '#3e2a1a'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#2a1a0e'; ctx.stroke();
+        if (S.roll) { ctx.fillStyle = 'rgba(255,220,150,.35)'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('↓', X0 + 50, FLOOR - 40 + Math.sin(t * .15) * 4); }
+      }
+      if (S.sink < 90) { const X = S.x - cam; ctx.save(); ctx.beginPath(); ctx.rect(X - 60, -400, 120, FLOOR + 400); ctx.clip(); ctx.translate(X, FLOOR - S.r + S.sink); ctx.rotate(S.rot);
+        ctx.beginPath(); ctx.arc(0, 0, S.r, 0, 7); ctx.fillStyle = '#a39a8a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#3a2414'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(-10, -12, 12, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill(); ctx.beginPath(); ctx.moveTo(-26, 8); ctx.lineTo(4, 20); ctx.moveTo(10, -28); ctx.lineTo(22, -6); ctx.strokeStyle = 'rgba(60,50,40,.55)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+      const a = caveA(); if (a > 0) { // le plafond de la caverne
+        const x0 = Math.max(-20, X0), x1 = Math.min(820, LEVEL_W - cam); ctx.save(); ctx.globalAlpha = a;
+        ctx.beginPath(); ctx.moveTo(x0, -400); ctx.lineTo(x1, -400); ctx.lineTo(x1, 36); for (let x = x1; x >= x0; x -= 12) ctx.lineTo(x, 34 + Math.sin((x + cam) * .05) * 8 + hsh(Math.floor((x + cam) / 12)) * 10); ctx.closePath(); ctx.fillStyle = '#6e4e32'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#3a2414'; ctx.stroke();
+        for (let i = 0; i < 26; i++) { const X = D.A + 120 + i * 50 + hsh(i + 31) * 20 - cam; if (X < x0 || X > x1) continue; const h = 16 + hsh(i + 41) * 30; ctx.beginPath(); ctx.moveTo(X - 9, 38); ctx.lineTo(X, 38 + h); ctx.lineTo(X + 9, 38); ctx.closePath(); ctx.fillStyle = '#7e5a3c'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke(); }
+        if (X0 > -60) { ctx.beginPath(); ctx.moveTo(X0 - 30, -400); ctx.lineTo(X0 + 26, -400); ctx.lineTo(X0 + 26, FLOOR - 150); ctx.quadraticCurveTo(X0 + 14, FLOOR - 118, X0 - 30, FLOOR - 112); ctx.closePath(); ctx.fillStyle = '#6e4e32'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#3a2414'; ctx.stroke(); }
+        if (D.up) { const hx = p.x + p.w / 2 - cam, k = Math.max(0, 1 - D.up / 150); ctx.globalAlpha = 1; const G = ctx.createLinearGradient(0, -100, 0, FLOOR); G.addColorStop(0, 'rgba(255,245,200,' + (.7 * k).toFixed(2) + ')'); G.addColorStop(1, 'rgba(255,245,200,0)'); ctx.fillStyle = G; ctx.beginPath(); ctx.moveTo(hx - 40, -100); ctx.lineTo(hx + 40, -100); ctx.lineTo(hx + 110, FLOOR); ctx.lineTo(hx - 110, FLOOR); ctx.closePath(); ctx.fill(); }
+        ctx.restore(); }
+    }
+    if (K === 'mer') { const x0 = D.A + 110 - cam, x1 = D.A + 870 - cam; if (x1 > -40 && x0 < 840) {
+      ctx.fillStyle = 'rgba(46,120,196,.88)'; ctx.fillRect(x0, FLOOR + 8, x1 - x0, 120); ctx.beginPath(); for (let x = x0; x <= x1; x += 10) ctx.lineTo(x, FLOOR + 8 + Math.sin((x + cam) * .05 + t * .1) * 3); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.stroke();
+      if (D.close) { const k = Math.min(1, D.close / 70), xe = D.A + 790 - cam, G = ctx.createLinearGradient(0, FLOOR - 280, 0, FLOOR); G.addColorStop(0, '#7cc6f4'); G.addColorStop(1, '#2468b8');
+        ctx.beginPath(); ctx.moveTo(x0, FLOOR + 10); for (let x = x0; x <= xe; x += 10) ctx.lineTo(x, FLOOR + 10 - 280 * k + Math.sin((x + cam) * .04 + t * .1) * 8); ctx.lineTo(xe, FLOOR + 10); ctx.closePath(); ctx.fillStyle = G; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.stroke(); } } }
+    if (K === 'tempete') { const x0 = D.A - 40 - cam, x1 = D.A + 930 - cam; if (x1 > -40 && x0 < 840) { // les vagues
+      const amp = D.won ? 3 : 4 + 16 * (1 - D.hold / 300);
+      for (let L = 0; L < 2; L++) { ctx.beginPath(); ctx.moveTo(x0, 420); for (let x = x0; x <= x1; x += 8) ctx.lineTo(x, FLOOR + 30 + L * 18 - Math.abs(Math.sin((x + cam) * .02 + t * (.07 + L * .03) + L)) * amp); ctx.lineTo(x1, 420); ctx.closePath(); ctx.fillStyle = L ? 'rgba(36,96,170,.95)' : 'rgba(70,140,210,.85)'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.stroke(); } } }
+    if (K === 'veille' && D.T) { const k = D.T / NIGHT; ctx.save(); ctx.setTransform(2, 0, 0, 2, 0, 0); const G = ctx.createLinearGradient(0, 400, 0, 120); G.addColorStop(0, 'rgba(255,170,90,' + (.28 * k).toFixed(2) + ')'); G.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = G; ctx.fillRect(0, 120, 800, 280); ctx.restore(); }
+    if (K === 'pente') {
+      for (const T of D.tongues) if (!T.got && vis(T.x)) flame(T.x - cam, T.y + Math.sin(t * .08 + T.x) * 4, 1, T.x);
+      for (const d of D.dis) if (vis(d.x)) { if (d.fire) flame(d.x - cam, FLOOR - 56 - (d.free ? 0 : Math.sin(t * .1 + d.ph) * 1.5), .5, d.ph); else { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('?', d.x - cam, FLOOR - 62 + Math.sin(t * .1 + d.ph) * 2); } }
+      for (let i = 0; i < D.carry; i++) flame(p.x + p.w / 2 - cam + (i - (D.carry - 1) / 2) * 14, p.y - 14, .42, i);
+    }
+    if (D.fade) { const a = Math.sin(Math.PI * D.fade / 50) * .92; ctx.save(); ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.fillStyle = 'rgba(70,46,28,' + a.toFixed(2) + ')'; ctx.fillRect(0, 0, 800, 400); ctx.restore(); }
+  }
+  return { build, pre, post, back, world, front, D:() => D, npc:() => (D ? D.npc : []), shield:f => !!(f && f.l46h && !force), setW:v => { inW = v; }, inW:() => inW, low:() => (D && UNDER.has(D.k) && D.in ? -20 : 0) };
+})();
+{ for (const [fr, en, es] of [
+  ['Les murailles', 'The walls', 'Las murallas'], ['La mer Rouge', 'The Red Sea', 'El mar Rojo'], ["L'autel de pierres", 'The stone altar', 'El altar de piedras'], ['La tempête', 'The storm', 'La tormenta'], ['La nuit', 'The night', 'La noche'],
+  ['Les gardiens du tombeau', 'The tomb guards', 'Los guardianes de la tumba'], ['Les lions', 'The lions', 'Los leones'],
+  ['Loue Dieu : lance 7 paroles de vie (B) sur les murailles !', 'Praise God: throw 7 words of life (B) at the walls!', '¡Alaba a Dios: lanza 7 palabras de vida (B) contra las murallas!'], ['Louange !', 'Praise!', '¡Alabanza!'],
+  ['Les murailles de Jéricho tombent !', 'The walls of Jericho fall!', '¡Caen las murallas de Jericó!'], ['Josué 6:20', 'Joshua 6:20', 'Josué 6:20'],
+  ["Cours ! L'armée de Pharaon te poursuit !", "Run! Pharaoh's army is chasing you!", '¡Corre! ¡El ejército del faraón te persigue!'], ['La mer se referme !', 'The sea closes again!', '¡El mar se vuelve a cerrar!'], ['Exode 14:28', 'Exodus 14:28', 'Éxodo 14:28'],
+  ["Ramasse 12 pierres pour bâtir l'autel !", 'Gather 12 stones to build the altar!', '¡Recoge 12 piedras para construir el altar!'], ["Une pierre pour l'autel !", 'A stone for the altar!', '¡Una piedra para el altar!'],
+  ['Le feu du ciel est tombé !', 'Fire fell from heaven!', '¡Cayó fuego del cielo!'], ['1 Rois 18:38', '1 Kings 18:38', '1 Reyes 18:38'],
+  ['Garde B appuyé : « Silence, tais-toi ! »', 'Hold B down: “Peace, be still!”', 'Mantén B pulsado: «¡Calla, enmudece!»'], ['Silence, tais-toi !', 'Peace, be still!', '¡Calla, enmudece!'],
+  ['Le vent tombe, grand calme !', 'The wind stops: a great calm!', '¡El viento cesa: gran calma!'], ['Marc 4:39', 'Mark 4:39', 'Marcos 4:39'],
+  ["Veille et prie : tiens bon jusqu'à l'aube !", 'Watch and pray: hold on until dawn!', '¡Velad y orad: resiste hasta el alba!'], ['Le soleil se lève : tu as veillé !', 'The sun rises: you kept watch!', '¡Sale el sol: has velado!'], ['Matthieu 26:41', 'Matthew 26:41', 'Mateo 26:41'],
+  ['Chasse les ennemis devant le tombeau de Lazare !', "Drive the enemies away from Lazarus's tomb!", '¡Echa a los enemigos de la tumba de Lázaro!'],
+  ['Lance une parole de vie (B) vers le tombeau : « Lazare, sors ! »', 'Throw a word of life (B) at the tomb: “Lazarus, come out!”', 'Lanza una palabra de vida (B) hacia la tumba: «¡Lázaro, sal fuera!»'],
+  ['Lazare, sors !', 'Lazarus, come out!', '¡Lázaro, sal fuera!'], ['Je suis vivant !', 'I am alive!', '¡Estoy vivo!'], ['Lazare sort du tombeau !', 'Lazarus comes out of the tomb!', '¡Lázaro sale de la tumba!'], ['Jean 11:43-44', 'John 11:43-44', 'Juan 11:43-44'],
+  ['Attrape les langues de feu et pose-en une sur chaque disciple !', 'Catch the tongues of fire and put one on each disciple!', '¡Atrapa las lenguas de fuego y pon una sobre cada discípulo!'], ['Une langue de feu !', 'A tongue of fire!', '¡Una lengua de fuego!'],
+  ["Rempli de l'Esprit !", 'Filled with the Spirit!', '¡Lleno del Espíritu!'], ["Tous les disciples brûlent du feu de l'Esprit !", "All the disciples burn with the Spirit's fire!", '¡Todos los discípulos arden con el fuego del Espíritu!'], ['Actes 2:3-4', 'Acts 2:3-4', 'Hechos 2:3-4'],
+  ['Pousse la pierre (→ ou X) : derrière, une caverne descend sous la terre !', 'Push the stone (→ or X): behind it, a cave goes down under the earth!', '¡Empuja la piedra (→ o X): detrás, una cueva baja bajo tierra!'],
+  ['Sous la terre !', 'Under the earth!', '¡Bajo tierra!'], ['Il remonte, vainqueur !', 'He comes back up, victorious!', '¡Vuelve a subir, vencedor!'],
+  ['Calme les lions par la parole (B) !', 'Calm the lions with the word (B)!', '¡Calma a los leones con la palabra (B)!'], ['Les lions sont calmés !', 'The lions are calm!', '¡Los leones están calmados!'], ['Daniel 6:23', 'Daniel 6:23', 'Daniel 6:23']])
+  for (const [l, v] of [['en', en], ['es', es]]) { TR[l].set(fr, v); TRU[l].set(fr.toUpperCase(), v.toUpperCase()); }
+  trCache.clear(); }
+// branchements du lot 46
+{ const b0 = buildLevel; buildLevel = function (n) { const r = b0.apply(this, arguments); try { L46.build(n); } catch (e) { console.error(e); } return r; }; }
+{ const u0 = update; update = function () { const on = state === 'play' && gameMode === 'plat'; if (on) { try { L46.pre(); } catch (e) { console.error(e); } } u0(); if (on && state === 'play') { try { L46.post(); } catch (e) { console.error(e); } } }; }
+{ const r0 = g3Render; g3Render = function (layer) { const on = gameMode === 'plat' && !!L46.D(); if (on && layer === 2) L46.setW(true); try { r0(layer); } finally { L46.setW(false); }
+  if (!on) return; try { if (layer === 2) L46.world(); if (layer === 3) L46.front(); } catch (e) { console.error(e); } }; }
+{ const dl0 = drawLiquid; drawLiquid = function () { const r = dl0.apply(this, arguments); if (L46.inW()) { try { L46.back(); } catch (e) { console.error(e); } } return r; }; }
+{ const d0 = damageFoe; damageFoe = function (f, dmg) { if (L46.shield(f)) return; return d0(f, dmg); }; }
+{ const s0 = g3SyncAll; g3SyncAll = function () { const N = L46.npc(); if (!N.length) return s0(); const c0 = captives; captives = c0.concat(N); try { s0(); } finally { captives = c0; } }; }
 
 buildLevel(0); placePlayer(); loop();
 </script>
