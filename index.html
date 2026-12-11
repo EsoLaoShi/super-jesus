@@ -10022,6 +10022,32 @@ const ART = (() => {
     frame = []; const Pl = G3.pools || {};
     for (const k of ['npc', 'sheep']) if (Pl[k]) for (const [o, m] of Pl[k]) if (m.visible) { frame.push({ k, o, m }); m.visible = false; }
   }
+  // Lot 48 (11 déc. 2026) : Goliath et Haman sont des hommes, pas des démons (propositions 1 et 3)
+  const HUMB = (() => {
+    const BR = '#b8863a', BRd = '#7a5520', IRON = '#8a8f98';
+    const G = { name:'Goliath·humain', skin:'#c8946a', hair:'#1e140c', beard:'long', hairStyle:'curly', pants:'#6a4a2a', top:'#8a3a22', shoe:'#4a3018' };
+    const H = { name:'Haman·humain', skin:'#c8946a', hair:'#1a1008', beard:'short', hairStyle:'short', robe:'#5a2a7a', belt:'#d4a52a', shoe:'#2a1a10' };
+    const g = heroLook(G), h = heroLook(H);
+    g.xHead = K => K.P('M-11.6 1 Q-12.6 -16 0 -16.6 Q12.6 -16 11.8 -6 Q4 -9.6 -6 -6 L-7 1Z', BR, { w:.9 }) + K.P('M-9 -15 Q-4 -24 0 -25 Q4 -24 9 -15 Q0 -19 -9 -15Z', '#c0392b', { w:.7 }) + K.L('M6.4 -7.6 L6.8 -1', BRd, 1.8);
+    g.xBody = (K, B, r, hc, sw) => K.P(`M${-sw * .6} ${-B + 3} L${sw * .6} ${-B + 3} L${sw * .52} ${-B * .36} L${-sw * .52} ${-B * .36}Z`, BR, { w:.8 }) + [-.85, -.72, -.59, -.46].map(y => K.L(`M${-sw * .5} ${y * B} Q0 ${y * B + 4} ${sw * .5} ${y * B}`, BRd, 1.1)).join('') + K.L(`M${-sw * .55} ${-B * .36} L${sw * .55} ${-B * .36}`, '#4a3018', 3);
+    g.xHand = (K, x, y) => K.L(`M${x + 2} ${y + 26} L${x + 4} ${y - 46}`, '#6a4a2a', 3.2) + K.P(`M${x + 4} ${y - 46} L${x + 1} ${y - 58} L${x + 8} ${y - 46}Z`, IRON, { w:.8 });
+    g.xBack = (K, B, r, hc, sw) => K.E(-sw * .85, -B * .55, sw * .55, B * .36, BR) + K.E(-sw * .85, -B * .55, sw * .18, B * .12, BRd);
+    h.xHead = K => K.P('M-11 -2 Q-13 -18 0 -19 Q13 -18 11 -2 Q0 -6 -11 -2Z', '#e8dcc0', { w:.8 }) + K.L('M-10 -8 Q0 -13 10 -8 M-10.6 -4.6 Q0 -9 10.6 -4.6', '#c9b890', 1.2) + K.E(3, -15, 2.4, 2.4, '#7a2a9a') + K.P('M3 -17.4 L1.6 -24 L4.4 -24Z', '#ffffff', { w:.6 });
+    h.xBody = (K, B, r, hc, sw) => K.P(`M${-sw * .42} ${-B + 2} Q0 ${-B * .78} ${sw * .42} ${-B + 2} L${sw * .3} ${-B + 6} Q0 ${-B * .84} ${-sw * .3} ${-B + 6}Z`, '#d4a52a', { w:.7 });
+    h.xHand = (K, x, y) => K.P(`M${x - 3} ${y - 8} L${x + 8} ${y - 8} L${x + 8} ${y + 6} L${x - 3} ${y + 6}Z`, '#f3e6c4', { w:.8 }) + K.L(`M${x - 3} ${y - 8} L${x + 8} ${y - 8} M${x - 3} ${y + 6} L${x + 8} ${y + 6}`, '#a8864a', 2);
+    return { Goliath:{ c:G, k:1.18 }, Haman:{ c:H, k:1.02 } };
+  })();
+  function humanBoss(f) {
+    const H = HUMB[f.name]; if (!H) return false;
+    const X = f.x + f.w / 2 - cam, feet = f.y + f.h, Ht = f.h * H.k, face = f.d || (p.x < f.x ? -1 : 1);
+    const pose = f.thr > 0 ? 'reach' : 'idle';
+    if (f.dead) { // il tombe face contre terre, comme Goliath sous la pierre de David
+      const a = Math.min(1, (f.fallT || 0) / 40); if ((f.fallT || 0) > 150) return true;
+      ctx.save(); ctx.globalAlpha = Math.min(1, (150 - (f.fallT || 0)) / 40); ctx.translate(X, feet); ctx.rotate(face * a * Math.PI / 2 * .96); drawLook(H.c, 0, 0, Ht, face, 'idle'); ctx.restore(); return true; }
+    drawLook(H.c, X, feet, Ht, face, pose);
+    if (f.hurt > 0 && Math.floor(f.hurt / 3) % 2) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5; drawLook(H.c, X, feet, Ht, face, pose); ctx.restore(); }
+    return true;
+  }
   function draw2D() {
     const t = Date.now() / 1000;
     for (const F of frame) {
@@ -10036,10 +10062,12 @@ const ART = (() => {
       if (hit) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; blit(sp, X, Y, f.h * 1.25, f.d || -1, sq); ctx.restore(); } // éclat quand elle est touchée (pas de ctx.filter : il casse le canvas sur iPhone)
     }
     if (typeof L1C === 'function' && L1C()) for (const f of foes) if ((f.kind === 'dem' || f.kind === 'boss') && !f.lion && !f.dead && !f.calm && f.x + f.w > cam - 80 && f.x < cam + 880) { // les démons du niveau 1
+      if (f.boss && humanBoss(f)) continue;
       const hit = f.hurt > 0 && Math.floor(f.hurt / 3) % 2, col = DEMON_COL[f.look] || DEMON_COL[f.name] || (f.kind === 'boss' ? '#5a1030' : f.col) || '#c62828', sp = sprite(mode + '|dem|' + col + (f.boss ? 'B' : ''), () => demon(STY[mode], col, !!f.boss)), X = f.x + f.w / 2 - cam, Y = f.y + f.h * .5 + (f.fly ? 0 : -2), sq = Math.sin(t * 6 + f.x) * .04;
       blit(sp, X, Y, f.h * (f.boss ? 1.15 : 1.3), f.d || -1, sq);
       if (hit) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; blit(sp, X, Y, f.h * (f.boss ? 1.15 : 1.3), f.d || -1, sq); ctx.restore(); }
     }
+    if (typeof L1C === 'function' && L1C()) for (const f of foes) if (f.boss && f.dead && HUMB[f.name]) humanBoss(f);
     if (typeof L1C === 'function' && L1C()) C25.hero(t, drawHero, drawPerson); // le héros dessiné, à pied ou sur sa monture
     else if (!hero3D()) drawHero(t, 0);
   }
@@ -11095,7 +11123,7 @@ function tagPlace(X, Y, w, h) { // deux noms ne se couvrent jamais : le second m
   TAGBOX.push({ x:X, y, w, h }); return y; }
 function foeTag(f) {
   const name = f.lion && f.calm ? 'Lion calmé' : f.name, X = f.x + f.w / 2 - cam, big = f.boss ? 1.25 : 1; let Y = f.y - (f.boss ? 36 : 26);
-  const kind = f.lion ? 'lion' : f.kind === 'mal' ? 'mal' : 'dem', COL = { mal:['#2e9e5a', '#e8fff0', '🦠'], dem:['#c0303a', '#ffe0e0', '😈'], lion:['#d89a2a', '#fff0c8', '🦁'] }[kind];
+  const kind = f.lion ? 'lion' : f.kind === 'mal' ? 'mal' : f.boss && (f.name === 'Goliath' || f.name === 'Haman') ? 'hum' : 'dem', COL = { mal:['#2e9e5a', '#e8fff0', '🦠'], dem:['#c0303a', '#ffe0e0', '😈'], lion:['#d89a2a', '#fff0c8', '🦁'], hum:['#c0303a', '#ffe0e0', '⚔️'] }[kind];
   if (f.hp0 == null || f.hp > f.hp0) f.hp0 = f.hp;
   if (TAGSTYLE === 0) { ctx.font = 'bold ' + (f.boss ? 22 : 18) + 'px Trebuchet MS, sans-serif'; Y = tagPlace(X, Y - 6, ctx.measureText(tr(name)).width, 20) + 6; label(name, X, Y, f.boss ? 22 : 18, kind === 'lion' ? '#ffe0a0' : kind === 'mal' ? '#e8fff0' : '#ffd0d0'); return; }
   const T = tr(name);
@@ -14483,6 +14511,20 @@ function keepFoesOnGround() {
 { const s0 = g3SyncAll; g3SyncAll = function () { const N = L46.npc(); if (!N.length) return s0(); const c0 = captives; captives = c0.concat(N); try { s0(); } finally { captives = c0; } }; }
 
 for (const [fr, en, es] of [["B : 7 louanges sur les murailles", "B: 7 praises on the walls", "B: 7 alabanzas sobre las murallas"], ["→ Cours jusqu'à l'autre rive !", "→ Run to the other shore!", "→ ¡Corre hasta la otra orilla!"], ["Ramasse les 12 pierres de l'autel", "Pick up the 12 stones of the altar", "Recoge las 12 piedras del altar"], ["Garde B appuyé : « Silence ! »", "Hold B: “Quiet!”", "Mantén B: «¡Silencio!»"], ["Tiens bon jusqu'à l'aube", "Hold on until dawn", "Resiste hasta el alba"], ["B vers le tombeau : « Lazare, sors ! »", "B at the tomb: “Lazarus, come out!”", "B hacia el sepulcro: «¡Lázaro, sal fuera!»"], ["Chasse les gardiens du tombeau", "Drive away the tomb guards", "Expulsa a los guardianes del sepulcro"], ["B : calme les lions", "B: calm the lions", "B: calma a los leones"], ["Langues de feu → disciples", "Tongues of fire → disciples", "Lenguas de fuego → discípulos"], ["Ces murs sont trop hauts", "These walls are too high", "Estos muros son demasiado altos"], ["Chanter ne sert à rien", "Singing is useless", "Cantar no sirve de nada"], ["Tu ne passeras jamais", "You will never get through", "Nunca pasarás"], ["Pharaon va te rattraper", "Pharaoh will catch you", "El faraón te alcanzará"], ["La mer va t'engloutir", "The sea will swallow you", "El mar te tragará"], ["Retourne en Égypte", "Go back to Egypt", "Vuelve a Egipto"], ["Le feu ne tombera pas", "The fire will not fall", "El fuego no caerá"], ["Ton Dieu ne répond pas", "Your God does not answer", "Tu Dios no responde"], ["Personne ne t’écoute", "No one is listening to you", "Nadie te escucha"], ["Le bateau va couler", "The boat will sink", "El barco se hundirá"], ["Dieu dort", "God is asleep", "Dios duerme"], ["Tu vas te noyer", "You will drown", "Te vas a ahogar"], ["Dors, tu es fatigué", "Sleep, you are tired", "Duerme, estás cansado"], ["La nuit ne finira jamais", "The night will never end", "La noche nunca terminará"], ["Ils t’ont tous laissé", "They all left you", "Todos te dejaron"], ["C’est trop tard", "It is too late", "Es demasiado tarde"], ["Il est mort depuis 4 jours", "He has been dead for 4 days", "Lleva 4 días muerto"], ["Rien ne peut le sauver", "Nothing can save him", "Nada puede salvarlo"], ["Restez cachés", "Stay hidden", "Quedaos escondidos"], ["Vous avez peur", "You are afraid", "Tenéis miedo"], ["Vous êtes seuls", "You are alone", "Estáis solos"], ["Les lions vont te dévorer", "The lions will eat you", "Los leones te devorarán"], ["Personne ne viendra", "No one will come", "Nadie vendrá"], ["Tu es perdu", "You are lost", "Estás perdido"], ["Tu es enfermé sous la terre", "You are shut in under the earth", "Estás encerrado bajo tierra"], ["Tu ne remonteras pas", "You will never come back up", "Nunca volverás a subir"], ["Personne ne te voit ici", "No one sees you here", "Nadie te ve aquí"]]) for (const [l, v] of [['en', en], ['es', es]]) { TR[l].set(fr, v); TRU[l].set(fr.toUpperCase(), v.toUpperCase()); }
+trCache.clear();
+// Lot 48 : Goliath et Haman lancent leurs propres paroles, tendent le bras pour frapper et tombent quand ils sont vaincus
+const HUMAN_WORDS = { Goliath:['Suis-je un chien ?', 'Viens vers moi, petit !', 'Tu es bien trop petit !', 'Personne ne peut me battre !'],
+  Haman:['Ton peuple va disparaître !', 'Prosterne-toi devant moi !', "Le roi m'écoute, pas toi !"] };
+{ const u0 = update; update = function () { u0();
+  if (gameMode !== 'plat') return; const B = foes.find(f => f.boss && HUMAN_WORDS[f.name]); if (!B) return;
+  if (B.thr > 0) B.thr--;
+  if (B.dead) { B.fallT = (B.fallT || 0) + 1; if (B.fallT === 40) { shake = Math.max(shake, 8); sfx('poof'); dust(B.x + B.w / 2 + (B.d || -1) * 60, FLOOR, 14); } return; }
+  const W = HUMAN_WORDS[B.name];
+  for (const q of lies) if (!q.hum && Math.abs(q.x - (B.x + B.w / 2)) < B.w + 40) { q.hum = 1; q.t = W[Math.floor(Math.random() * W.length)]; ctx.font = 'bold 12px Trebuchet MS, sans-serif'; const w = ctx.measureText(tr(q.t)).width + 14; if (q.vx < 0) q.x += q.w - w; q.w = w; B.thr = 16; B.d = q.vx < 0 ? -1 : 1; }
+}; }
+for (const [fr, en, es] of [['Suis-je un chien ?', 'Am I a dog?', '¿Soy yo un perro?'], ['Viens vers moi, petit !', 'Come here, little one!', '¡Ven aquí, pequeño!'], ['Tu es bien trop petit !', 'You are far too small!', '¡Eres demasiado pequeño!'],
+  ['Personne ne peut me battre !', 'Nobody can beat me!', '¡Nadie puede vencerme!'], ['Prosterne-toi devant moi !', 'Bow down before me!', '¡Inclínate ante mí!'], ["Le roi m'écoute, pas toi !", 'The king listens to me, not you!', '¡El rey me escucha a mí, no a ti!'],
+  ['Ton peuple va disparaître !', 'Your people will disappear!', '¡Tu pueblo va a desaparecer!']]) for (const [l, v] of [['en', en], ['es', es]]) { TR[l].set(fr, v); TRU[l].set(fr.toUpperCase(), v.toUpperCase()); }
 trCache.clear();
 buildLevel(0); placePlayer(); loop();
 </script>
