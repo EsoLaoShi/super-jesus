@@ -12524,7 +12524,7 @@ const M3 = (() => {
   // ---------- la partie ----------
   function newPiece(k) { return { k:k || KINDS[rnd(KINDS.length)], oy:0, sc:1 }; }
   function pickFoe() { let t = rnd(100); for (const f of FOES) { if (t < f.w) return f; t -= f.w; } return FOES[0]; }
-  function start(lv) { const fromMenu = lv == null; if (lv == null) { try { lv = loadJ('sj-m3', {}).lv || 0; } catch (e) { lv = 0; } } lv = Math.max(0, Math.min(LV.length - 1, lv)); const L = LV[lv];
+  function start(lv, ask) { MAP = null; const fromMenu = lv == null || ask === true; if (lv == null) { try { lv = loadJ('sj-m3', {}).lv || 0; } catch (e) { lv = 0; } } lv = Math.max(0, Math.min(LV.length - 1, lv)); const L = LV[lv];
     MASK = Array.from({ length:L.H }, () => '#'.repeat(L.W)); /* plateau carré (demande du 7 déc. 2026) */ ROWS = MASK.length; COLS = MASK[0].length; CS = Math.min(384 / COLS, BH / ROWS); X0 = 200 - COLS * CS / 2; Y0 = BT + (BH - ROWS * CS) / 2;
     G = { lv, L, t:0, fort:{ hp:L.hp, max:L.hp, hit:0, shake:0 }, res:{}, sold:L.sold, solMax:L.sold, shield:0, foeT:L.every + 240, next:FOES[0], hurt:0,
       path:[], pk:null, held:[], holdT:0, phase:'idle', pt:0, clear:[], fx:[], pops:[], shots:[], freed:0, end:null, hint:0, msg:null, chains:0, attacks:0, hc:{ pierre:0, jacques:0, jean:0, paul:0, jesus:0 } };
@@ -12537,6 +12537,11 @@ const M3 = (() => {
     for (let n = 0; n < L.obs; n++) { const [c, r] = all[i++]; const C = G.cell[r][c]; C.p = null; C.ob = { k:n % 4 === 3 ? 'demon' : 'pensee', hp:n % 4 === 3 ? 2 : 1, lie:LIES[rnd(LIES.length)] }; }
     G.choose = fromMenu ? { t:0 } : null; // le choix du temps, quand on arrive du menu (demande du 8 déc. 2026)
     G.msg = { t:'Relie du doigt 3 serviteurs pareils ou plus', t2:'6 = David · 9 = Élie · 12 = Moïse', life:330 };
+    // Lot 50 : la personne à libérer, la main qui montre (niveau 1), les fissures et les pierres qui tombent
+    G.who = PEOPLE[lv] || PEOPLE[0]; G.debris = []; G.cracks = crackSet(lv); G.crk = 0;
+    let tutoDone = false; try { tutoDone = localStorage.getItem('sj-m3-tuto') === '1'; } catch (e) {}
+    if (lv === 0 && !tutoDone) { G.tuto = { s:0, t:0 }; G.msg = null; }
+    else G.msg = { t:G.who.intro, t2:'Renverse la forteresse pour libérer son cœur', life:300 };
     ruleSetup(L);
     for (const k in SPR) delete SPR[k]; clearInputs(); sfx('ok'); go('cmatch'); }
   function kindAt(c, r) { const C = inMask(c, r) && G.cell[r][c]; return C && C.p && !C.ob && !C.fog && !C.fire && !C.boss && !C.p.cap ? C.p.k : null; }
@@ -12745,7 +12750,7 @@ const M3 = (() => {
     else if (f.k === 'rempart') { const n = 20 + lv * 8; G.fort.hp = Math.min(G.fort.max, G.fort.hp + n); pop('+' + n, FX, 96, '#d8b0ff'); }
     G.foeAnim = 26; G.next = pickFoe(); G.foeT = G.L.every - Math.min(150, Math.floor(G.t / 30)); checkEnd(); }
   // ---------- mise à jour ----------
-  function update() { if (!G) return; G.t++; if (G.t === 20 || G.t === 90) for (const k in SPR) delete SPR[k]; /* les images finissent parfois de se charger après le 1er dessin */
+  function update() { if (MAP) { MAP.t++; return; } if (!G) return; G.t++; tutoTick(); debrisTick(); if (G.t === 20 || G.t === 90) for (const k in SPR) delete SPR[k]; /* les images finissent parfois de se charger après le 1er dessin */
     if (G.choose) { G.choose.t++; return; } // le jeu attend le choix du temps
     if (G.cine) { const C = G.cine; C.t++; if (C.t === 30) sfx(C.L[C.i].all ? 'flame' : 'win'); if (C.t >= CINE_T) { C.i++; C.t = 0; if (C.i >= C.L.length) G.cine = null; } return; } // le jeu s'arrête pendant la scène d'alliance
     if (G.phase === 'clear') { G.pt += .09; if (G.pt >= 1) { G.clear = []; fall(); G.phase = 'fall'; G.pt = 0; } }
@@ -12754,7 +12759,7 @@ const M3 = (() => {
     if (G.held.length && G.phase === 'idle' && !G.end && G.holdT > 0 && --G.holdT <= 0 && !G.path.length) releaseHeld();
     ruleTick();
     if (!G.end) { if (G.foeT > 0) G.foeT--; else if ((G.phase === 'idle' && !G.path.length) || G.next.k === 'fleches' || G.next.k === 'accusation' || G.next.k === 'rempart') foeAct(); }
-    for (const s of G.shots) { s.t += .045; if (s.t >= 1 && !s.done) { s.done = true; if (s.n) { const n2 = Math.max(1, Math.round(s.n * hitMult())); G.fort.hp = Math.max(0, G.fort.hp - n2); G.fort.hit = 12; G.fort.shake = 10; if (s.big) { G.impact = { t:0, n:n2, uni:s.uni }; G.shake = 22; sfx('flame'); parole(); } pop('−' + n2, FX + rnd(30) - 15, 96, '#fff'); checkEnd(); } } }
+    for (const s of G.shots) { s.t += .045; if (s.t >= 1 && !s.done) { s.done = true; if (s.n) { const n2 = Math.max(1, Math.round(s.n * hitMult())); G.fort.hp = Math.max(0, G.fort.hp - n2); G.fort.hit = 12; G.fort.shake = 10; stonesFall(n2, !!s.big); if (s.big) { G.impact = { t:0, n:n2, uni:s.uni }; G.shake = 22; sfx('flame'); parole(); } pop('−' + n2, FX + rnd(30) - 15, 96, '#fff'); checkEnd(); } } }
     G.shots = G.shots.filter(s => s.t < 1.15); for (const f of G.fx) f.t++; G.fx = G.fx.filter(f => f.t < 45); for (const p of G.pops) { p.life--; p.y -= .35; } G.pops = G.pops.filter(p => p.life > 0);
     if (G.impact && ++G.impact.t > 64) G.impact = null; if (G.verse && ++G.verse.t > VERSE_T) G.verse = null; if (G.shake) G.shake--; if (G.foeAnim) G.foeAnim--; if (G.fort.hit) G.fort.hit--; if (G.fort.shake) G.fort.shake--; if (G.hurt) G.hurt--; if (G.msg) G.msg.life--; if (G.end) G.end.t++;
     for (const row of G.cell) for (const C of row) if (C && C.ob) { if (C.ob.hit) C.ob.hit--; if (C.ob.born) C.ob.born--; }
@@ -12762,8 +12767,120 @@ const M3 = (() => {
   function shuffle() { const ps = []; for (const row of G.cell) for (const C of row) if (C && C.p && !C.fog && !C.ob && !C.ch) ps.push(C.p); for (let i = ps.length - 1; i > 0; i--) { const j = rnd(i + 1); [ps[i], ps[j]] = [ps[j], ps[i]]; }
     let i = 0; for (const row of G.cell) for (const C of row) if (C && C.p && !C.fog && !C.ob && !C.ch) C.p = ps[i++]; pop('Mélange !', 200, 410, '#fff'); }
   function checkEnd() { if (G.end) return;
-    if (G.fort.hp <= 0) { scoreTick(); G.end = { k:'win', t:0 }; scoreWin(); sfx('bless'); try { const b = loadJ('sj-m3', {}); b.lv = Math.min(LV.length - 1, Math.max(b.lv || 0, G.lv + 1)); saveJ('sj-m3', b); } catch (e) {} }
+    if (G.fort.hp <= 0) { scoreTick(); G.end = { k:'win', t:0 }; scoreWin(); sfx('bless'); G.stars = G.sold >= G.L.sold ? 3 : G.sold >= G.L.sold / 2 ? 2 : 1;
+      try { const b = loadJ('sj-m3', {}); b.lv = Math.min(LV.length - 1, Math.max(b.lv || 0, G.lv + 1)); b.st = b.st || {}; b.st[G.lv] = Math.max(b.st[G.lv] || 0, G.stars); saveJ('sj-m3', b); } catch (e) {} }
     else if (G.sold <= 0) { scoreTick(); G.end = { k:'lose', t:0 }; sfx('hurt'); } }
+  // ================== Lot 50 (20 déc. 2026) : personnes à libérer, main qui montre, forteresse qui se fissure, carte des forteresses ==================
+  // Chaque forteresse appartient à une personne (idée 7) ; à la fin elle remercie avec un verset. Versets : [fr, en, es].
+  const PEOPLE = [
+    { e:'👦🏽', s:'Marc', f:'Avidité', n:'Marc, 12 ans', intro:'Marc garde tout pour lui', past:'gardait tout pour lui', merci:'Merci ! Maintenant, j\'aime partager avec les autres.', v:['Il y a plus de bonheur à donner qu\'à recevoir.', 'It is more blessed to give than to receive.', 'Más bienaventurado es dar que recibir.'], r:['Actes 20.35', 'Acts 20:35', 'Hechos 20:35'] },
+    { e:'🧒🏾', s:'Léo', f:'Peur', n:'Léo, 10 ans', intro:'Léo a peur d\'aller à l\'école', past:'avait peur d\'aller à l\'école', merci:'Merci ! Je n\'ai plus peur. Je sais que Dieu est avec moi.', v:['L\'amour parfait bannit la crainte.', 'Perfect love drives out fear.', 'El perfecto amor echa fuera el temor.'], r:['1 Jean 4.18', '1 John 4:18', '1 Juan 4:18'] },
+    { e:'👧🏻', s:'Sarah', f:'Orgueil', n:'Sarah, 14 ans', intro:'Sarah veut toujours être la meilleure', past:'voulait toujours être la meilleure', merci:'Merci ! J\'ai appris à servir les autres.', v:['Dieu fait grâce aux humbles.', 'God gives grace to the humble.', 'Dios da gracia a los humildes.'], r:['Jacques 4.6', 'James 4:6', 'Santiago 4:6'] },
+    { e:'👦🏻', s:'Tom', f:'Colère', n:'Tom, 11 ans', intro:'Tom se met vite en colère', past:'se mettait vite en colère', merci:'Merci ! Maintenant, je respire et je pardonne.', v:['Une réponse douce calme la fureur.', 'A gentle answer turns away wrath.', 'La blanda respuesta quita la ira.'], r:['Proverbes 15.1', 'Proverbs 15:1', 'Proverbios 15:1'] },
+    { e:'👧🏾', s:'Inès', f:'Honte', n:'Inès, 13 ans', intro:'Inès se cache, elle a honte', past:'se cachait, elle avait honte', merci:'Merci ! Je sais que Dieu m\'aime comme je suis.', v:['Il n\'y a aucune condamnation pour ceux qui sont en Jésus-Christ.', 'There is no condemnation for those who are in Christ Jesus.', 'Ninguna condenación hay para los que están en Cristo Jesús.'], r:['Romains 8.1', 'Romans 8:1', 'Romanos 8:1'] },
+    { e:'🧑🏽', s:'Noah', f:'Idolâtrie', n:'Noah, 15 ans', intro:'Noah ne pense qu\'à son écran', past:'ne pensait qu\'à son écran', merci:'Merci ! J\'ai remis Dieu à la première place.', v:['Tu aimeras le Seigneur ton Dieu de tout ton cœur.', 'Love the Lord your God with all your heart.', 'Amarás al Señor tu Dios con todo tu corazón.'], r:['Matthieu 22.37', 'Matthew 22:37', 'Mateo 22:37'] },
+    { e:'👵🏼', s:'Mamie Rose', f:'Rancune', n:'Mamie Rose, 70 ans', intro:'Mamie Rose n\'arrive pas à pardonner', past:'n\'arrivait pas à pardonner', merci:'Merci ! J\'ai pardonné, et mon cœur est léger.', v:['Pardonnez-vous, comme Dieu vous a pardonné en Christ.', 'Forgive one another, as God in Christ forgave you.', 'Perdonaos, como Dios os perdonó en Cristo.'], r:['Éphésiens 4.32', 'Ephesians 4:32', 'Efesios 4:32'] },
+    { e:'👨🏿', s:'Papa Daniel', f:'Accusateur', n:'Papa Daniel, 40 ans', intro:'Papa Daniel croit qu\'il ne vaut rien', past:'croyait qu\'il ne valait rien', merci:'Merci ! Je sais maintenant que Jésus m\'a rendu libre.', v:['Si le Fils vous affranchit, vous serez réellement libres.', 'If the Son sets you free, you will be free indeed.', 'Si el Hijo os libertare, seréis verdaderamente libres.'], r:['Jean 8.36', 'John 8:36', 'Juan 8:36'] },
+  ];
+  let FI = 0, MAP = null;
+  // ---------- la forteresse se fissure (idée 5) : 14 fissures qui apparaissent une à une, la lumière passe au travers ----------
+  function crackSet(lv) { let sd = 1234 + lv * 97; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647, L = [];
+    const spots = [[70, 115], [290, 116], [182, 98], [338, 110], [130, 117], [222, 102], [46, 112], [254, 120], [354, 106], [110, 102], [200, 116], [316, 121], [150, 123], [276, 102]];
+    for (const [x0, y0] of spots) { const P = [[x0, y0]]; let x = x0, y = y0; const n = 3 + Math.floor(R() * 3); for (let k = 0; k < n; k++) { x += (R() - .5) * 9; y += 2.5 + R() * 3.5; P.push([x, y]); }
+      L.push({ P, br:R() < .65 ? 1 + Math.floor(R() * (n - 1)) : -1, bx:(R() < .5 ? -1 : 1) * (3 + R() * 4), by:2 + R() * 4 }); }
+    return L; }
+  function crackDraw(d, t) { const L = G.cracks; if (!L) return; const n = Math.min(L.length, Math.floor(d * (L.length + 1))); G.crk += (n - G.crk) * .07; if (Math.abs(n - G.crk) < .01) G.crk = n;
+    ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
+    for (let i = 0; i < Math.ceil(G.crk); i++) { const C = L[i], f = Math.min(1, G.crk - i), P = C.P, m = (P.length - 1) * f, j = Math.floor(m), q = m - j;
+      const path = () => { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let k = 1; k <= j; k++) ctx.lineTo(P[k][0], P[k][1]); if (j < P.length - 1) ctx.lineTo(lerp(P[j][0], P[j + 1][0], q), lerp(P[j][1], P[j + 1][1], q));
+        if (C.br > 0 && C.br <= j) { ctx.moveTo(P[C.br][0], P[C.br][1]); ctx.lineTo(P[C.br][0] + C.bx, P[C.br][1] + C.by); } };
+      czGlow(P[0][0], P[0][1] + 6, 12, '255,236,170', .14 * f);
+      path(); ctx.strokeStyle = 'rgba(16,6,26,.9)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.shadowColor = 'rgba(255,214,130,.95)'; ctx.shadowBlur = 5; path(); ctx.strokeStyle = 'rgba(255,242,196,' + (.75 + .25 * Math.sin(t / 9 + i)) + ')'; ctx.lineWidth = .8; ctx.stroke(); ctx.shadowBlur = 0; }
+    ctx.restore(); }
+  function stonesFall(n, big) { const m = big ? 7 : 2 + Math.min(3, Math.floor(n / 18)); for (let i = 0; i < m && G.debris.length < 40; i++)
+    G.debris.push({ x:44 + Math.random() * 312, y:94 + Math.random() * 22, vx:(Math.random() - .5) * 1.4, vy:-.4 - Math.random() * 1.3, r:1.5 + Math.random() * 2.3, a:Math.random() * 6, va:(Math.random() - .5) * .3, life:80 }); }
+  function debrisTick() { if (!G.debris) return; for (const b of G.debris) { b.vy += .15; b.x += b.vx; b.y += b.vy; b.a += b.va; if (b.y > 141) { b.y = 141; b.vy *= -.3; b.vx *= .6; b.va *= .5; } b.life--; } G.debris = G.debris.filter(b => b.life > 0); }
+  function debrisDraw() { if (!G.debris) return; for (const b of G.debris) { ctx.save(); ctx.globalAlpha = Math.min(1, b.life / 20); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.beginPath();
+    for (let k = 0; k < 5; k++) { const a = k * TAU / 5, rr = b.r * (k % 2 ? .75 : 1); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = '#6b4a92'; ctx.fill(); ctx.strokeStyle = 'rgba(255,240,200,.4)'; ctx.lineWidth = .6; ctx.stroke(); ctx.restore(); } }
+  function flagLow(i) { if (!G) return 0; if (G.end && G.end.k === 'win') return Math.max(.001, 1 - G.end.t / 40); // à la victoire : des drapeaux de lumière qui remontent
+    const d = dmgK(), th = [.12, .37, .62, .85][i % 4]; return Math.max(0, Math.min(1, (d - th) / .1)); }
+  function doorLight(t) { if (!G.end || G.end.k !== 'win') return; const k = Math.min(1, G.end.t / 40), e = 1 - Math.pow(1 - k, 3);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.translate(200, 122); for (let i = 0; i < 14; i++) { ctx.rotate(TAU / 14); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(180, -10 - 6 * Math.sin(t / 20 + i)); ctx.lineTo(180, 10 + 6 * Math.sin(t / 20 + i)); ctx.closePath(); ctx.fillStyle = 'rgba(255,230,160,' + (.07 * e) + ')'; ctx.fill(); }
+    ctx.setTransform(2, 0, 0, 2, 0, 0); czGlow(200, 126, 30 + 70 * e, '255,240,190', .55 * e);
+    ctx.beginPath(); ctx.moveTo(189, 136); ctx.lineTo(189, 129); ctx.arc(200, 129, 11, Math.PI, 0); ctx.lineTo(211, 136); ctx.closePath(); ctx.fillStyle = 'rgba(255,248,220,' + e + ')'; ctx.fill(); // la porte s'ouvre : la lumière remplit l'arche
+    ctx.beginPath(); ctx.moveTo(189, 136); ctx.lineTo(211, 136); ctx.lineTo(260, 156); ctx.lineTo(140, 156); ctx.closePath(); const B = ctx.createLinearGradient(0, 136, 0, 156); B.addColorStop(0, 'rgba(255,240,190,' + .6 * e + ')'); B.addColorStop(1, 'rgba(255,240,190,0)'); ctx.fillStyle = B; ctx.fill();
+    for (let i = 0; i < 12; i++) { const ph = (t * .8 + i * 23) % 60, x = 200 + Math.sin(i * 2.3) * (10 + ph * .9), y = 132 - ph * .8; ctx.fillStyle = 'rgba(255,246,210,' + (e * (1 - ph / 60)) + ')'; ctx.beginPath(); ctx.arc(x, y, 1.3, 0, TAU); ctx.fill(); }
+    ctx.restore(); }
+  // ---------- la main qui montre (idée 2) : au niveau 1, elle fait le geste à ta place ; ailleurs, elle revient si l'on hésite ----------
+  function hand(x, y, press, a) { if (a <= 0) return; ctx.save(); ctx.globalAlpha = Math.min(1, a); if (press > .3) ring(x, y, CS * (.22 + .2 * press), 'rgba(255,255,255,' + .75 * press + ')', 2.2);
+    ctx.translate(x + 8, y + 22); const s = 1 - press * .12; ctx.scale(s, s); ctx.rotate(-.16); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 7; ctx.shadowOffsetY = 4; emo('👆', 0, 0, 46);
+    ctx.shadowColor = 'rgba(255,255,255,.95)'; ctx.shadowBlur = 9; ctx.shadowOffsetY = 0; emo('👆', 0, 0, 46); ctx.restore(); } // grosse main bien visible, bordée de blanc
+  function handTrace(P, t0) { if (!P || P.length < 2) return; const n = P.length, mv = (n - 1) * 22, C = 20 + mv + 45, u = t0 % C; let x, y, press = 1, a = 1, lit = 0;
+    if (u < 20) { x = cx(P[0][0]); y = cy(P[0][1]); press = Math.min(1, u / 10); a = u / 8; }
+    else if (u < 20 + mv) { const q = (u - 20) / 22, i = Math.floor(q), f = q - i; x = lerp(cx(P[i][0]), cx(P[i + 1][0]), f); y = lerp(cy(P[i][1]), cy(P[i + 1][1]), f); lit = q; }
+    else { const v = u - 20 - mv; x = cx(P[n - 1][0]); y = cy(P[n - 1][1]); lit = n - 1; press = Math.max(0, 1 - v / 10); a = 1 - v / 30; }
+    if (u >= 20 && a > 0) { ctx.save(); ctx.globalAlpha = Math.min(1, a + .2); ctx.strokeStyle = 'rgba(255,244,200,.9)'; ctx.lineWidth = Math.max(3, CS * .15); ctx.lineCap = ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(255,210,120,.9)'; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.moveTo(cx(P[0][0]), cy(P[0][1])); for (let i = 1; i <= Math.min(n - 1, Math.floor(lit)); i++) ctx.lineTo(cx(P[i][0]), cy(P[i][1])); ctx.lineTo(x, y); ctx.stroke(); ctx.restore(); }
+    hand(x, y, press, a); }
+  function bubble(t1, t2, y, down, ax) { ctx.save(); ctx.font = 'bold 13px ' + SAN; let w = ctx.measureText(t1).width; ctx.font = '11px ' + SAN; w = Math.min(370, Math.max(w, t2 ? ctx.measureText(t2).width : 0) + 32);
+    const h = t2 ? 46 : 32, A = ax || 200, x = Math.max(12, Math.min(388 - w, A - w / 2)); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 10; ctx.fillStyle = 'rgba(255,250,238,.97)'; rrPath(ctx, x, y, w, h, 14); ctx.fill(); ctx.shadowBlur = 0;
+    const B = Math.max(x + 16, Math.min(x + w - 16, A)); ctx.beginPath(); if (down) { ctx.moveTo(B - 8, y + h - 1); ctx.lineTo(B, y + h + 9); ctx.lineTo(B + 8, y + h - 1); } else { ctx.moveTo(B - 8, y + 1); ctx.lineTo(B, y - 9); ctx.lineTo(B + 8, y + 1); } ctx.fill();
+    txt(t1, x + w / 2, y + (t2 ? 19 : 21), 13, '#4a2a10', 'center'); if (t2) txt(t2, x + w / 2, y + 36, 11, '#7a5a3a', 'center', SAN, false); ctx.restore(); }
+  function tutoTick() { const T = G.tuto; if (!T || G.end) return; if (!G.choose && !G.cine) T.t++;
+    if (T.s === 0 && (G.held.length || G.phase !== 'idle')) { T.s = 1; T.t = 0; T.p = null; }
+    else if (T.s === 1 && G.attacks > 0) { G.tuto = null; try { localStorage.setItem('sj-m3-tuto', '1'); } catch (e) {} G.msg = { t:'Bravo ! Tu as compris.', t2:'Relie, puis ATTAQUER. 6 pareils = David', life:280 }; } }
+  function tutoDraw() { const T = G.tuto; if (!T || G.end || G.choose || G.cine) return; const t = T.t;
+    if (T.s === 0) { if (G.phase !== 'idle' || G.path.length) return; if (!T.p || !T.p.every(([c, r]) => movable(c, r))) T.p = bestChain(3).slice(0, 4); const P = T.p; if (!P || P.length < 3) return;
+      for (const [c, r] of P) { czGlow(cx(c), cy(r), CS * .6, '255,220,120', .22); ring(cx(c), cy(r), CS * .44, 'rgba(255,224,130,' + (.6 + .4 * Math.sin(t / 7)) + ')', 2.2); }
+      handTrace(P, t);
+      const ys = P.map(q => cy(q[1])), xs = P.map(q => cx(q[0])), top = Math.min(...ys), bot = Math.max(...ys), above = top - CS * .5 - 66 > BT - 20, ax = (Math.min(...xs) + Math.max(...xs)) / 2;
+      bubble(tr('Glisse ton doigt sur ces 3 pareils'), tr('Le chemin peut tourner, même en diagonale'), above ? top - CS * .5 - 58 : bot + CS * .5 + 14, above, ax); }
+    else { const tot = KINDS.reduce((a, k) => a + G.res[k], 0); if (tot < 3 && !G.held.length) return; const x = 348, y = 751, C = 60, u = t % C, press = u < 12 ? u / 12 : u < 24 ? 1 - (u - 12) / 12 : 0;
+      ring(x, y, 34 + (u / C) * 16, 'rgba(255,230,150,' + (1 - u / C) + ')', 3); hand(x, y - 4, press, 1);
+      bubble(tr('Touche ATTAQUER !'), tr('Tes serviteurs vont frapper la forteresse'), 650, true, 330); } }
+  // ---------- la carte des forteresses (idée 8) : un chemin d'étoiles, de cœur en cœur ----------
+  const mapPos = i => [200 + Math.sin(i * 1.3 + .5) * 106, 626 - i * 62];
+  function starsInfo() { let b = {}; try { b = loadJ('sj-m3', {}) || {}; } catch (e) {} const st = b.st || {}; let got = 0, freed = 0; for (let i = 0; i < LV.length; i++) { got += st[i] || 0; if (st[i]) freed++; }
+    return { got, freed, max:LV.length * 3, lv:Math.max(0, Math.min(LV.length - 1, b.lv || 0)), st }; }
+  function openMap(sel) { const I = starsInfo(); G = null; MAP = { t:0, sel:Math.max(0, Math.min(sel == null ? I.lv : sel, I.lv)) }; try { clearInputs(); } catch (e) {} if (state !== 'cmatch') go('cmatch'); }
+  function mapDraw() { const M = MAP, t = M.t, I = starsInfo(); ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.globalAlpha = 1;
+    const g = ctx.createLinearGradient(0, 0, 0, 800); g.addColorStop(0, '#24123f'); g.addColorStop(.55, '#3e1b52'); g.addColorStop(1, '#1a0d2c'); ctx.fillStyle = g; ctx.fillRect(0, 0, 400, 800);
+    for (let i = 0; i < 70; i++) { const x = (i * 137.5) % 400, y = (i * 71.3) % 800, a = .2 + .3 * Math.sin(t / 25 + i * 1.7); ctx.fillStyle = 'rgba(255,245,220,' + Math.max(0, a) + ')'; ctx.fillRect(x, y, i % 6 ? 1 : 1.8, i % 6 ? 1 : 1.8); }
+    ctx.save(); ctx.translate(200, 410); ctx.scale(1.12, 1.95); ctx.beginPath(); ctx.moveTo(0, 120); ctx.bezierCurveTo(-170, 10, -120, -120, 0, -50); ctx.bezierCurveTo(120, -120, 170, 10, 0, 120); ctx.restore();
+    ctx.fillStyle = 'rgba(255,120,170,.06)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,160,200,.18)'; ctx.lineWidth = 2.5; ctx.stroke();
+    prmTitle(tr('Le voyage des cœurs'), 200, 70, 22, '#fff6d8', '#f5c45a');
+    txt('⭐ ' + I.got + ' / ' + I.max + '   ·   ❤ ' + tr('cœurs libérés') + ' : ' + I.freed + ' / ' + LV.length, 200, 96, 11.5, '#f3e6c4', 'center');
+    frame(9, 10, 86, 34, 17, { glow:.2 }); txt('◀  ' + tr('Menu'), 52, 32, 13, '#f3e6c4', 'center', PRM.serif);
+    const N = LV.map((_, i) => mapPos(i)); ctx.save(); ctx.lineCap = 'round';
+    for (let i = 0; i < N.length - 1; i++) { const [x0, y0] = N[i], [x1, y1] = N[i + 1], my = (y0 + y1) / 2, done = (I.st[i] || 0) > 0; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(x0, my, x1, my, x1, y1);
+      if (done) { ctx.setLineDash([]); ctx.strokeStyle = 'rgba(245,196,90,.85)'; ctx.lineWidth = 4; } else { ctx.setLineDash([2, 9]); ctx.strokeStyle = 'rgba(232,184,80,.55)'; ctx.lineWidth = 3.5; } ctx.stroke(); }
+    ctx.setLineDash([]); ctx.restore();
+    LV.forEach((L, i) => { const [x, y] = N[i], W = PEOPLE[i], st = I.st[i] || 0, open = i <= I.lv, cur = open && !st, sel = M.sel === i, right = x < 200;
+      if (sel) czGlow(x, y, 48, '255,214,120', .3 + .12 * Math.sin(t / 10));
+      if (st) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, 23, 0, TAU); const q = ctx.createRadialGradient(x - 6, y - 8, 2, x, y, 24); q.addColorStop(0, '#ffe3ec'); q.addColorStop(1, '#ff86ad'); ctx.fillStyle = q; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = sel ? '#fff3c4' : '#e7b955'; ctx.stroke(); ctx.restore();
+        emo(W.e, x, y + 1, 24); for (let k = 0; k < 3; k++) prmStar(x - 14 + k * 14, y + 31, 5.5, k < st, t + k * 9); }
+      else if (cur) { const p = 1 + .06 * Math.sin(t / 8), rim = (FTH[L.sym] || FTH['$'])[1]; ctx.save(); ctx.translate(x, y); ctx.scale(p, p); ctx.beginPath(); ctx.arc(0, 0, 26, 0, TAU); const q = ctx.createRadialGradient(-6, -8, 2, 0, 0, 27); q.addColorStop(0, '#5a3a86'); q.addColorStop(1, '#2a1648'); ctx.fillStyle = q; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = '#ffd36a'; ctx.stroke();
+        ctx.shadowColor = 'rgb(' + rim + ')'; ctx.shadowBlur = 8; txt(L.sym, 0, 7, 20, 'rgb(' + rim + ')', 'center', PRM.serif); ctx.restore(); }
+      else { ctx.beginPath(); ctx.arc(x, y, 18, 0, TAU); ctx.fillStyle = '#2a1a44'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(170,150,200,.6)'; ctx.stroke(); ctx.save(); ctx.globalAlpha = .75; emo('🔒', x, y + 1, 15); ctx.restore(); }
+      const lx = right ? x + 34 : x - 34, al = right ? 'left' : 'right';
+      if (open) txt(tr(W.s), lx, y - 2, 12.5, '#fff6dc', al, PRM.serif); txt(tr(W.f), lx, open ? y + 12 : y + 4, 10, open ? (cur ? '#ffd36a' : '#f0bcd2') : '#7a6a98', al);
+      if (cur) txt(tr('À toi !'), lx, y + 25, 10, '#ffd36a', al); });
+    const s = M.sel, W = PEOPLE[s], L = LV[s], st = I.st[s] || 0, open = s <= I.lv;
+    glass(12, 676, 376, 112, 16);
+    ctx.beginPath(); ctx.arc(50, 718, 25, 0, TAU); ctx.fillStyle = open ? '#fff3e0' : '#2a1a44'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#e7b955'; ctx.stroke(); emo(open ? W.e : '🔒', 50, 719, open ? 28 : 18);
+    txt(tr(L.f), 86, 702, 13.5, '#ffd36a', 'left', PRM.serif);
+    ctx.font = '11px ' + SAN; wrapN(open ? tr(W.intro) : tr('Libère d\'abord le cœur précédent'), 290).slice(0, 2).forEach((l, i) => txt(l, 86, 719 + i * 14, 11, '#f3e6c4', 'left', SAN, false));
+    if (open) { for (let k = 0; k < 3; k++) prmStar(94 + k * 16, 752, 6, k < st, t + k * 9); const b = best(s); if (b) txt(tr('Record') + ' : ' + fmtPts(b), 146, 756, 10, '#c9bfa8', 'left', SAN, false);
+      endButton(st ? '🔄  ' + tr('Rejouer') : '▶  ' + tr('Jouer'), 318, 754, true, t); } }
+  function mapDown(X, Y) { const M = MAP, I = starsInfo();
+    if (X < 100 && Y < 48) { sfx('ok'); MAP = null; go('mode'); return; }
+    if (Y > 676) { if (M.sel <= I.lv && X > 250 && Math.abs(Y - 754) < 26) { sfx('ok'); start(M.sel, true); } return; }
+    for (let i = 0; i < LV.length; i++) { const [x, y] = mapPos(i); if (Math.hypot(X - x, Y - y) < 32) { if (i > I.lv) { sfx('hurt'); M.sel = i; return; } if (M.sel === i) { sfx('ok'); start(i, true); return; } M.sel = i; sfx('blip'); return; } } }
+  function mapKey(k) { const M = MAP, I = starsInfo(); if (!M) return;
+    if (['ArrowUp', 'ArrowRight', 'w', 'd'].includes(k)) { M.sel = Math.min(I.lv, M.sel + 1); sfx('blip'); } else if (['ArrowDown', 'ArrowLeft', 's', 'a'].includes(k)) { M.sel = Math.max(0, M.sel - 1); sfx('blip'); }
+    else if ([' ', 'Enter', 'x', 'z'].includes(k)) start(M.sel, true); else if (k === 'Escape') { MAP = null; go('mode'); } }
   // ---------- dessin ----------
   function pieces() { const t = G.t, s0 = CS / 40, h = CS / 2 - 1;
     ctx.save(); ctx.beginPath(); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (inMask(c, r)) ctx.rect(X0 + c * CS - 2, Y0 + r * CS - 2, CS + 4, CS + 4); ctx.clip();
@@ -12830,8 +12947,9 @@ const M3 = (() => {
     const p = Math.max(2, CS * .05), rr = CS * .22;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (inMask(c, r)) { const x = X0 + c * CS + p, y = Y0 + r * CS + p, w = CS - 2 * p; rrPath(ctx, x, y, w, w, rr);
       const g = ctx.createLinearGradient(0, y, 0, y + w); g.addColorStop(0, '#2e1e3e'); g.addColorStop(1, '#1a1026'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(190,150,230,.16)'; ctx.lineWidth = 1; ctx.stroke(); } }
-  function hint() { if (G.hint < 360 || G.end) return; if (!G.hp) G.hp = bestChain(3); const k = .55 + .45 * Math.sin(G.t / 6);
-    for (const [c, r] of G.hp) { czGlow(cx(c), cy(r), CS * .62, '255,200,90', .18 * k); ring(cx(c), cy(r), CS * .45, 'rgba(255,214,110,' + k + ')', 2.4); } }
+  function hint() { if (G.tuto || G.hint < 360 || G.end) return; if (!G.hp) G.hp = bestChain(3); const k = .55 + .45 * Math.sin(G.t / 6);
+    for (const [c, r] of G.hp) { czGlow(cx(c), cy(r), CS * .62, '255,200,90', .18 * k); ring(cx(c), cy(r), CS * .45, 'rgba(255,214,110,' + k + ')', 2.4); }
+    handTrace(G.hp, G.hint - 360); } // Lot 50 : la main montre le geste, au lieu de seulement entourer les cases
   function flame(x, y, t) { const f = 1 + .15 * Math.sin(t / 3 + x); czGlow(x, y, 12, '255,170,60', .5); ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.ellipse(x, y - 2 * f, 2.4, 4.5 * f, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff2b0'; ctx.beginPath(); ctx.ellipse(x, y - 1, 1.1, 2.2, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#3a2410'; ctx.fillRect(x - 1, y + 2, 2, 6); }
   function fortress() { const F = G.fort, x = FX + (F.shake ? Math.sin(F.shake * 2) * 3 : 0), y = FY;
     frame(13, 58, 180, 152, 16, { orn:24 });
@@ -12915,19 +13033,36 @@ const M3 = (() => {
       else if (f.k === 'march') { const kk = Math.min(1, f.t / 34); const T = mp(FX, FY); piece(f.kind, lerp(f.x, T[0], kk) + Math.sin(kk * Math.PI) * 50, lerp(f.y, T[1], kk), .55); } }
     for (const p of G.pops) { const q = mp(p.x, p.y); ctx.save(); ctx.globalAlpha = Math.min(1, p.life / 20); txt(p.t, q[0], q[1], 12, p.col, 'center', PRM.serif); ctx.restore(); }
     if (G.msg && G.msg.life > 0) { ctx.save(); ctx.globalAlpha = Math.min(1, G.msg.life / 30); glass(12, 388, 376, G.msg.t2 ? 52 : 36, 12); if (G.msg.t2) txt(tr(G.msg.t2), 200, 430, 11.5, '#ffe08a', 'center', PRM.serif); txt(tr(G.msg.t), 200, 411, 12, '#fff3c4', 'center', PRM.serif); ctx.restore(); } }
-  function endScreen() { if (!G.end) return; const e = G.end, k = Math.min(1, e.t / 30); ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = 'rgba(10,6,20,.72)'; ctx.fillRect(0, 0, 400, 800);
-    prmGlass(24, 220, 352, 340, 20, null, true, true);
-    if (e.k === 'win') { prmTitle(tr('La forteresse est tombée !'), 200, 262, 22, '#fff6d8', '#f5c45a');
-      txt('« ' + tr('Aujourd\'hui le salut est entré dans cette maison') + ' »', 200, 292, 10.5, '#f3e6c4', 'center', PRM.serif, false); txt(tr('Luc 19:9'), 200, 307, 10, '#c9bfa8', 'center', PRM.serif, false);
-      const st = G.sold >= G.L.sold ? 3 : G.sold >= G.L.sold / 2 ? 2 : 1; for (let i = 0; i < 3; i++) prmStar(164 + i * 36, i === 1 ? 346 : 350, i === 1 ? 14 : 11, i < st, e.t + i * 7);
-      txt(tr('Alliés libérés') + ' : ' + G.freed, 200, 396, 12, '#fff', 'center'); txt(tr('Soldats') + ' : ' + G.sold + '   ·   ' + tr('Attaques') + ' : ' + G.attacks, 200, 418, 12, '#fff', 'center');
-      txt(tr('Points') + ' : ' + fmtPts(G.pts || 0), 200, 448, 16, '#ffe08a', 'center', PRM.serif); txt(tr('dont bonus de victoire') + ' +' + fmtPts(G.bonus || 0), 200, 464, 9.5, '#c9bfa8', 'center', SAN, false);
-      if (G.newRec) txt('🏆 ' + tr('Nouveau record !'), 200, 486, 13, '#ffd84a', 'center'); else txt(tr('Record') + ' : ' + fmtPts(best(G.lv)) + (G.rank ? '   ·   ' + tr('Classement') + ' : n° ' + G.rank : ''), 200, 486, 11, '#f3e6c4', 'center');
-      prmButton(G.lv < LV.length - 1 ? 'Niveau suivant' : 'Revenir au menu', 200, 522, e.t); }
+  // Lot 50 : à la victoire, on regarde d'abord la porte s'ouvrir (WIN_T images), puis la personne libérée remercie avec un verset
+  const WIN_T = 55, EB = { y:556, h:30 }, endBtns = () => G.end.k === 'win' ? [['🗺  ' + tr('Carte'), 112], [G.lv < LV.length - 1 ? tr('Niveau suivant') + '  ▶' : tr('Revenir au menu'), 268]] : [['🗺  ' + tr('Carte'), 112], ['🔄  ' + tr('Réessayer'), 268]];
+  function endButton(lb, x, y, main, t) { ctx.font = 'bold 12px ' + SAN; const w = Math.max(118, ctx.measureText(lb).width + 30), h = EB.h; ctx.save();
+    if (main) czGlow(x, y, w * .55, '242,196,106', .16 + .1 * Math.sin(t / 12)); rrPath(ctx, x - w / 2, y - h / 2, w, h, h / 2);
+    const g = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2); if (main) { g.addColorStop(0, '#ffe29a'); g.addColorStop(1, '#d39a36'); } else { g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,.07)'); }
+    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = main ? '#8a5a14' : 'rgba(255,240,200,.45)'; ctx.lineWidth = 1; ctx.stroke(); txt(lb, x, y + 4.5, 12, main ? '#2a1a08' : '#fff3dc', 'center'); ctx.restore(); }
+  function endScreen() { if (!G.end) return; const e = G.end, win = e.k === 'win', et = win ? e.t - WIN_T : e.t; if (et <= 0) return; const k = Math.min(1, et / 30); ctx.save(); ctx.globalAlpha = k;
+    ctx.fillStyle = 'rgba(10,6,20,.72)'; ctx.fillRect(0, win ? 160 : 0, 400, win ? 640 : 800); if (win) { const sv = ctx.createLinearGradient(0, 150, 0, 165); sv.addColorStop(0, 'rgba(10,6,20,0)'); sv.addColorStop(1, 'rgba(10,6,20,.72)'); ctx.fillStyle = sv; ctx.fillRect(0, 150, 400, 10); }
+    prmGlass(24, win ? 176 : 220, 352, win ? 424 : 340, 20, null, true, true);
+    if (win) { const W = G.who, li = LANG === 'en' ? 1 : LANG === 'es' ? 2 : 0;
+      prmTitle(tr('Cœur libéré !'), 200, 204, 22, '#fff6d8', '#f5c45a');
+      ctx.font = 'bold 11.5px ' + SAN; const Q = wrapN('« ' + tr(W.merci) + ' »', 300), qh = 14 + Q.length * 15; ctx.font = 'italic 11px ' + PRM.serif; const V = wrapN('« ' + W.v[li] + ' »', 300).slice(0, 2);
+      const o = Math.max(0, (470 - (330 + qh + 20 + V.length * 14 + 35)) / 3); // on répartit l'espace libre : rien ne reste collé en haut
+      const my = 252 + o, pk = Math.min(1, et / 18); czGlow(200, my, 44, '255,214,140', .35); ctx.save(); ctx.translate(200, my); ctx.scale(.6 + .4 * pk, .6 + .4 * pk);
+      ctx.beginPath(); ctx.arc(0, 0, 29, 0, TAU); const M = ctx.createRadialGradient(-8, -10, 2, 0, 0, 30); M.addColorStop(0, '#fff8ea'); M.addColorStop(1, '#f3d9b0'); ctx.fillStyle = M; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = '#e7b955'; ctx.stroke();
+      emo(W.e, 0, 2, 34); ctx.restore();
+      txt(tr(W.n), 200, 302 + o, 17, '#fff6dc', 'center', PRM.serif); txt(tr(W.past), 200, 318 + o, 10.5, '#d9cbe8', 'center', SAN, false);
+      ctx.save(); rrPath(ctx, 44, 330 + o, 312, qh, 12); ctx.fillStyle = 'rgba(255,248,232,.94)'; ctx.fill(); ctx.restore();
+      Q.forEach((l, i) => txt(l, 200, 348 + o + i * 15, 11.5, '#5a2440', 'center'));
+      let vy = 330 + o + qh + 20; V.forEach((l, i) => txt(l, 200, vy + i * 14, 11, '#f3e6c4', 'center', PRM.serif, false)); vy += V.length * 14;
+      txt('— ' + W.r[li], 200, vy + 1, 9.5, '#c9bfa8', 'center', PRM.serif, false);
+      const st = G.stars || 1; for (let i = 0; i < 3; i++) prmStar(164 + i * 36, (i === 1 ? 470 : 474) - o, i === 1 ? 14 : 11, i < st, e.t + i * 7);
+      txt(tr('Points') + ' : ' + fmtPts(G.pts || 0), 200, 508 - o * .5, 15, '#ffe08a', 'center', PRM.serif);
+      if (G.newRec) txt('🏆 ' + tr('Nouveau record !'), 200, 526 - o * .5, 11.5, '#ffd84a', 'center'); else txt(tr('Record') + ' : ' + fmtPts(best(G.lv)) + (G.rank ? '   ·   ' + tr('Classement') + ' : n° ' + G.rank : ''), 200, 526 - o * .5, 10, '#f3e6c4', 'center', SAN, false);
+      txt(tr('Soldats') + ' ' + G.sold + '  ·  ' + tr('Alliés libérés') + ' ' + G.freed + '  ·  ' + tr('Attaques') + ' ' + G.attacks, 200, 541 - o * .5, 9, '#c9bfa8', 'center', SAN, false);
+      endBtns().forEach(([lb, x], i) => endButton(lb, x, EB.y + 14, i === 1, e.t)); ctx.restore(); return; }
     else { prmTitle(tr('Ton armée est tombée…'), 200, 268, 22, '#e8d8ff', '#b070e0');
       txt('« ' + tr('Garde ton cœur plus que toute autre chose') + ' »', 200, 300, 10.5, '#f3e6c4', 'center', PRM.serif, false); txt(tr('Proverbes 4:23'), 200, 315, 10, '#c9bfa8', 'center', PRM.serif, false);
       txt(tr('Forteresse') + ' : ' + G.fort.hp + ' / ' + G.fort.max, 200, 370, 13, '#fff', 'center'); txt(tr('Attaque plus souvent : l\'ennemi n\'attend pas !'), 200, 398, 11, '#f3e6c4', 'center', SAN, false);
-      txt(tr('Points') + ' : ' + fmtPts(G.pts || 0), 200, 436, 14, '#ffe08a', 'center', PRM.serif); txt(tr('Record') + ' : ' + fmtPts(best(G.lv)), 200, 456, 11, '#c9bfa8', 'center'); prmButton('Réessayer', 200, 506, e.t); }
+      txt(tr('Points') + ' : ' + fmtPts(G.pts || 0), 200, 436, 14, '#ffe08a', 'center', PRM.serif); txt(tr('Record') + ' : ' + fmtPts(best(G.lv)), 200, 456, 11, '#c9bfa8', 'center'); endBtns().forEach(([lb, x], i) => endButton(lb, x, 520, i === 1, e.t)); }
     ctx.restore(); }
   // ---------- la scène « waouh » d'une alliance (idée 1 choisie le 7 déc. 2026) : tout s'arrête, les 2 serviteurs se donnent la main ----------
   const CINE_T = 105;
@@ -12947,8 +13082,8 @@ const M3 = (() => {
       ctx.globalAlpha = a * Math.min(1, (t - 38) / 10); txt(tr(it.d), 200, y + 46, 14, '#fff3c4', 'center', PRM.serif);
       if (!it.all) txt(tr(INFO[it.a].n) + ' + ' + tr(INFO[it.b].n), 200, cy0 - 92, 13, '#e8d8ff', 'center', PRM.serif); else txt(tr('Les 5 serviteurs ensemble'), 200, cy0 - 150, 13, '#e8d8ff', 'center', PRM.serif); }
     ctx.restore(); }
-  function draw() { if (!G) return; bake(); ctx.setTransform(2, 0, 0, 2, 0, 0); if (G.shake) ctx.translate(Math.sin(G.t * 7) * G.shake * .3, Math.cos(G.t * 9) * G.shake * .25);
-    bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress2(); ruleDraw(1); foes(); army2(); holdClock(); ctx.save(); ctx.translate(200, HY); ctx.scale(.86, .86); ctx.translate(-200, -562); heroBar(); ctx.restore(); reserves2(); attackBtn2(); hud(); scoreHud(); effects(); impactDraw(); verseDraw(); cineDraw(); endScreen(); chooseDraw(); }
+  function draw() { if (MAP) { mapDraw(); return; } if (!G) return; bake(); ctx.setTransform(2, 0, 0, 2, 0, 0); if (G.shake) ctx.translate(Math.sin(G.t * 7) * G.shake * .3, Math.cos(G.t * 9) * G.shake * .25);
+    bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress2(); ruleDraw(1); foes(); army2(); holdClock(); ctx.save(); ctx.translate(200, HY); ctx.scale(.86, .86); ctx.translate(-200, -562); heroBar(); ctx.restore(); reserves2(); attackBtn2(); hud(); scoreHud(); effects(); impactDraw(); tutoDraw(); verseDraw(); cineDraw(); endScreen(); chooseDraw(); }
   // ---------- nouvelle disposition (demande du 7 déc. 2026) ----------
   // ---------- forteresse « illustrée » (demande du 8 déc. 2026 : plus design) ----------
   const FTH = { '$':['#2c2244', '245,200,90', '#c9a23a'], '!':['#1a2448', '150,185,255', '#4a6ad0'], '♛':['#34194e', '225,165,255', '#8a3ac0'], '♨':['#3e1424', '255,120,70', '#c8402a'],
@@ -12963,14 +13098,16 @@ const M3 = (() => {
   function winLit(x, y, t, k) { const f = .75 + .25 * Math.sin(t / 7 + k); ctx.fillStyle = '#120820'; ctx.beginPath(); ctx.moveTo(x - 2.6, y + 5); ctx.lineTo(x - 2.6, y); ctx.arc(x, y, 2.6, Math.PI, 0); ctx.lineTo(x + 2.6, y + 5); ctx.fill();
     ctx.fillStyle = 'rgba(255,205,110,' + f + ')'; ctx.beginPath(); ctx.moveTo(x - 1.7, y + 4.4); ctx.lineTo(x - 1.7, y + .4); ctx.arc(x, y + .4, 1.7, Math.PI, 0); ctx.lineTo(x + 1.7, y + 4.4); ctx.fill(); czGlow(x, y + 2, 7, '255,190,90', .22 * f); }
   function flag(x, y, t, col, dir) { ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 12); ctx.stroke(); const w = 13 * dir;
+    // Lot 50 : les drapeaux s'abaissent un à un avec les dégâts ; à la victoire, ils deviennent des drapeaux de lumière
+    const lo = flagLow(FI++); if (lo > 0) { const won = G && G.end && G.end.k === 'win'; ctx.save(); ctx.translate(0, lo * 6); if (won) col = '#fff3c4'; else ctx.globalAlpha = 1 - lo * .55; }
     ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - 12); for (let i = 0; i <= 6; i++) ctx.lineTo(x + w * i / 6, y - 12 + Math.sin(t / 5 + i * .9) * 1.2); for (let i = 6; i >= 0; i--) ctx.lineTo(x + w * i / 6, y - 6 + Math.sin(t / 5 + i * .9) * 1.2 - (i === 6 ? 0 : 0)); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x + (dir > 0 ? 0 : w), y - 12, Math.abs(w), 1); }
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x + (dir > 0 ? 0 : w), y - 12, Math.abs(w), 1); if (lo > 0) ctx.restore(); }
   function towerR(x, w, top, roofH, rim, col, t, dir) { stone(x, top, w, 136, rim); ctx.fillStyle = '#5e3f86'; ctx.fillRect(x - 2, top - 2, w + 4, 3);
     const R = ctx.createLinearGradient(x, 0, x + w, 0); R.addColorStop(0, '#3a1f5a'); R.addColorStop(.45, '#24123c'); R.addColorStop(1, '#120820'); ctx.fillStyle = R; ctx.beginPath(); ctx.moveTo(x - 4, top - 1); ctx.lineTo(x + w / 2, top - roofH); ctx.lineTo(x + w + 4, top - 1); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = 'rgba(' + rim + ',.55)'; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(x - 4, top - 1); ctx.lineTo(x + w / 2, top - roofH); ctx.stroke();
     ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = .6; for (let i = 1; i < 4; i++) { const yy = top - roofH * i / 4; ctx.beginPath(); ctx.moveTo(x + w / 2 - (w / 2 + 4) * (1 - i / 4), yy); ctx.lineTo(x + w / 2 + (w / 2 + 4) * (1 - i / 4), yy); ctx.stroke(); }
     diamond(x + w / 2, top - roofH, 2.6); flag(x + w / 2, top - roofH - 2, t, col, dir); winLit(x + w / 2, top + 9, t, x); winLit(x + w / 2, top + 26, t, x + 3); }
-  function fortress2() { const F = G.fort, sh = F.shake ? Math.sin(F.shake * 2) * 3 : 0, t = G.t, [sky, rim, col] = fth(); frame(8, 56, 384, 98, 16, { orn:30 });
+  function fortress2() { FI = 0; const F = G.fort, sh = F.shake ? Math.sin(F.shake * 2) * 3 : 0, t = G.t, [sky, rim, col] = fth(); frame(8, 56, 384, 98, 16, { orn:30 });
     ctx.save(); rrPath(ctx, 12, 60, 376, 90, 13); ctx.clip();
     const g = ctx.createLinearGradient(0, 60, 0, 150); g.addColorStop(0, sky); g.addColorStop(.7, '#1a0d2c'); g.addColorStop(1, '#0c0616'); ctx.fillStyle = g; ctx.fillRect(8, 56, 384, 98);
     for (let i = 0; i < 28; i++) { const x = 16 + (i * 137.5) % 368, y = 63 + (i * 53) % 34, a = .25 + .3 * Math.sin(t / 18 + i * 2.1); ctx.fillStyle = 'rgba(255,245,220,' + Math.max(0, a) + ')'; ctx.fillRect(x, y, i % 5 ? 1 : 1.6, i % 5 ? 1 : 1.6); }
@@ -12989,10 +13126,11 @@ const M3 = (() => {
     const gy = 136; ctx.fillStyle = '#2a1640'; ctx.beginPath(); ctx.moveTo(186, gy); ctx.lineTo(186, 129); ctx.arc(200, 129, 14, Math.PI, 0); ctx.lineTo(214, gy); ctx.fill();
     ctx.beginPath(); ctx.moveTo(189, gy); ctx.lineTo(189, 129); ctx.arc(200, 129, 11, Math.PI, 0); ctx.lineTo(211, gy); ctx.closePath(); const D = ctx.createLinearGradient(0, 112, 0, gy); D.addColorStop(0, '#0a0410'); D.addColorStop(1, 'rgba(' + rim + ',' + (.35 + .12 * Math.sin(t / 6)) + ')'); ctx.fillStyle = D; ctx.fill();
     ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(30,18,10,.95)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let x = 190; x < 212; x += 4.4) { ctx.moveTo(x, 110); ctx.lineTo(x, gy); } for (let y = 118; y < gy; y += 5) { ctx.moveTo(186, y); ctx.lineTo(214, y); } ctx.stroke(); ctx.restore();
-    const d = 1 - F.hp / F.max; ctx.strokeStyle = 'rgba(255,230,160,.85)'; ctx.lineWidth = 1.3; for (let i = 0; i < Math.floor(d * 9); i++) { const x = 50 + i * 36 + (i % 2) * 6, y0 = 114 + (i % 3) * 3; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x + 4, y0 + 6); ctx.lineTo(x - 2, y0 + 12); ctx.lineTo(x + 3, y0 + 19); ctx.stroke(); }
+    crackDraw(1 - F.hp / F.max, t); doorLight(t); // Lot 50 : la forteresse se fissure, la lumière passe par les fentes, puis la porte s'ouvre
     for (const x of [84, 150, 250, 316]) flame(x, 121, t + x);
     for (let i = 0; i < 10; i++) { const ph = (t * .5 + i * 37) % 70, x = 30 + (i * 71) % 340 + Math.sin(t / 9 + i) * 4, a = (1 - ph / 70) * .7; ctx.fillStyle = 'rgba(' + rim + ',' + a + ')'; ctx.beginPath(); ctx.arc(x, 138 - ph * .9, 1, 0, TAU); ctx.fill(); }
     for (const [ox, sp] of [[0, .25], [190, .4]]) { const x = (ox + t * sp) % 520 - 60; const m = ctx.createRadialGradient(x, 140, 2, x, 140, 90); m.addColorStop(0, 'rgba(220,200,255,.13)'); m.addColorStop(1, 'rgba(220,200,255,0)'); ctx.fillStyle = m; ctx.fillRect(x - 90, 120, 180, 30); }
+    debrisDraw();
     ctx.restore();
     const sv = ctx.createLinearGradient(0, 132, 0, 152); sv.addColorStop(0, 'rgba(8,4,14,0)'); sv.addColorStop(1, 'rgba(8,4,14,.85)'); ctx.fillStyle = sv; ctx.save(); rrPath(ctx, 12, 60, 376, 90, 13); ctx.clip(); ctx.fillRect(12, 128, 376, 24); ctx.restore();
     if (CLEAN()) { txt(tr(G.L.f), 200, 51, 10, 'rgba(245,196,90,.85)', 'center', PRM.serif); fortDmg(rim); return; }
@@ -13172,8 +13310,8 @@ const M3 = (() => {
   function fortDmg(rim) { const v = ARMV(), d = dmgK(), pc = Math.round(d * 100), F = G.fort, t = G.t;
     // la forteresse s'abîme : fumée, puis feu, puis pierres tombées, selon les dégâts
     ctx.save(); rrPath(ctx, 12, 60, 376, 90, 13); ctx.clip();
-    if (d > .2) for (let i = 0; i < Math.round(d * 7); i++) { const x = 60 + i * 47 + (i % 2) * 12, ph = (t * .6 + i * 23) % 60; for (let j = 0; j < 3; j++) { const p = (ph + j * 20) % 60, y = 112 - p * .7, r = 4 + p * .14; ctx.fillStyle = 'rgba(60,50,60,' + (.45 * (1 - p / 60)) + ')'; ctx.beginPath(); ctx.arc(x + Math.sin(p / 9 + i) * 3, y, r, 0, TAU); ctx.fill(); } }
-    if (d > .45) for (let i = 0; i < Math.round((d - .4) * 10); i++) { const x = 70 + i * 61, f = 1 + .2 * Math.sin(t / 3 + i); czGlow(x, 110, 16, '255,140,60', .45); ctx.fillStyle = '#ff9a3a'; ctx.beginPath(); ctx.ellipse(x, 108 - 3 * f, 4, 8 * f, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.ellipse(x, 110, 2, 4, 0, 0, TAU); ctx.fill(); }
+    // Lot 50 : plus de fumée ni de feu — des grains de lumière s'échappent des fissures (pas d'effet sombre)
+    if (d > .15) for (let i = 0; i < Math.round(d * 9); i++) { const x = 52 + i * 37 + (i % 2) * 9, ph = (t * .5 + i * 29) % 70, a = (1 - ph / 70) * .8; czGlow(x, 120 - ph * .6, 5, '255,236,170', a * .5); ctx.fillStyle = 'rgba(255,246,210,' + a + ')'; ctx.beginPath(); ctx.arc(x + Math.sin(ph / 8 + i) * 3, 120 - ph * .6, 1.2, 0, TAU); ctx.fill(); }
     if (d > .3) { ctx.fillStyle = '#2a1a36'; for (let i = 0; i < Math.round(d * 10); i++) { const x = 46 + i * 33, y = 136; ctx.beginPath(); ctx.moveTo(x - 8, y); ctx.lineTo(x - 4, y - 4); ctx.lineTo(x + 1, y - 5); ctx.lineTo(x + 7, y - 2); ctx.lineTo(x + 9, y); ctx.fill(); } }
     ctx.restore();
     if (v === 1) { // anneau de dégâts dans le ciel
@@ -13213,7 +13351,8 @@ const M3 = (() => {
   // ---------- commandes : glisser ou toucher ----------
   const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 800]; };
   const cellAt = (X, Y) => { const c = Math.floor((X - X0) / CS), r = Math.floor((Y - Y0) / CS); return inMask(c, r) ? [c, r] : null; };
-  function down(e) { const [X, Y] = at(e); if (G.choose) { chooseDown(X, Y); return; } if (G.cine) { G.cine.t = Math.max(G.cine.t, CINE_T - 14); return; } if (G.end) { if (G.end.t > 30) { if (G.end.k === 'win') { if (G.lv < LV.length - 1) start(G.lv + 1); else go('mode'); } else start(G.lv); } return; }
+  function down(e) { const [X, Y] = at(e); if (MAP) { mapDown(X, Y); return; } if (!G) return; if (G.choose) { chooseDown(X, Y); return; } if (G.cine) { G.cine.t = Math.max(G.cine.t, CINE_T - 14); return; } if (G.end) { const win = G.end.k === 'win'; if (G.end.t > (win ? WIN_T + 30 : 30)) { const by = win ? EB.y + 14 : 520; if (Math.abs(Y - by) < 24 && X < 190) { sfx('ok'); openMap(win ? Math.min(LV.length - 1, G.lv + 1) : G.lv); return; } // Lot 50 : bouton « Carte »
+      if (win) { if (G.lv < LV.length - 1) start(G.lv + 1); else go('mode'); } else start(G.lv); } return; }
     if (X < 80 && Y < 46) { pauseOn(); return; }
     if (G.held.length && !G.path.length && X > 118 && X < 342 && Y > 230 && Y < 266) { releaseHeld(); return; } // toucher le compteur = lancer les chemins tout de suite // même menu Pause que Super Jésus : Reprendre / Quitter le jeu
     const [bx, by] = unBot(X, Y);
@@ -13246,7 +13385,7 @@ const M3 = (() => {
   const totalBest = () => { const r = recs(); let t = 0; for (const k in r) if (r[k] && r[k].length) t += r[k][0].s; return t; };
   { const u0 = update; update = function () { u0(); if (G && !G.end) scoreTick(); }; }
   function restart() { if (G) start(G.lv); }
-  return { _g:() => G, restart, recs, totalBest, fmtPts, LV, start, update, draw, down, useHero, HER, bestChain, anyMove, attack, play:p => { G.path = p; G.pk = G.cell[p[0][1]][p[0][0]].p.k; pathEnd(); }, setPath:(p) => { G.path = p; G.pk = p.length ? G.cell[p[0][1]][p[0][0]].p.k : null; }, pathEnd, releaseHeld, foeAct, get G() { return G; }, get geo() { return { COLS, ROWS, CS, X0, Y0, n:MASK.join('').split('#').length - 1 }; } };
+  return { map:openMap, mapKey, starsInfo, PEOPLE, get inMap() { return !!MAP; }, _g:() => G, restart, recs, totalBest, fmtPts, LV, start, update, draw, down, useHero, HER, bestChain, anyMove, attack, play:p => { G.path = p; G.pk = G.cell[p[0][1]][p[0][0]].p.k; pathEnd(); }, setPath:(p) => { G.path = p; G.pk = p.length ? G.cell[p[0][1]][p[0][0]].p.k : null; }, pathEnd, releaseHeld, foeAct, get G() { return G; }, get geo() { return { COLS, ROWS, CS, X0, Y0, n:MASK.join('').split('#').length - 1 }; } };
 })();
 { const d0 = drawNewStates; drawNewStates = function () { if (state === 'cmatch') { M3.update(); if (state === 'cmatch') M3.draw(); return true; } return d0(); }; }
 { const p0 = newPointer; newPointer = function (e) { if (state === 'cmatch') { M3.down(e); return true; } return p0(e); }; }
@@ -13393,7 +13532,7 @@ var NUIT = false;
   const pt0 = pauseTexts; pauseTexts = function () { pt0(); b.textContent = '📖  ' + R().t; howClose(); };
   addEventListener('keydown', e => { if (PAUSED && H.classList.contains('on') && ['Escape', 'Enter', ' ', 'p', 'P', 'q', 'Q'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); howClose(); } }, true); }
 { const c0 = canPause; canPause = function () { return c0() || (!helpOn && state === 'cmatch'); }; } // Fight of Heart peut se mettre en pause (demande du 7 déc. 2026)
-{ const n0 = newMenu; newMenu = function (k) { if (state === 'cmatch') { if (k === 'Escape') pauseOn(); else if (k === ' ' || k === 'Enter') M3.attack(); else if (k >= '1' && k <= '5') M3.useHero(+k - 1); return true; } return n0(k); }; }
+{ const n0 = newMenu; newMenu = function (k) { if (state === 'cmatch' && M3.inMap) { M3.mapKey(k); return true; } if (state === 'cmatch') { if (k === 'Escape') pauseOn(); else if (k === ' ' || k === 'Enter') M3.attack(); else if (k >= '1' && k <= '5') M3.useHero(+k - 1); return true; } return n0(k); }; }
 SONGS.larmes = { bpm:124, lead:'square', drums:true, // « Larmes qui dansent » : mélancolique et vivante, choisie le 7 déc. 2026 pour Fight of Heart
   mel: [69,0,72,76,0,76,74,72,72,0,71,69,0,0,65,0,67,0,72,0,76,0,74,72,71,0,0,67,71,0,74,0,76,0,77,76,74,0,72,0,74,0,72,71,69,0,72,0,74,0,72,0,71,0,69,0,76,0,74,0,71,0,68,0],
   bass:[45,0,57,45,0,45,57,0,41,0,53,41,0,41,53,0,48,0,60,48,0,48,60,0,43,0,55,43,0,43,55,0,45,0,57,45,0,45,57,0,41,0,53,41,0,41,53,0,38,0,50,38,0,38,50,0,40,0,52,40,0,40,52,44] };
@@ -14671,6 +14810,121 @@ var FPS49 = 0; { let l = 0; const tick = ts => { if (l && ts - l < 250) FPS49 = 
   addEventListener('keydown', e => { if (ov.classList.contains('on') && (e.key === 'Escape' || e.key === 'Enter')) { e.preventDefault(); e.stopImmediatePropagation(); ov.classList.remove('on'); } }, true);
 }
 { const po0 = pauseOff; pauseOff = function () { const o = document.getElementById('avis'); if (o) o.classList.remove('on'); return po0.apply(this, arguments); }; }
+// ================== Lot 50 (20 déc. 2026) : l'accueil « Le tableau vivant » (proposition n° 1) + textes de Fight of Heart ==================
+// Un seul écran au lieu de deux : le vrai décor du jeu défile derrière, le héros à gauche, deux grands boutons à droite
+// (Continuer / Fight of Heart) et de petites tuiles pour le reste. Fight of Heart ouvre maintenant la carte des forteresses.
+{ const T50 = [
+  ['Marc, 12 ans', 'Mark, 12 years old', 'Marcos, 12 años'], ['Léo, 10 ans', 'Leo, 10 years old', 'Leo, 10 años'], ['Sarah, 14 ans', 'Sarah, 14 years old', 'Sara, 14 años'], ['Tom, 11 ans', 'Tom, 11 years old', 'Tomás, 11 años'],
+  ['Inès, 13 ans', 'Ines, 13 years old', 'Inés, 13 años'], ['Noah, 15 ans', 'Noah, 15 years old', 'Noé, 15 años'], ['Mamie Rose, 70 ans', 'Grandma Rose, 70 years old', 'Abuela Rosa, 70 años'], ['Papa Daniel, 40 ans', 'Dad Daniel, 40 years old', 'Papá Daniel, 40 años'],
+  ['Marc', 'Mark', 'Marcos'], ['Léo', 'Leo', 'Leo'], ['Sarah', 'Sarah', 'Sara'], ['Tom', 'Tom', 'Tomás'], ['Inès', 'Ines', 'Inés'], ['Noah', 'Noah', 'Noé'], ['Mamie Rose', 'Grandma Rose', 'Abuela Rosa'], ['Papa Daniel', 'Dad Daniel', 'Papá Daniel'],
+  ['Avidité', 'Greed', 'Avaricia'], ['Peur', 'Fear', 'Miedo'], ['Orgueil', 'Pride', 'Orgullo'], ['Colère', 'Anger', 'Ira'], ['Honte', 'Shame', 'Vergüenza'], ['Idolâtrie', 'Idolatry', 'Idolatría'], ['Rancune', 'Resentment', 'Rencor'], ['Accusateur', 'Accuser', 'Acusador'],
+  ['Marc garde tout pour lui', 'Mark keeps everything for himself', 'Marcos se lo guarda todo'], ['Léo a peur d\'aller à l\'école', 'Leo is afraid to go to school', 'Leo tiene miedo de ir a la escuela'],
+  ['Sarah veut toujours être la meilleure', 'Sarah always wants to be the best', 'Sara siempre quiere ser la mejor'], ['Tom se met vite en colère', 'Tom gets angry quickly', 'Tomás se enoja muy rápido'],
+  ['Inès se cache, elle a honte', 'Ines hides, she feels ashamed', 'Inés se esconde, siente vergüenza'], ['Noah ne pense qu\'à son écran', 'Noah only thinks about his screen', 'Noé solo piensa en su pantalla'],
+  ['Mamie Rose n\'arrive pas à pardonner', 'Grandma Rose cannot forgive', 'La abuela Rosa no logra perdonar'], ['Papa Daniel croit qu\'il ne vaut rien', 'Dad Daniel thinks he is worthless', 'Papá Daniel cree que no vale nada'],
+  ['gardait tout pour lui', 'kept everything for himself', 'se lo guardaba todo'], ['avait peur d\'aller à l\'école', 'was afraid to go to school', 'tenía miedo de ir a la escuela'], ['voulait toujours être la meilleure', 'always wanted to be the best', 'siempre quería ser la mejor'],
+  ['se mettait vite en colère', 'got angry quickly', 'se enojaba muy rápido'], ['se cachait, elle avait honte', 'hid away, she felt ashamed', 'se escondía, sentía vergüenza'], ['ne pensait qu\'à son écran', 'only thought about his screen', 'solo pensaba en su pantalla'],
+  ['n\'arrivait pas à pardonner', 'could not forgive', 'no lograba perdonar'], ['croyait qu\'il ne valait rien', 'thought he was worthless', 'creía que no valía nada'],
+  ['Merci ! Maintenant, j\'aime partager avec les autres.', 'Thank you! Now I love sharing with others.', '¡Gracias! Ahora me encanta compartir con los demás.'],
+  ['Merci ! Je n\'ai plus peur. Je sais que Dieu est avec moi.', 'Thank you! I\'m not afraid anymore. I know God is with me.', '¡Gracias! Ya no tengo miedo. Sé que Dios está conmigo.'],
+  ['Merci ! J\'ai appris à servir les autres.', 'Thank you! I\'ve learned to serve others.', '¡Gracias! He aprendido a servir a los demás.'],
+  ['Merci ! Maintenant, je respire et je pardonne.', 'Thank you! Now I breathe and I forgive.', '¡Gracias! Ahora respiro y perdono.'],
+  ['Merci ! Je sais que Dieu m\'aime comme je suis.', 'Thank you! I know God loves me just as I am.', '¡Gracias! Sé que Dios me ama tal como soy.'],
+  ['Merci ! J\'ai remis Dieu à la première place.', 'Thank you! I\'ve put God back in first place.', '¡Gracias! He vuelto a poner a Dios en primer lugar.'],
+  ['Merci ! J\'ai pardonné, et mon cœur est léger.', 'Thank you! I have forgiven, and my heart feels light.', '¡Gracias! He perdonado y mi corazón está ligero.'],
+  ['Merci ! Je sais maintenant que Jésus m\'a rendu libre.', 'Thank you! Now I know Jesus has set me free.', '¡Gracias! Ahora sé que Jesús me ha hecho libre.'],
+  ['Renverse la forteresse pour libérer son cœur', 'Tear down the fortress to set their heart free', 'Derriba la fortaleza para liberar su corazón'], ['Cœur libéré !', 'Heart set free!', '¡Corazón liberado!'], ['Carte', 'Map', 'Mapa'],
+  ['Bravo ! Tu as compris.', 'Well done! You\'ve got it.', '¡Bravo! Lo has entendido.'], ['Relie, puis ATTAQUER. 6 pareils = David', 'Link, then ATTACK. 6 alike = David', 'Une y luego ATACA. 6 iguales = David'],
+  ['Glisse ton doigt sur ces 3 pareils', 'Slide your finger over these 3 alike', 'Desliza el dedo sobre estos 3 iguales'], ['Le chemin peut tourner, même en diagonale', 'The path can turn, even diagonally', 'El camino puede girar, incluso en diagonal'],
+  ['Touche ATTAQUER !', 'Tap ATTACK!', '¡Toca ATACAR!'], ['Tes serviteurs vont frapper la forteresse', 'Your servants will strike the fortress', 'Tus siervos golpearán la fortaleza'],
+  ['Le voyage des cœurs', 'The journey of hearts', 'El viaje de los corazones'], ['cœurs libérés', 'hearts set free', 'corazones liberados'], ['À toi !', 'Your turn!', '¡Te toca!'],
+  ['Libère d\'abord le cœur précédent', 'First set the previous heart free', 'Primero libera el corazón anterior'], ['Rejouer', 'Play again', 'Volver a jugar'], ['Jouer', 'Play', 'Jugar'],
+  ['Continuer', 'Continue', 'Continuar'], ['niveau', 'level', 'nivel'], ['niveaux', 'levels', 'niveles'], ['Libère les cœurs', 'Set hearts free', 'Libera los corazones'],
+  ['Niveaux', 'Levels', 'Niveles'], ['Versets', 'Verses', 'Versículos'], ['Carnet', 'Notebook', 'Cuaderno'], ['Records', 'Records', 'Récords'], ['2 joueurs', '2 players', '2 jugadores'],
+  ['Difficulté', 'Difficulty', 'Dificultad'], ['Voix', 'Voice', 'Voz'], ['Oui', 'Yes', 'Sí'], ['Non', 'No', 'No'], ['Nouveau Jeu+', 'New Game+', 'Nuevo Juego+'],
+  ['DE LA GALILÉE AU TOMBEAU VIDE', 'FROM GALILEE TO THE EMPTY TOMB', 'DE GALILEA A LA TUMBA VACÍA'],
+  ['« Je suis la lumière du monde. »', '“I am the light of the world.”', '«Yo soy la luz del mundo.»'], ['Jean 8.12', 'John 8:12', 'Juan 8:12'],
+  ['« Laissez venir à moi les petits enfants. »', '“Let the little children come to me.”', '«Dejad a los niños venir a mí.»'], ['Marc 10.14', 'Mark 10:14', 'Marcos 10:14'],
+  ['« Je suis le bon berger. »', '“I am the good shepherd.”', '«Yo soy el buen pastor.»'], ['Jean 10.11', 'John 10:11', 'Juan 10:11'],
+  ['« Je suis avec vous tous les jours. »', '“I am with you always.”', '«Yo estoy con vosotros todos los días.»'], ['Matthieu 28.20', 'Matthew 28:20', 'Mateo 28:20'] ];
+  for (const [fr, en, es] of T50) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
+coeurStart = function () { M3.map(); }; // Fight of Heart s'ouvre sur la carte des forteresses
+{ const g0 = go; go = function (s) { return g0(s === 'title' ? 'mode' : s); }; } // l'ancien écran titre est fondu dans l'accueil
+const HOME = { t0:Date.now() }, HB = { x:452, w:330 }, HBTN = [{ y:62, h:70 }, { y:142, h:70 }], HTY = [224, 278], HTH = 46;
+const HOME_VERSES = [['« Je suis la lumière du monde. »', 'Jean 8.12'], ['« Laissez venir à moi les petits enfants. »', 'Marc 10.14'], ['« Je suis le bon berger. »', 'Jean 10.11'], ['« Je suis avec vous tous les jours. »', 'Matthieu 28.20']];
+function homeTiles() {
+  let vo = tr('Non'); try { if (voiceOn) { const v = pickVoice(); vo = v ? shortName(v) : tr('Oui'); } } catch (e) {}
+  let cn = ''; try { const a = carnetTotals(); cn = a[0] + '/' + a[1]; } catch (e) {}
+  const L = [['select', '🗺', 'Niveaux', LEVELS.length + ''], ['book', '📜', 'Versets', versesGot.length + '/' + VERSES.length], ['carnet', '📓', 'Carnet', cn], ['rec', '🏆', 'Records', ''],
+    ['2p', '👥', '2 joueurs', tr(twoP ? 'Oui' : 'Non')], ['diff', '🎚', 'Difficulté', tr(DIFF_NAMES[diff])], ['voice', '🗣', 'Voix', vo]];
+  if (ngCount > 0) L.push(['ng', '★', 'Nouveau Jeu+', tr(ngOn ? 'Oui' : 'Non')]); return L; }
+const homeTile = i => { const r = Math.floor(i / 4), c = i % 4, tw = (HB.w - 24) / 4; return [HB.x + c * (tw + 8), HTY[r], tw, HTH]; };
+function homeBack(t) { // le vrai décor du niveau en cours, qui défile lentement (sans l'interface ni le héros)
+  const oc = cam, ocv = camV, gm = gameMode, H = drawHUD, H17 = lot17Hud, Lb = label, Pm = drawPlayerMounted;
+  const span = Math.max(1, (typeof BARRIER === 'number' && BARRIER > 1200 ? BARRIER : 3000) - 900), u = (t - HOME.t0) / 1000 * 18 / span, k = u % 2, x = 40 + (k < 1 ? k : 2 - k) * span;
+  try { cam = Math.round(x); camV = 0; gameMode = 'menu'; drawHUD = lot17Hud = label = drawPlayerMounted = () => {}; draw(); }
+  catch (e) { ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.fillStyle = LG(0, 0, 0, 400, [[0, '#5fb4ff'], [1, '#d6f0ff']]); ctx.fillRect(0, 0, 800, 400); }
+  finally { cam = oc; camV = ocv; gameMode = gm; drawHUD = H; lot17Hud = H17; label = Lb; drawPlayerMounted = Pm; }
+  ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0; }
+function homeLogo(x, y) { ctx.save(); ctx.textAlign = 'left'; ctx.font = '900 50px Trebuchet MS, sans-serif'; const T = tr('SUPER JÉSUS');
+  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 8; ctx.fillStyle = '#6a3410'; ctx.fillText(T, x, y + 7); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.fillStyle = '#b5641c'; ctx.fillText(T, x, y + 3.5); ctx.fillStyle = LG(0, y - 40, 0, y, [[0, '#fff0a8'], [.5, '#ffc83d'], [1, '#f0a020']]); ctx.fillText(T, x, y);
+  ctx.font = 'bold 13px Georgia, serif'; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 5; if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '3px'; ctx.fillText(tr('DE LA GALILÉE AU TOMBEAU VIDE'), x + 4, y + 26);
+  if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0px'; ctx.restore(); }
+function homeThumb(i, x, y, w, h, t) { ctx.save(); rrPath(ctx, x, y, w, h, 11); ctx.clip();
+  if (i === 1) coeurCardArt(x, y, w, h, t);
+  else { ctx.fillStyle = LG(0, y, 0, y + h, [[0, '#5fb4ff'], [1, '#d6f0ff']]); ctx.fillRect(x, y, w, h); ctx.fillStyle = '#86ab8e'; ctx.beginPath(); ctx.ellipse(x + 18, y + h - 10, 40, 14, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#55b04a'; ctx.fillRect(x, y + h - 12, w, 12); ctx.fillStyle = '#7a4a26'; ctx.fillRect(x, y + h - 8, w, 8); heroAt(hero(), x + w / 2, y + h - 11 - Math.abs(Math.sin(t / 300)) * 7, .55, 1, { k:0, v:3, air:Math.sin(t / 300) > .2 }, false); }
+  ctx.restore(); rrPath(ctx, x, y, w, h, 11); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; ctx.stroke(); }
+function homeBtn(i, title, sub, t) { const { y, h } = HBTN[i], x = HB.x, w = HB.w, on = modeSel === i;
+  ctx.save(); rrPath(ctx, x, y + 6, w, h, 22); ctx.fillStyle = i ? '#3a1c70' : '#9a4a14'; ctx.fill();
+  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6; rrPath(ctx, x, y, w, h, 22);
+  ctx.fillStyle = i ? LG(0, y, 0, y + h, [[0, 'rgba(126,76,206,.96)'], [1, 'rgba(82,40,152,.96)']]) : LG(0, y, 0, y + h, [[0, '#ffb347'], [1, '#e0782a']]); ctx.fill(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = on ? '#fff3c4' : 'rgba(255,255,255,.4)'; ctx.lineWidth = on ? 3 : 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.18)'; rrPath(ctx, x + 10, y + 4, w - 20, h * .28, 12); ctx.fill(); ctx.restore();
+  if (on) { ctx.save(); ctx.globalAlpha = .35 + .25 * Math.sin(t / 260); rrPath(ctx, x - 4, y - 4, w + 8, h + 8, 26); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+  homeThumb(i, x + 12, y + 11, 66, h - 22, t);
+  ctx.save(); ctx.textAlign = 'left'; ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 4; ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Trebuchet MS, sans-serif'; ctx.fillText(title, x + 92, y + 32, w - 104);
+  ctx.font = 'bold 12.5px Trebuchet MS, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillText(sub, x + 92, y + 52, w - 104); ctx.restore(); }
+drawMode = function () {
+  const t = Date.now(); if (modeSel > 1) modeSel = 0; homeBack(t);
+  ctx.fillStyle = LG(330, 0, 800, 0, [[0, 'rgba(20,10,40,0)'], [.3, 'rgba(20,10,40,.45)'], [1, 'rgba(20,10,40,.8)']]); ctx.fillRect(0, 0, 800, 400);
+  ctx.fillStyle = LG(0, 0, 0, 130, [[0, 'rgba(20,10,40,.5)'], [1, 'rgba(20,10,40,0)']]); ctx.fillRect(0, 0, 800, 130);
+  homeLogo(34, 70);
+  const by = 374; gEll(ctx, 128, by + 2, 44, 9, 'rgba(0,0,0,.25)'); heroAt(hero(), 128, by - Math.sin(t / 500) * 1.5, 2.25, 1, { k:0, v:0, air:false }, false);
+  const sv = getSave(), I = M3.starsInfo();
+  homeBtn(0, '▶  ' + tr(sv ? 'Continuer' : 'Jouer'), sv ? tr('Super Jésus') + ' · ' + tr('niveau') + ' ' + (sv.level + 1) + ' · ' + tr(LEVELS[sv.level].name) : tr('Super Jésus') + ' · ' + LEVELS.length + ' ' + tr('niveaux'), t);
+  homeBtn(1, '♥  Fight of Heart', tr('Libère les cœurs') + ' · ⭐ ' + I.got + ' / ' + I.max, t);
+  homeTiles().forEach(([k, ic, lb, val], i) => { const [x, y, w, h] = homeTile(i); ctx.save(); rrPath(ctx, x, y, w, h, 13); ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.font = '15px "Apple Color Emoji", sans-serif'; ctx.fillText(ic, x + 16, y + 21);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Trebuchet MS, sans-serif'; ctx.fillText(tr(lb), x + 28, y + 20, w - 32);
+    ctx.fillStyle = '#ffe08a'; ctx.font = 'bold 10px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(val, x + w / 2, y + 37, w - 8); ctx.restore(); });
+  const vi = Math.floor((t - HOME.t0) / 9000) % HOME_VERSES.length, vt = ((t - HOME.t0) % 9000) / 9000, va = Math.min(1, vt * 12, (1 - vt) * 12), [vs, vr] = HOME_VERSES[vi];
+  ctx.save(); ctx.globalAlpha = va; ctx.font = 'italic 13px Georgia, serif'; const txv = tr(vs) + '  ' + tr(vr), vw = Math.min(HB.w, ctx.measureText(txv).width + 28);
+  rrPath(ctx, HB.x + HB.w - vw, 340, vw, 30, 15); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fill(); ctx.fillStyle = '#fff6dc'; ctx.textAlign = 'center'; ctx.fillText(txv, HB.x + HB.w - vw / 2, 360, HB.w - 20); ctx.restore();
+};
+function homeGo(i) {
+  if (i === 1) { coeurStart(); return; }
+  race = false; gameMode = 'plat'; if (getSave()) resumeGame(); else { sfx('ok'); go('select'); }
+}
+function homeTileAct(k) {
+  if (k === 'select') { race = false; gameMode = 'plat'; sfx('ok'); go('select'); }
+  else if (k === 'diff') setDiff(diff + 1);
+  else if (k === 'rec') { sfx('ok'); showRecords('sj'); }
+  else stripAct(k);
+}
+modeKey = function (k) {
+  if (['ArrowUp', 'w', 'W', 'ArrowLeft', 'a'].includes(k)) { modeSel = 0; sfx('blip'); }
+  else if (['ArrowDown', 's', 'S', 'ArrowRight', 'd'].includes(k)) { modeSel = 1; sfx('blip'); }
+  else if (k === '2') setTwoP(!twoP); else if (k === 'v' || k === 'V') setVoice(!voiceOn);
+  else if ((k === 'n' || k === 'N') && ngCount > 0) stripAct('ng');
+  else if ([' ', 'Enter', 'x', 'z'].includes(k)) homeGo(modeSel > 1 ? 0 : modeSel);
+};
+modeClick = function (fx, fy) { const X = fx * 800, Y = fy;
+  for (let i = 0; i < 2; i++) { const B = HBTN[i]; if (X > HB.x - 6 && X < HB.x + HB.w + 6 && Y > B.y - 4 && Y < B.y + B.h + 8) { modeSel = i; homeGo(i); return; } }
+  const T = homeTiles(); for (let i = 0; i < T.length; i++) { const [x, y, w, h] = homeTile(i); if (X > x - 3 && X < x + w + 3 && Y > y - 3 && Y < y + h + 3) { homeTileAct(T[i][0]); return; } }
+};
+if (state === 'title') state = 'mode';
 buildLevel(0); placePlayer(); loop();
 </script>
 </body>
