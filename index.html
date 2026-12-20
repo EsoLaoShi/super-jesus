@@ -9257,7 +9257,7 @@ function g3Build() {
   const TH = G3.TH, L = LEVELS[level], T = THEMES[L.theme], full = level === LV3D, night = !!(T.moon || L.dark > .2); g3Dispose();
   if (!G3.r) {
     const r = new TH.WebGLRenderer({ antialias:true, alpha:true, powerPreference:'high-performance' }); const pr = Math.min(2, window.devicePixelRatio || 1) > 1.5 ? 1.6 : 1.3;
-    r.setPixelRatio(pr); r.setSize(800, 400, false); r.shadowMap.enabled = true; r.shadowMap.type = TH.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = TH.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.setClearColor(0x000000, 0);
+    r.setPixelRatio(typeof RK === 'number' && RK < 1 ? 1 : pr); r.setSize(800, 400, false); r.shadowMap.enabled = true; r.shadowMap.type = TH.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = TH.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.setClearColor(0x000000, 0);
     G3.r = r; G3.cam = new TH.PerspectiveCamera(40, 2, 20, 12000); G3.D = 200 / Math.tan(20 * Math.PI / 180);
     G3.tex = { sand:g3Tex('sand'), dirt:g3Tex('dirt'), rock:g3Tex('rock'), wood:g3Tex('wood'), stucco:g3Tex('stucco') }; for (const k in G3.tex) G3.tex[k].userData.keep = true;
   }
@@ -13417,7 +13417,7 @@ const M3V = (() => { let on = false;
     @media (pointer:coarse) and (orientation:landscape) { body.portrait #rotate2 { display:flex; position:fixed; inset:0; z-index:9; background:#2a1b4a; flex-direction:column; align-items:center; justify-content:center; font-size:1.3rem; padding:30px; } }`;
   document.head.appendChild(st);
   const r2 = document.createElement('div'); r2.id = 'rotate2'; r2.innerHTML = '<div style="font-size:3rem">📱↺</div><p></p>'; document.body.appendChild(r2);
-  function set(v) { if (v === on) return; on = v; cv.width = v ? 800 : 1600; cv.height = v ? 1600 : 800; document.body.classList.toggle('portrait', v);
+  function set(v) { if (v === on) return; on = v; cv.width = Math.round((v ? 800 : 1600) * (typeof RK === 'number' ? RK : 1)); cv.height = Math.round((v ? 1600 : 800) * (typeof RK === 'number' ? RK : 1)); document.body.classList.toggle('portrait', v);
     ctx.setTransform(2, 0, 0, 2, 0, 0); // Lot 43 : changer la taille du canevas efface le zoom ×2 → le menu ne remplissait plus qu'un quart de l'écran au retour de Fight of Heart
     r2.querySelector('p').textContent = tr('Tourne ton téléphone à la verticale pour ce mode');
     try { if (window.SJOrient) SJOrient.postMessage(v ? 'portrait' : 'landscape'); } catch (e) {} // appli iPhone : fait tourner l'écran
@@ -14537,6 +14537,140 @@ for (const [fr, en, es] of [['Tu as peur !', 'You are afraid!', '¡Tienes miedo!
   ['Personne ne peut me battre !', 'Nobody can beat me!', '¡Nadie puede vencerme!'], ['Prosterne-toi devant moi !', 'Bow down before me!', '¡Inclínate ante mí!'], ["Le roi m'écoute, pas toi !", 'The king listens to me, not you!', '¡El rey me escucha a mí, no a ti!'],
   ['Ton peuple va disparaître !', 'Your people will disappear!', '¡Tu pueblo va a desaparecer!']]) for (const [l, v] of [['en', en], ['es', es]]) { TR[l].set(fr, v); TRU[l].set(fr.toUpperCase(), v.toUpperCase()); }
 trCache.clear();
+// ================== Lot 49 (20 déc. 2026) : « Donner mon avis » + réglage de qualité pour les petits téléphones ==================
+const SJ_VERSION = '1.0.2';
+{ const T49 = [
+    ['💬  Donner mon avis', '💬  Give feedback', '💬  Dar mi opinión'], ['Donner mon avis', 'Give feedback', 'Dar mi opinión'],
+    ['Ton avis nous aide à améliorer le jeu. Choisis, puis ton application mail s’ouvre avec un message prêt : il ne reste qu’à écrire et envoyer.', 'Your feedback helps us improve the game. Pick one, and your mail app opens with a ready message: just write and send.', 'Tu opinión nos ayuda a mejorar el juego. Elige, y tu aplicación de correo se abre con un mensaje listo: solo escribe y envía.'],
+    ['👍  J’aime le jeu', '👍  I like the game', '👍  Me gusta el juego'], ['🐞  Signaler un bug', '🐞  Report a bug', '🐞  Informar de un error'], ['💡  Proposer une idée', '💡  Suggest an idea', '💡  Proponer una idea'],
+    ['J’aime le jeu', 'I like the game', 'Me gusta el juego'], ['Un bug', 'A bug', 'Un error'], ['Une idée', 'An idea', 'Una idea'],
+    ['Écris ton message ici :', 'Write your message here:', 'Escribe tu mensaje aquí:'],
+    ['Que s’est-il passé ? Qu’est-ce que tu faisais juste avant ?', 'What happened? What were you doing just before?', '¿Qué pasó? ¿Qué hacías justo antes?'],
+    ['Infos pour nous aider (tu peux les laisser)', 'Info to help us (you can leave it)', 'Información para ayudarnos (puedes dejarla)'],
+    ['Si ton application mail ne s’ouvre pas, écris-nous à :', 'If your mail app does not open, write to us at:', 'Si tu aplicación de correo no se abre, escríbenos a:'],
+    ['⚙️  Qualité : Auto', '⚙️  Quality: Auto', '⚙️  Calidad: Auto'], ['⚙️  Qualité : Haute', '⚙️  Quality: High', '⚙️  Calidad: Alta'], ['⚙️  Qualité : Économie', '⚙️  Quality: Saver', '⚙️  Calidad: Ahorro'],
+    ['Qualité', 'Quality', 'Calidad'],
+    ['Auto : le jeu s’allège tout seul si le téléphone ralentit', 'Auto: the game lightens itself if the phone slows down', 'Auto: el juego se aligera solo si el teléfono va lento'],
+    ['Haute : la plus belle image, pour les téléphones récents', 'High: the best picture, for recent phones', 'Alta: la mejor imagen, para teléfonos recientes'],
+    ['Économie : image plus légère, plus fluide, batterie qui dure plus', 'Saver: lighter picture, smoother, longer battery', 'Ahorro: imagen más ligera, más fluida, batería que dura más'] ];
+  for (const [fr, en, es] of T49) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
+
+// ---------- 1. Qualité : Auto / Haute / Économie ----------
+// RK = finesse de l'image : 1 = image deux fois plus fine (1600 × 800), .5 = image normale (800 × 400), 4 fois moins de points à peindre.
+var RK = 1, QMODE = 'auto';
+{ const st0 = ctx.setTransform.bind(ctx);
+  // tout le jeu dessine avec setTransform(2, …) : on multiplie simplement par RK
+  ctx.setTransform = function (a, b, c, d, e, f) { if (typeof a === 'object' || RK === 1) return typeof a === 'object' ? st0(a) : st0(a, b, c, d, e, f); return st0(a * RK, b * RK, c * RK, d * RK, e * RK, f * RK); }; }
+function setRes(k) {
+  if (k === RK) return; RK = k;
+  const portrait = cv.height > cv.width;
+  cv.width = Math.round((portrait ? 800 : 1600) * RK); cv.height = Math.round((portrait ? 1600 : 800) * RK);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  try { if (G3 && G3.r) G3.r.setPixelRatio(RK < 1 ? 1 : (Math.min(2, window.devicePixelRatio || 1) > 1.5 ? 1.6 : 1.3)); } catch (e) {}
+}
+function applyQuality() {
+  if (QMODE === 'eco') { LOWQ = true; setRes(.5); }
+  else if (QMODE === 'high') { LOWQ = false; setRes(1); }
+  else { let slow = false; try { slow = localStorage.getItem('sj-q-slow') === '1'; } catch (e) {} LOWQ = slow; setRes(slow ? .5 : 1); }
+}
+try { const q = localStorage.getItem('sj-quality'); if (q === 'high' || q === 'eco' || q === 'auto') QMODE = q; } catch (e) {}
+applyQuality();
+// en mode Auto : 1er palier = moins d'effets (LOWQ, déjà existant) ; 2e palier si ça rame encore = image plus légère, retenue pour la prochaine fois
+{ const fw0 = fpsWatch; let acc = 0, n = 0, last = 0;
+  fpsWatch = function (ts) {
+    if (QMODE === 'high') { LOWQ = false; last = ts; return; }
+    fw0(ts);
+    if (QMODE !== 'auto') { LOWQ = true; last = ts; return; }
+    if (last && ts - last < 250 && (state === 'play' || state === 'tdplay' || state === 'cmatch')) { acc += ts - last; n++; }
+    last = ts;
+    if (n >= 150) { if (RK === 1 && LOWQ && acc / n > 24) { setRes(.5); try { localStorage.setItem('sj-q-slow', '1'); } catch (e) {} } acc = 0; n = 0; }
+  }; }
+// fluidité mesurée (pour le message d'avis)
+var FPS49 = 0; { let l = 0; const tick = ts => { if (l && ts - l < 250) FPS49 = FPS49 ? FPS49 * .97 + (1000 / (ts - l)) * .03 : 1000 / (ts - l); l = ts; requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+// les médailles de Fight of Heart sont « photographiées » sur le canevas : tenir compte de la finesse
+{ const di0 = CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage = function (img, ...a) { if (img === cv && RK !== 1 && a.length === 8 && a[0] === 0 && a[1] === 0 && a[2] === 176) { a[2] = a[3] = 176 * RK; } return di0.call(this, img, ...a); }; }
+
+// ---------- 2. Boutons dans le menu Pause ----------
+{ const st = document.createElement('style'); st.textContent = `
+    #pausemenu button.avisb { background:rgba(150,60,110,.92); border-color:rgba(255,190,225,.6); }
+    #pausemenu button.qualb { background:rgba(40,90,90,.92); border-color:rgba(160,235,225,.55); }
+    #pausemenu .qhint { font-size:.78rem; opacity:.75; margin:-8px 0 0; font-style:normal; max-width:280px; }
+    #avis { position:fixed; inset:0; z-index:63; display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:rgba(13,8,25,.97); color:#f3ecff; font-family:"Trebuchet MS", sans-serif; padding:max(14px, env(safe-area-inset-top)) 16px 14px; box-sizing:border-box; text-align:center; }
+    #avis.on { display:flex; }
+    #avis h2 { margin:0; font-size:1.7rem; color:#ffc83d; text-shadow:2px 2px 0 #1a0e2e; }
+    #avis p { margin:0; max-width:520px; font-size:.92rem; opacity:.85; }
+    #avis .row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+    #avis button { min-width:200px; padding:14px 20px; border-radius:30px; font:bold 1.08rem "Trebuchet MS", sans-serif; color:#fff; cursor:pointer; border:3px solid rgba(255,255,255,.5); }
+    #avis button:active { transform:scale(.96); }
+    #avis .k1 { background:#3d8a4a; } #avis .k2 { background:#b8463a; } #avis .k3 { background:#c08a1e; }
+    #avis .back { background:#e08a3a; border-color:#ffd9a8; min-width:160px; }
+    #avis .mail { font-size:.8rem; opacity:.6; } #avis .mail b { user-select:all; -webkit-user-select:all; }
+    html.nuit #avis { filter:brightness(.8) sepia(.3); }
+    @media (max-height:620px) {
+      #pausemenu { flex-direction:row; flex-wrap:wrap; align-content:center; justify-content:center; gap:8px 12px; padding:8px 4vw; box-sizing:border-box; }
+      #pausemenu h2 { flex-basis:100%; text-align:center; margin:0; font-size:1.5rem; }
+      #pausemenu > p:not(.qhint) { flex-basis:100%; margin:0 0 2px; font-size:.82rem; }
+      #pausemenu .qhint { display:none; }
+      #pausemenu > button { min-width:0; width:min(300px, 44vw); padding:9px 14px; font-size:1rem; }
+      #avis { gap:8px; } #avis h2 { font-size:1.35rem; } #avis button { padding:10px 16px; min-width:170px; font-size:1rem; }
+    }`;
+  document.head.appendChild(st);
+  const quit = pauseMenu.querySelector('.quit');
+  const ab = document.createElement('button'); ab.className = 'avisb'; pauseMenu.insertBefore(ab, quit);
+  const qb = document.createElement('button'); qb.className = 'qualb'; pauseMenu.insertBefore(qb, quit);
+  const qh = document.createElement('p'); qh.className = 'qhint'; pauseMenu.insertBefore(qh, quit);
+  const QL = { auto:'⚙️  Qualité : Auto', high:'⚙️  Qualité : Haute', eco:'⚙️  Qualité : Économie' };
+  const QH = { auto:'Auto : le jeu s’allège tout seul si le téléphone ralentit', high:'Haute : la plus belle image, pour les téléphones récents', eco:'Économie : image plus légère, plus fluide, batterie qui dure plus' };
+  const qlabel = () => { qb.textContent = tr(QL[QMODE]); qh.textContent = tr(QH[QMODE]); ab.textContent = tr('💬  Donner mon avis'); };
+  qb.addEventListener('click', e => { e.stopPropagation(); QMODE = { auto:'high', high:'eco', eco:'auto' }[QMODE];
+    try { localStorage.setItem('sj-quality', QMODE); if (QMODE !== 'auto') localStorage.removeItem('sj-q-slow'); } catch (e) {}
+    applyQuality(); qlabel(); sfx('ok'); });
+  const pt0 = pauseTexts; pauseTexts = function () { pt0(); qlabel(); }; qlabel();
+
+  // ---------- 3. « Donner mon avis » ----------
+  const MAIL = 'esoconnect.service@gmail.com';
+  const ov = document.createElement('div'); ov.id = 'avis'; document.body.appendChild(ov);
+  for (const t of ['pointerdown', 'touchstart', 'touchend']) ov.addEventListener(t, e => e.stopPropagation());
+  const device = () => { const u = navigator.userAgent; let m;
+    if ((m = u.match(/Android [\d.]+;[^)]*?;\s*([^;)]+?)(?: Build|\))/))) return 'Android ' + (u.match(/Android ([\d.]+)/) || [])[1] + ' · ' + m[1].trim();
+    if (/Android/.test(u)) return 'Android ' + ((u.match(/Android ([\d.]+)/) || [])[1] || '');
+    if ((m = u.match(/(iPhone|iPad|iPod).*?OS ([\d_]+)/))) return m[1] + ' · iOS ' + m[2].replace(/_/g, '.');
+    if (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) return 'iPad · iPadOS';
+    return (navigator.platform || '') + ' · ' + (u.match(/(Chrome|Firefox|Safari)\/[\d.]+/) || [''])[0]; };
+  const where = () => { const s = window.__avisState || state;
+    if (s === 'cmatch') return 'Fight of Heart';
+    if (s === 'play' || s === 'over' || s === 'talk') { const L = LEVELS[level]; return 'Super Jésus · niveau ' + (level + 1) + (L ? ' « ' + L.name + ' »' : ''); }
+    if (s === 'tdplay') return 'Vue de haut'; if (s === 'para') return 'Paraboles'; return 'Menu (' + s + ')'; };
+  const send = kind => {
+    const tag = { like:'J’aime le jeu', bug:'Un bug', idea:'Une idée' }[kind];
+    const app = !!window.SJMail, sub = '[Super Jésus ' + SJ_VERSION + '] ' + tr(tag) + ' — ' + where();
+    const body = tr('Écris ton message ici :') + '\n' + (kind === 'bug' ? tr('Que s’est-il passé ? Qu’est-ce que tu faisais juste avant ?') + '\n' : '') + '\n\n\n\n'
+      + '— ' + tr('Infos pour nous aider (tu peux les laisser)') + ' —\n'
+      + 'Version : ' + SJ_VERSION + (app ? ' (appli)' : ' (site)') + '\n'
+      + 'Où : ' + where() + '\n'
+      + 'Appareil : ' + device() + '\n'
+      + 'Écran : ' + screen.width + '×' + screen.height + ' ×' + (window.devicePixelRatio || 1) + '\n'
+      + 'Fluidité : ' + Math.round(FPS49) + ' images/s · qualité ' + QMODE + (LOWQ ? ' (allégée)' : '') + (RK < 1 ? ' (image légère)' : '') + '\n'
+      + 'Langue : ' + LANG;
+    const url = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(body);
+    sfx('ok');
+    try { if (app) { SJMail.postMessage(url); return; } } catch (e) {}
+    location.href = url; };
+  window.openAvis = function () {
+    window.__avisState = state;
+    ov.innerHTML = '<h2>💬 ' + tr('Donner mon avis') + '</h2><p>' + tr('Ton avis nous aide à améliorer le jeu. Choisis, puis ton application mail s’ouvre avec un message prêt : il ne reste qu’à écrire et envoyer.') + '</p>'
+      + '<div class="row"><button class="k1">' + tr('👍  J’aime le jeu') + '</button><button class="k2">' + tr('🐞  Signaler un bug') + '</button><button class="k3">' + tr('💡  Proposer une idée') + '</button></div>'
+      + '<button class="back">' + tr('Retour') + '</button><div class="mail">' + tr('Si ton application mail ne s’ouvre pas, écris-nous à :') + ' <b>' + MAIL + '</b></div>';
+    ov.querySelector('.k1').addEventListener('click', e => { e.stopPropagation(); send('like'); });
+    ov.querySelector('.k2').addEventListener('click', e => { e.stopPropagation(); send('bug'); });
+    ov.querySelector('.k3').addEventListener('click', e => { e.stopPropagation(); send('idea'); });
+    ov.querySelector('.back').addEventListener('click', e => { e.stopPropagation(); ov.classList.remove('on'); sfx('ok'); });
+    ov.classList.add('on'); };
+  ab.addEventListener('click', e => { e.stopPropagation(); sfx('ok'); openAvis(); });
+  addEventListener('keydown', e => { if (ov.classList.contains('on') && (e.key === 'Escape' || e.key === 'Enter')) { e.preventDefault(); e.stopImmediatePropagation(); ov.classList.remove('on'); } }, true);
+}
+{ const po0 = pauseOff; pauseOff = function () { const o = document.getElementById('avis'); if (o) o.classList.remove('on'); return po0.apply(this, arguments); }; }
 buildLevel(0); placePlayer(); loop();
 </script>
 </body>
