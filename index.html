@@ -12538,7 +12538,7 @@ const M3 = (() => {
     G.choose = fromMenu ? { t:0 } : null; // le choix du temps, quand on arrive du menu (demande du 8 déc. 2026)
     G.msg = { t:'Relie du doigt 3 serviteurs pareils ou plus', t2:'6 = David · 9 = Élie · 12 = Moïse', life:330 };
     // Lot 50 : la personne à libérer, la main qui montre (niveau 1), les fissures et les pierres qui tombent
-    G.who = PEOPLE[lv] || PEOPLE[0]; G.debris = []; G.cracks = crackSet(lv); G.crk = 0;
+    G.who = PEOPLE[lv] || PEOPLE[0]; G.tips = 3; G.autoA = 0; G.debris = []; G.cracks = crackSet(lv); G.crk = 0;
     let tutoDone = false; try { tutoDone = localStorage.getItem('sj-m3-tuto') === '1'; } catch (e) {}
     if (lv === 0 && !tutoDone) { G.tuto = { s:0, t:0 }; G.msg = null; }
     else G.msg = { t:G.who.intro, t2:'Renverse la forteresse pour libérer son cœur', life:300 };
@@ -12750,7 +12750,7 @@ const M3 = (() => {
     else if (f.k === 'rempart') { const n = 20 + lv * 8; G.fort.hp = Math.min(G.fort.max, G.fort.hp + n); pop('+' + n, FX, 96, '#d8b0ff'); }
     G.foeAnim = 26; G.next = pickFoe(); G.foeT = G.L.every - Math.min(150, Math.floor(G.t / 30)); checkEnd(); }
   // ---------- mise à jour ----------
-  function update() { if (MAP) { MAP.t++; return; } if (!G) return; G.t++; tutoTick(); debrisTick(); if (G.t === 20 || G.t === 90) for (const k in SPR) delete SPR[k]; /* les images finissent parfois de se charger après le 1er dessin */
+  function update() { if (MAP) { MAP.t++; return; } if (!G) return; G.t++; tutoTick(); simpleTick(); debrisTick(); if (G.t === 20 || G.t === 90) for (const k in SPR) delete SPR[k]; /* les images finissent parfois de se charger après le 1er dessin */
     if (G.choose) { G.choose.t++; return; } // le jeu attend le choix du temps
     if (G.cine) { const C = G.cine; C.t++; if (C.t === 30) sfx(C.L[C.i].all ? 'flame' : 'win'); if (C.t >= CINE_T) { C.i++; C.t = 0; if (C.i >= C.L.length) G.cine = null; } return; } // le jeu s'arrête pendant la scène d'alliance
     if (G.phase === 'clear') { G.pt += .09; if (G.pt >= 1) { G.clear = []; fall(); G.phase = 'fall'; G.pt = 0; } }
@@ -12758,7 +12758,7 @@ const M3 = (() => {
       if (!busy) { G.phase = 'idle'; if (!(G.rule === 'captifs' && freeCaps()) && !anyMove()) shuffle(); } }
     if (G.held.length && G.phase === 'idle' && !G.end && G.holdT > 0 && --G.holdT <= 0 && !G.path.length) releaseHeld();
     ruleTick();
-    if (!G.end) { if (G.foeT > 0) G.foeT--; else if ((G.phase === 'idle' && !G.path.length) || G.next.k === 'fleches' || G.next.k === 'accusation' || G.next.k === 'rempart') foeAct(); }
+    if (!G.end && !SIMPLE) { if (G.foeT > 0) G.foeT--; else if ((G.phase === 'idle' && !G.path.length) || G.next.k === 'fleches' || G.next.k === 'accusation' || G.next.k === 'rempart') foeAct(); }
     for (const s of G.shots) { s.t += .045; if (s.t >= 1 && !s.done) { s.done = true; if (s.n) { const n2 = Math.max(1, Math.round(s.n * hitMult())); G.fort.hp = Math.max(0, G.fort.hp - n2); G.fort.hit = 12; G.fort.shake = 10; stonesFall(n2, !!s.big); if (s.big) { G.impact = { t:0, n:n2, uni:s.uni }; G.shake = 22; sfx('flame'); parole(); } pop('−' + n2, FX + rnd(30) - 15, 96, '#fff'); checkEnd(); } } }
     G.shots = G.shots.filter(s => s.t < 1.15); for (const f of G.fx) f.t++; G.fx = G.fx.filter(f => f.t < 45); for (const p of G.pops) { p.life--; p.y -= .35; } G.pops = G.pops.filter(p => p.life > 0);
     if (G.impact && ++G.impact.t > 64) G.impact = null; if (G.verse && ++G.verse.t > VERSE_T) G.verse = null; if (G.shake) G.shake--; if (G.foeAnim) G.foeAnim--; if (G.fort.hit) G.fort.hit--; if (G.fort.shake) G.fort.shake--; if (G.hurt) G.hurt--; if (G.msg) G.msg.life--; if (G.end) G.end.t++;
@@ -12769,7 +12769,7 @@ const M3 = (() => {
   function checkEnd() { if (G.end) return;
     if (G.fort.hp <= 0) { scoreTick(); G.end = { k:'win', t:0 }; scoreWin(); sfx('bless'); G.stars = G.sold >= G.L.sold ? 3 : G.sold >= G.L.sold / 2 ? 2 : 1;
       try { const b = loadJ('sj-m3', {}); b.lv = Math.min(LV.length - 1, Math.max(b.lv || 0, G.lv + 1)); b.st = b.st || {}; b.st[G.lv] = Math.max(b.st[G.lv] || 0, G.stars); saveJ('sj-m3', b); } catch (e) {} }
-    else if (G.sold <= 0) { scoreTick(); G.end = { k:'lose', t:0 }; sfx('hurt'); } }
+    else if (G.sold <= 0 && !SIMPLE) { scoreTick(); G.end = { k:'lose', t:0 }; sfx('hurt'); } }
   // ================== Lot 50 (20 déc. 2026) : personnes à libérer, main qui montre, forteresse qui se fissure, carte des forteresses ==================
   // Chaque forteresse appartient à une personne (idée 7) ; à la fin elle remercie avec un verset. Versets : [fr, en, es].
   const PEOPLE = [
@@ -12783,6 +12783,30 @@ const M3 = (() => {
     { e:'👨🏿', s:'Papa Daniel', f:'Accusateur', n:'Papa Daniel, 40 ans', intro:'Papa Daniel croit qu\'il ne vaut rien', past:'croyait qu\'il ne valait rien', merci:'Merci ! Je sais maintenant que Jésus m\'a rendu libre.', v:['Si le Fils vous affranchit, vous serez réellement libres.', 'If the Son sets you free, you will be free indeed.', 'Si el Hijo os libertare, seréis verdaderamente libres.'], r:['Jean 8.36', 'John 8:36', 'Juan 8:36'] },
   ];
   let FI = 0, MAP = null;
+  // ---------- Lot 51 (20 déc. 2026) : coup de pouce 💡, mode simple, pause automatique ----------
+  let SIMPLE = false; try { SIMPLE = localStorage.getItem('sj-m3-simple') === '1'; } catch (e) {}
+  const H0 = () => SIMPLE ? 150 : 360, TIPX = 375, TIPY = 672;
+  function simpleTick() { if (!SIMPLE || G.end || G.choose || G.cine) return; if (G.sold < 1) G.sold = 1; // on ne perd jamais
+    const tot = KINDS.reduce((a, k) => a + G.res[k], 0); // l'attaque part toute seule dès 3 serviteurs réunis
+    if (tot >= 3 && G.phase === 'idle' && !G.path.length && !G.held.length && !G.shots.length) { if (++G.autoA > 45) { G.autoA = 0; attack(); } } else G.autoA = 0; }
+  function tipUse() { if (G.end || G.phase !== 'idle' || G.path.length || G.held.length) return;
+    if (!SIMPLE && G.tips <= 0) { sfx('hurt'); G.msg = { t:'Plus de coup de pouce pour cette forteresse', t2:'Cherche 3 serviteurs pareils côte à côte', life:200 }; return; }
+    const c = bestChain(3); if (!c || c.length < 3) return; if (!SIMPLE) G.tips--; G.hp = c; G.hint = H0(); if (G.msg && G.msg.life > 20) G.msg.life = 20; sfx('blip'); }
+  function tipBtn() { if (G.tuto) return; const x = TIPX, y = TIPY, t = G.t, off = !SIMPLE && G.tips <= 0, call = !off && G.hint > 200 && G.hint < H0();
+    ctx.save(); if (off) ctx.globalAlpha = .4; if (call) { czGlow(x, y, 30, '255,220,120', .35 + .2 * Math.sin(t / 5)); const q = (t % 40) / 40; ring(x, y, 17 + q * 10, '#ffd66e', 2, 1 - q); }
+    const p = call ? 1 + .06 * Math.sin(t / 4) : 1; ctx.translate(x, y); ctx.scale(p, p); ctx.beginPath(); ctx.arc(0, 0, 16, 0, TAU);
+    const g = ctx.createLinearGradient(0, -16, 0, 16); g.addColorStop(0, '#fff0b0'); g.addColorStop(1, '#d9a646'); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff6d0'; ctx.stroke();
+    emo('💡', 0, 1, 17); ctx.restore();
+    if (!SIMPLE) { ctx.save(); if (off) ctx.globalAlpha = .6; ctx.beginPath(); ctx.arc(x + 11, y - 12, 7.5, 0, TAU); ctx.fillStyle = off ? '#6a5a80' : '#c43a3a'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke(); txt(String(G.tips), x + 11, y - 8.5, 10, '#fff', 'center'); ctx.restore(); } }
+  function simpleSet(on) { SIMPLE = on; try { localStorage.setItem('sj-m3-simple', on ? '1' : '0'); } catch (e) {} if (MAP) MAP.note = { t:0, on }; }
+  function simplePill(t) { const on = SIMPLE; frame(262, 10, 129, 34, 17, { glow:on ? .5 : .2 }); txt((on ? '🌱 ' : '') + tr('Mode simple') + ' : ' + tr(on ? 'Oui' : 'Non'), 326, 31.5, 11.5, on ? '#a8f0b0' : '#f3e6c4', 'center', PRM.serif);
+    const N = MAP.note; if (N && ++N.t < 240) { const a = Math.min(1, N.t / 12, (240 - N.t) / 30); ctx.save(); ctx.globalAlpha = a; glass(30, 108, 340, N.on ? 52 : 34, 12);
+      if (N.on) { txt(tr('Mode simple : l\'ennemi attend, l\'attaque part seule'), 200, 128, 11, '#fff6dc', 'center'); txt(tr('la main montre le geste, et on ne perd jamais'), 200, 146, 11, '#fff6dc', 'center'); }
+      else txt(tr('Mode normal : l\'ennemi attaque, à toi de jouer !'), 200, 129, 11, '#fff6dc', 'center'); ctx.restore(); } }
+  window.sjAutoPause = function () { if (typeof canPause !== 'function' || !canPause()) return; pauseOn(); if (!PAUSED) return; // le téléphone sonne, l'appli passe derrière : le jeu attend
+    const q = pauseMenu.querySelector('p'); if (q) q.textContent = tr('Le jeu s\'est mis en pause tout seul : il t\'a attendu.'); };
+  addEventListener('blur', () => window.sjAutoPause()); addEventListener('pagehide', () => window.sjAutoPause());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) window.sjAutoPause(); });
   // ---------- la forteresse se fissure (idée 5) : 14 fissures qui apparaissent une à une, la lumière passe au travers ----------
   function crackSet(lv) { let sd = 1234 + lv * 97; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647, L = [];
     const spots = [[70, 115], [290, 116], [182, 98], [338, 110], [130, 117], [222, 102], [46, 112], [254, 120], [354, 106], [110, 102], [200, 116], [316, 121], [150, 123], [276, 102]];
@@ -12852,7 +12876,7 @@ const M3 = (() => {
     ctx.fillStyle = 'rgba(255,120,170,.06)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,160,200,.18)'; ctx.lineWidth = 2.5; ctx.stroke();
     prmTitle(tr('Le voyage des cœurs'), 200, 70, 22, '#fff6d8', '#f5c45a');
     txt('⭐ ' + I.got + ' / ' + I.max + '   ·   ❤ ' + tr('cœurs libérés') + ' : ' + I.freed + ' / ' + LV.length, 200, 96, 11.5, '#f3e6c4', 'center');
-    frame(9, 10, 86, 34, 17, { glow:.2 }); txt('◀  ' + tr('Menu'), 52, 32, 13, '#f3e6c4', 'center', PRM.serif);
+    frame(9, 10, 86, 34, 17, { glow:.2 }); txt('◀  ' + tr('Menu'), 52, 32, 13, '#f3e6c4', 'center', PRM.serif); simplePill(t);
     const N = LV.map((_, i) => mapPos(i)); ctx.save(); ctx.lineCap = 'round';
     for (let i = 0; i < N.length - 1; i++) { const [x0, y0] = N[i], [x1, y1] = N[i + 1], my = (y0 + y1) / 2, done = (I.st[i] || 0) > 0; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(x0, my, x1, my, x1, y1);
       if (done) { ctx.setLineDash([]); ctx.strokeStyle = 'rgba(245,196,90,.85)'; ctx.lineWidth = 4; } else { ctx.setLineDash([2, 9]); ctx.strokeStyle = 'rgba(232,184,80,.55)'; ctx.lineWidth = 3.5; } ctx.stroke(); }
@@ -12876,6 +12900,7 @@ const M3 = (() => {
       endButton(st ? '🔄  ' + tr('Rejouer') : '▶  ' + tr('Jouer'), 318, 754, true, t); } }
   function mapDown(X, Y) { const M = MAP, I = starsInfo();
     if (X < 100 && Y < 48) { sfx('ok'); MAP = null; go('mode'); return; }
+    if (X > 255 && Y < 50) { sfx('ok'); simpleSet(!SIMPLE); return; } // Lot 51 : mode simple
     if (Y > 676) { if (M.sel <= I.lv && X > 250 && Math.abs(Y - 754) < 26) { sfx('ok'); start(M.sel, true); } return; }
     for (let i = 0; i < LV.length; i++) { const [x, y] = mapPos(i); if (Math.hypot(X - x, Y - y) < 32) { if (i > I.lv) { sfx('hurt'); M.sel = i; return; } if (M.sel === i) { sfx('ok'); start(i, true); return; } M.sel = i; sfx('blip'); return; } } }
   function mapKey(k) { const M = MAP, I = starsInfo(); if (!M) return;
@@ -12947,9 +12972,9 @@ const M3 = (() => {
     const p = Math.max(2, CS * .05), rr = CS * .22;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (inMask(c, r)) { const x = X0 + c * CS + p, y = Y0 + r * CS + p, w = CS - 2 * p; rrPath(ctx, x, y, w, w, rr);
       const g = ctx.createLinearGradient(0, y, 0, y + w); g.addColorStop(0, '#2e1e3e'); g.addColorStop(1, '#1a1026'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(190,150,230,.16)'; ctx.lineWidth = 1; ctx.stroke(); } }
-  function hint() { if (G.tuto || G.hint < 360 || G.end) return; if (!G.hp) G.hp = bestChain(3); const k = .55 + .45 * Math.sin(G.t / 6);
+  function hint() { if (G.tuto || G.hint < H0() || G.end) return; if (!G.hp) G.hp = bestChain(3); const k = .55 + .45 * Math.sin(G.t / 6);
     for (const [c, r] of G.hp) { czGlow(cx(c), cy(r), CS * .62, '255,200,90', .18 * k); ring(cx(c), cy(r), CS * .45, 'rgba(255,214,110,' + k + ')', 2.4); }
-    handTrace(G.hp, G.hint - 360); } // Lot 50 : la main montre le geste, au lieu de seulement entourer les cases
+    handTrace(G.hp, G.hint - H0()); } // Lot 50 : la main montre le geste, au lieu de seulement entourer les cases
   function flame(x, y, t) { const f = 1 + .15 * Math.sin(t / 3 + x); czGlow(x, y, 12, '255,170,60', .5); ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.ellipse(x, y - 2 * f, 2.4, 4.5 * f, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff2b0'; ctx.beginPath(); ctx.ellipse(x, y - 1, 1.1, 2.2, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#3a2410'; ctx.fillRect(x - 1, y + 2, 2, 6); }
   function fortress() { const F = G.fort, x = FX + (F.shake ? Math.sin(F.shake * 2) * 3 : 0), y = FY;
     frame(13, 58, 180, 152, 16, { orn:24 });
@@ -13083,7 +13108,7 @@ const M3 = (() => {
       if (!it.all) txt(tr(INFO[it.a].n) + ' + ' + tr(INFO[it.b].n), 200, cy0 - 92, 13, '#e8d8ff', 'center', PRM.serif); else txt(tr('Les 5 serviteurs ensemble'), 200, cy0 - 150, 13, '#e8d8ff', 'center', PRM.serif); }
     ctx.restore(); }
   function draw() { if (MAP) { mapDraw(); return; } if (!G) return; bake(); ctx.setTransform(2, 0, 0, 2, 0, 0); if (G.shake) ctx.translate(Math.sin(G.t * 7) * G.shake * .3, Math.cos(G.t * 9) * G.shake * .25);
-    bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress2(); ruleDraw(1); foes(); army2(); holdClock(); ctx.save(); ctx.translate(200, HY); ctx.scale(.86, .86); ctx.translate(-200, -562); heroBar(); ctx.restore(); reserves2(); attackBtn2(); hud(); scoreHud(); effects(); impactDraw(); tutoDraw(); verseDraw(); cineDraw(); endScreen(); chooseDraw(); }
+    bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress2(); ruleDraw(1); foes(); army2(); holdClock(); ctx.save(); ctx.translate(200, HY); ctx.scale(.86, .86); ctx.translate(-200, -562); heroBar(); ctx.restore(); reserves2(); attackBtn2(); tipBtn(); hud(); scoreHud(); effects(); impactDraw(); tutoDraw(); verseDraw(); cineDraw(); endScreen(); chooseDraw(); }
   // ---------- nouvelle disposition (demande du 7 déc. 2026) ----------
   // ---------- forteresse « illustrée » (demande du 8 déc. 2026 : plus design) ----------
   const FTH = { '$':['#2c2244', '245,200,90', '#c9a23a'], '!':['#1a2448', '150,185,255', '#4a6ad0'], '♛':['#34194e', '225,165,255', '#8a3ac0'], '♨':['#3e1424', '255,120,70', '#c8402a'],
@@ -13357,6 +13382,7 @@ const M3 = (() => {
     if (G.held.length && !G.path.length && X > 118 && X < 342 && Y > 230 && Y < 266) { releaseHeld(); return; } // toucher le compteur = lancer les chemins tout de suite // même menu Pause que Super Jésus : Reprendre / Quitter le jeu
     const [bx, by] = unBot(X, Y);
     if (Math.hypot(X - 348, Y - 751) < 46) { if (G.held.length) releaseHeld(); attack(); return; }
+    if (!G.tuto && Math.hypot(X - TIPX, Y - TIPY) < 21) { tipUse(); return; } // Lot 51 : coup de pouce
     if (Math.hypot(X - 374, Y - 249) < 16) { G.msg = { t:'Relie 3 serviteurs pareils ou plus, puis ATTAQUER', t2:'6 de chaque sorte = une alliance · héros pleins = pouvoir', life:300 }; return; }
     if (Y > 646 && Y < 708) { const i = Math.round((X - 46) / 77); if (i >= 0 && i < 5 && Math.abs(X - HX(i)) < 34) { useHero(i); return; } }
     const q = cellAt(X, Y); if (!q || G.phase !== 'idle' || !movable(q[0], q[1]) || inHeld(q[0], q[1]) || G.held.length >= 3) return; G.hint = 0; if (G.msg && G.msg.life > 20) G.msg.life = 20; G.path = [q]; G.pk = G.cell[q[1]][q[0]].p.k; sfx('ok'); }
@@ -14925,6 +14951,14 @@ modeClick = function (fx, fy) { const X = fx * 800, Y = fy;
   const T = homeTiles(); for (let i = 0; i < T.length; i++) { const [x, y, w, h] = homeTile(i); if (X > x - 3 && X < x + w + 3 && Y > y - 3 && Y < y + h + 3) { homeTileAct(T[i][0]); return; } }
 };
 if (state === 'title') state = 'mode';
+{ const T51 = [['Mode simple', 'Simple mode', 'Modo sencillo'], ['Oui', 'On', 'Sí'], ['Non', 'Off', 'No'],
+  ['Mode simple : l\'ennemi attend, l\'attaque part seule', 'Simple mode: the enemy waits, attacks go by themselves', 'Modo sencillo: el enemigo espera, el ataque sale solo'],
+  ['la main montre le geste, et on ne perd jamais', 'the hand shows the move, and you never lose', 'la mano muestra el gesto y nunca se pierde'],
+  ['Mode normal : l\'ennemi attaque, à toi de jouer !', 'Normal mode: the enemy attacks, your turn to play!', 'Modo normal: el enemigo ataca, ¡te toca jugar!'],
+  ['Plus de coup de pouce pour cette forteresse', 'No more hints for this fortress', 'No quedan pistas para esta fortaleza'],
+  ['Cherche 3 serviteurs pareils côte à côte', 'Look for 3 matching servants side by side', 'Busca 3 siervos iguales uno al lado del otro'],
+  ['Le jeu s\'est mis en pause tout seul : il t\'a attendu.', 'The game paused by itself: it waited for you.', 'El juego se pausó solo: te esperó.']];
+  for (const [fr, en, es] of T51) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
 buildLevel(0); placePlayer(); loop();
 </script>
 </body>
