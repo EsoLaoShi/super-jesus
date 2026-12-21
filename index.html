@@ -13921,7 +13921,8 @@ function glk40() { const d = fires.length + balls.length * 6 + words.length * 5 
     ['🏆  Records', '🏆  High scores', '🏆  Récords'], ['Records de Fight of Heart', 'Fight of Heart high scores', 'Récords de Fight of Heart'], ['Score total', 'Total score', 'Puntuación total'],
     ['Retour', 'Back', 'Volver'], ['Pas encore de score', 'No score yet', 'Aún sin puntuación'],
     ['Le total additionne ton meilleur score de chaque forteresse. Bats-le, ou fais mieux que ta famille sur ce téléphone !', 'The total adds up your best score on each fortress. Beat it, or beat your family on this phone!', 'El total suma tu mejor puntuación de cada fortaleza. ¡Supérala, o gánale a tu familia en este teléfono!'],
-    ['Tu perds la moitié du chemin : retour au niveau', 'You lose half the way: back to level', 'Pierdes la mitad del camino: vuelves al nivel'] ];
+    ['Tu perds la moitié du chemin : retour au niveau', 'You lose half the way: back to level', 'Pierdes la mitad del camino: vuelves al nivel'],
+    ['Tu recules de 3 niveaux : retour au niveau', 'You go back 3 levels: back to level', 'Retrocedes 3 niveles: vuelves al nivel'] ];
   for (const [fr, en, es] of T43) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
 // 1) Fight of Heart : « Recommencer la partie » et « Records » dans le menu Pause
 { const st = document.createElement('style'); st.textContent = `
@@ -13957,7 +13958,7 @@ function glk40() { const d = fires.length + balls.length * 6 + words.length * 5 
   addEventListener('keydown', e => { if (ov.classList.contains('on') && (e.key === 'Escape' || e.key === 'Enter')) { e.preventDefault(); e.stopImmediatePropagation(); ov.classList.remove('on'); } }, true);
   rb.style.display = kb.style.display = 'none'; }
 // 2) Super Jésus : quand on perd toutes ses vies, on perd la moitié des niveaux (niveau 30 → 15, 20 → 10, 10 → 5), au lieu de recommencer le même niveau
-const dropLevel43 = lv => Math.max(0, Math.floor((lv + 1) / 2) - 1);
+const dropLevel43 = lv => Math.max(0, lv - 3); // 21/12/2026 : on recule de 3 niveaux seulement (avant : la moitié)
 { const r0 = retryLevel; retryLevel = function () {
     const fall = state === 'over' && !race && gameMode !== 'td';
     if (fall) level = dropLevel43(level);
@@ -13965,7 +13966,7 @@ const dropLevel43 = lv => Math.max(0, Math.floor((lv + 1) / 2) - 1);
     if (fall) saveProgress(); // « Continuer » repart du niveau où l'on est retombé
     return out; }; }
 { const b0 = banner; banner = function (t, s, s2) {
-    if (state === 'over' && !race && gameMode !== 'td' && t === 'PARTIE TERMINÉE') { const to = dropLevel43(level); if (to !== level) { s = tr('Tu perds la moitié du chemin : retour au niveau') + ' ' + (to + 1); s2 = LEVELS[to].name; } }
+    if (state === 'over' && !race && gameMode !== 'td' && t === 'PARTIE TERMINÉE') { const to = dropLevel43(level); if (to !== level) { s = tr('Tu recules de 3 niveaux : retour au niveau') + ' ' + (to + 1); s2 = LEVELS[to].name; } }
     return b0.call(this, t, s, s2); }; }
 // ================== Lot 44 (10 déc. 2026) : records par niveau dans Super Jésus + bouton 💬 Parole de vie sur téléphone ==================
 { const T44 = [
