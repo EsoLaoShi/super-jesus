@@ -5741,7 +5741,7 @@ function drawP2() {
 }
 // en vue de haut : le deuxième serviteur marche à côté du héros
 function tdP2Update() {
-  if (!twoP) { p2 = null; return; }
+  if (twoP !== 'duo') { p2 = null; return; }
   const H = td.h; if (!p2 || p2.td !== true) p2 = { td:true, x:H.x - 40, y:H.y + 10, vx:0, vy:0, face:1, dx:1, dy:0, punch:0, cd:0, ai:true, idle:0 };
   const human = keys.j || keys.l || keys.i || keys.k || keys.u || keys.J || keys.L || keys.I || keys.K || keys.U;
   if (human) p2.ai = false, p2.idle = 0; else if (++p2.idle > 600) p2.ai = true;
@@ -6225,7 +6225,7 @@ function modeStrips() { const L = ['diff', 'book', '2p', 'voice']; if (ngCount >
 function stripInfo(s) {
   if (s === 'diff') return ['◀  Difficulté : ' + DIFF_NAMES[diff] + '  ▶', ['#8fe08a', '#ffd84a', '#ff7a6a'][diff]];
   if (s === 'book') return ['📜 Livre des versets (' + versesGot.length + ' / ' + VERSES.length + ')', '#ffe0a0'];
-  if (s === '2p') return ['👥 Deux joueurs : ' + (twoP ? 'Oui' : 'Non'), twoP ? '#9ad8ff' : '#b0a8c8'];
+  if (s === '2p') return ['👥 ' + tr('Deux joueurs') + ' : ' + twoPName(), twoP ? '#9ad8ff' : '#b0a8c8'];
   if (s === 'voice') return ['🗣 Voix : ' + (voiceOn ? 'Oui' : 'Non'), voiceOn ? '#9ae8c0' : '#b0a8c8'];
   return ['★ Nouveau Jeu+ : ' + (ngOn ? 'Oui' : 'Non'), ngOn ? '#ffd23a' : '#b0a8c8'];
 }
@@ -15002,7 +15002,7 @@ function homeTiles() {
   let vo = tr('Non'); try { if (voiceOn) { const v = pickVoice(); vo = v ? shortName(v) : tr('Oui'); } } catch (e) {}
   let cn = ''; try { const a = carnetTotals(); cn = a[0] + '/' + a[1]; } catch (e) {}
   const L = [['select', '🗺', 'Niveaux', LEVELS.length + ''], ['book', '📜', 'Versets', versesGot.length + '/' + VERSES.length], ['carnet', '📓', 'Carnet', cn], ['rec', '🏆', 'Records', ''],
-    ['2p', '👥', '2 joueurs', tr(twoP ? 'Oui' : 'Non')], ['diff', '🎚', 'Difficulté', tr(DIFF_NAMES[diff])], ['voice', '🗣', 'Voix', vo]];
+    ['2p', '👥', '2 joueurs', twoPName()], ['diff', '🎚', 'Difficulté', tr(DIFF_NAMES[diff])], ['voice', '🗣', 'Voix', vo]];
   if (ngCount > 0) L.push(['ng', '★', 'Nouveau Jeu+', tr(ngOn ? 'Oui' : 'Non')]); return L; }
 const homeTile = i => { const r = Math.floor(i / 4), c = i % 4, tw = (HB.w - 24) / 4; return [HB.x + c * (tw + 8), HTY[r], tw, HTH]; };
 function homeBack(t) { // le vrai décor du niveau en cours, qui défile lentement (sans l'interface ni le héros)
@@ -15116,6 +15116,105 @@ if (state === 'title') state = 'mode';
   ['Papa Daniel crie quand il est fatigué', 'Daddy Daniel shouts when he is tired', 'Papá Daniel grita cuando está cansado'], ['criait quand il était fatigué', 'shouted when he was tired', 'gritaba cuando estaba cansado'], ['Merci ! Je parle doucement à ma famille.', 'Thank you! I speak gently to my family.', '¡Gracias! Hablo con dulzura a mi familia.'],
   ['Papa Daniel croit que Dieu ne l\'écoute pas', 'Daddy Daniel thinks God doesn\'t listen to him', 'Papá Daniel cree que Dios no lo escucha'], ['croyait que Dieu ne l\'écoutait pas', 'thought God didn\'t listen to him', 'creía que Dios no lo escuchaba'], ['Merci ! Je prie, et je sais que Dieu m\'entend.', 'Thank you! I pray, and I know God hears me.', '¡Gracias! Oro y sé que Dios me escucha.']];
   for (const [fr, en, es] of T52) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
+// ================== Lot 53 (21 déc. 2026) : jouer à deux — la colombe (2), côte à côte sur l'iPad (1), manettes (3) ==================
+// twoP : false = seul · 'dove' = un 2e joueur guide la colombe du doigt · 'duo' = deux serviteurs, chacun ses commandes
+if (twoP === true) twoP = 'duo'; if (twoP !== 'dove' && twoP !== 'duo') twoP = false;
+setTwoP = function () { twoP = twoP === false ? 'dove' : twoP === 'dove' ? 'duo' : false; saveJ('sj-2p', twoP); sfx('blip'); syncDuo(); try { if (p) p2Reset(); } catch (e) {} };
+p2Reset = function () { p2 = twoP === 'duo' && p ? { x:p.x - 40, y:p.y, w:30, h:56, vx:0, vy:0, face:1, air:true, punch:0, cd:0, ai:true, idle:0 } : null; doveReset(); };
+function syncDuo() { document.body.classList.toggle('dovemode', twoP === 'dove'); document.body.classList.toggle('duomode', twoP === 'duo'); }
+// ---------- 2 : la colombe ----------
+let DV = null, dvPtr = null;
+function doveReset() { DV = twoP === 'dove' && p ? { x:p.x + 40, y:p.y - 80, tx:null, ty:null, idle:999, cd:0, zap:0, t:0, face:1 } : null; }
+function doveTarget(e) { const r = cv.getBoundingClientRect(); DV.tx = (e.clientX - r.left) / r.width * 800 + cam; DV.ty = (e.clientY - r.top) / r.height * 400 - camV; DV.idle = 0; }
+cv.addEventListener('pointerdown', e => { if (state === 'play' && DV && !PAUSED) { dvPtr = e.pointerId; doveTarget(e); } });
+cv.addEventListener('pointermove', e => { if (state === 'play' && DV && !PAUSED && (e.pointerId === dvPtr || e.pointerType === 'mouse')) doveTarget(e); });
+for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { if (e.pointerId === dvPtr) dvPtr = null; });
+function updateDove() { if (!DV || !p) return; DV.t++; DV.idle++; let tx, ty;
+  if (DV.tx != null && (DV.idle < 300 || dvPtr != null)) { tx = DV.tx; ty = DV.ty; } else { DV.tx = null; tx = p.x + p.w / 2 - p.face * 54; ty = p.y - 64 + Math.sin(DV.t / 20) * 8; } // sans personne, elle suit Jésus
+  tx = Math.max(cam + 16, Math.min(cam + 784, tx)); ty = Math.max(14 - camV, Math.min(440 - camV, ty));
+  const dx = tx - DV.x, dy = ty - DV.y; DV.x += dx * .13; DV.y += dy * .13; if (Math.abs(dx) > 2) DV.face = dx > 0 ? 1 : -1;
+  if (DV.x < cam - 60 || DV.x > cam + 860) { DV.x = tx; DV.y = ty; }
+  for (const k of coins) if (!k.got && Math.abs(k.x - DV.x) < 26 && Math.abs(k.y - DV.y) < 26) pickGem(k, hero()); // elle ramasse les gemmes
+  for (const h of hearts) if (!h.got && Math.abs(h.x - DV.x) < 24 && Math.abs(h.y - DV.y) < 24) { h.got = true; lives = Math.min(9, lives + 1); sfx('heart'); say(h.x, h.y - 10, '+1 vie', '#ff8aa0'); }
+  if (DV.zap) DV.zap--; if (DV.cd > 0) DV.cd--; // sa lumière gêne les ennemis juste en dessous d'elle
+  else for (const f of foes) if (!f.dead && !f.lion && DV.x > f.x - 18 && DV.x < f.x + f.w + 18 && DV.y > f.y - 110 && DV.y < f.y + f.h) { damageFoe(f, 1); DV.cd = 45; DV.zap = 16; break; } }
+function drawDove() { if (!DV) return; const x = DV.x - cam, y = DV.y, fl = Math.sin(DV.t / 3), TW = Math.PI * 2; ctx.save();
+  const g = ctx.createRadialGradient(x, y, 2, x, y, 42); g.addColorStop(0, 'rgba(255,250,210,.55)'); g.addColorStop(1, 'rgba(255,250,210,0)'); ctx.fillStyle = g; ctx.fillRect(x - 42, y - 42, 84, 84);
+  if (DV.zap) { ctx.globalAlpha = DV.zap / 16; const q = ctx.createLinearGradient(0, y, 0, y + 120); q.addColorStop(0, 'rgba(255,246,190,.75)'); q.addColorStop(1, 'rgba(255,246,190,0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.moveTo(x - 6, y + 6); ctx.lineTo(x + 6, y + 6); ctx.lineTo(x + 32, y + 120); ctx.lineTo(x - 32, y + 120); ctx.fill(); ctx.globalAlpha = 1; }
+  if (DV.tx != null && dvPtr != null) { const a = .35 + .25 * Math.sin(DV.t / 5); ctx.strokeStyle = 'rgba(255,255,255,' + a + ')'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(DV.tx - cam, DV.ty, 12, 0, TW); ctx.stroke(); }
+  ctx.translate(x, y); ctx.scale(DV.face * 1.3, 1.3); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#7a6f96'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-23, -6); ctx.lineTo(-23, 6); ctx.closePath(); ctx.fill(); ctx.stroke(); // queue
+  ctx.beginPath(); ctx.ellipse(0, 0, 13, 7, 0, 0, TW); ctx.fill(); ctx.stroke(); // corps
+  ctx.beginPath(); ctx.arc(12, -4, 5.5, 0, TW); ctx.fill(); ctx.stroke(); // tête
+  ctx.fillStyle = '#f0a030'; ctx.beginPath(); ctx.moveTo(17, -5.5); ctx.lineTo(22.5, -3.5); ctx.lineTo(17, -2); ctx.fill(); ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.arc(13.6, -5.2, 1.15, 0, TW); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-5, -2); ctx.quadraticCurveTo(0, -4 - 20 * fl, 9, -4 - 15 * fl); ctx.quadraticCurveTo(6, -1, 4, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); // aile qui bat
+  ctx.restore(); label('J2', x, y - 24, 11, '#9ad8ff'); }
+// ---------- 1 : côte à côte — le J2 humain ne sort jamais de l'écran ----------
+{ const u0 = updateP2; updateP2 = function () { u0(); if (p2 && !p2.td && !p2.ai && (p2.x < cam - 30 || p2.x > cam + 830)) { p2.x = p.x - p.face * 40; p2.y = p.y - 30; p2.vx = p2.vy = 0; spawnFire(p2.x + 15, p2.y + 50, 14, true); } updateDove(); }; }
+{ const d0 = drawP2; drawP2 = function () { d0(); drawDove(); }; }
+// le joystick du J1 peut ne plus commencer en haut à gauche (mode colombe) : le doigt est mesuré depuis le coin de sa zone
+{ const js0 = joyShow; joyShow = function (x, y, dx, dy, on) { if (J) { const r = joyZone.getBoundingClientRect(); x -= r.left; y -= r.top; } js0(x, y, dx, dy, on); }; }
+// le 2e joystick (moitié droite) et le bouton ✋ du J2, seulement en mode « Côte à côte » sur écran tactile
+const joy2Z = document.createElement('div'), joy2B = document.createElement('div'), joy2K = document.createElement('div'), p2Btn = document.createElement('button');
+joy2Z.id = 'joyzone2'; joy2B.id = 'joybase2'; joy2K.id = 'joyknob2'; joy2B.appendChild(joy2K); joy2Z.appendChild(joy2B); document.body.appendChild(joy2Z);
+p2Btn.id = 'p2btn'; p2Btn.textContent = '✋'; document.body.appendChild(p2Btn);
+let J2 = null;
+function joy2Show(x, y, dx, dy, on) { joy2B.style.left = x + 'px'; joy2B.style.top = y + 'px'; joy2K.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; joy2B.classList.toggle('on', !!on); }
+function joy2Idle() { const w = innerWidth / 2, h = innerHeight; joy2Show(Math.max(80, w * .3), h - Math.min(120, h * .3), 0, 0, false); } // la zone peut être cachée : on mesure la fenêtre
+function joy2Apply() { const dx = J2 ? J2.dx : 0, dy = J2 ? J2.dy : 0; keys.j = dx < -16; keys.l = dx > 16; keys.i = dy < -36; }
+joy2Z.addEventListener('pointerdown', e => { if (J2) return; e.preventDefault(); ensureAudio(); try { joy2Z.setPointerCapture(e.pointerId); } catch (_) {} const r = joy2Z.getBoundingClientRect();
+  J2 = { id:e.pointerId, x0:e.clientX - r.left, y0:e.clientY - r.top, dx:0, dy:0 }; joy2Show(J2.x0, J2.y0, 0, 0, true); joy2Apply(); });
+joy2Z.addEventListener('pointermove', e => { if (!J2 || e.pointerId !== J2.id) return; const r = joy2Z.getBoundingClientRect(); let dx = e.clientX - r.left - J2.x0, dy = e.clientY - r.top - J2.y0; const l = Math.hypot(dx, dy);
+  if (l > JR) { const ex = l - JR; J2.x0 += dx / l * ex; J2.y0 += dy / l * ex; dx = e.clientX - r.left - J2.x0; dy = e.clientY - r.top - J2.y0; }
+  J2.dx = dx; J2.dy = dy; joy2Show(J2.x0, J2.y0, dx, dy, true); joy2Apply(); });
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) joy2Z.addEventListener(t, e => { if (J2 && e.pointerId === J2.id) { J2 = null; joy2Apply(); joy2Idle(); } });
+p2Btn.addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); keys.u = true; p2Btn.classList.add('on'); });
+for (const t of ['pointerup', 'pointerleave', 'pointercancel']) p2Btn.addEventListener(t, () => { keys.u = false; p2Btn.classList.remove('on'); });
+addEventListener('resize', joy2Idle); setTimeout(joy2Idle, 60);
+{ const st = document.createElement('style'); st.textContent = `
+  #joyzone2, #p2btn { display:none; }
+  @media (pointer:coarse) {
+    /* la colombe : le J1 garde un joystick en bas à gauche et ses boutons ; tout le reste de l'écran est au doigt du J2 */
+    body.dovemode #joyzone { top:44%; height:56%; width:40vw; }
+    body.dovemode #actzone, body.duomode #actzone { display:none !important; }
+    body.dovemode.playing:not(.tdmode) .pad .acts [data-k="b"], body.dovemode.playing:not(.tdmode) .pad .acts [data-k="c"], body.dovemode.playing:not(.tdmode) .pad .acts [data-k="x"] { display:block !important; }
+    body.duomode.playing #joyzone2 { display:block; position:fixed; left:50vw; top:0; width:50vw; height:100%; z-index:1; touch-action:none; }
+    #joybase2 { position:absolute; width:124px; height:124px; margin:-62px 0 0 -62px; border-radius:50%; border:2.5px solid rgba(154,216,255,.75); background:rgba(16,8,32,.24); opacity:.5; pointer-events:none; }
+    #joybase2.on { opacity:.9; }
+    #joyknob2 { position:absolute; left:50%; top:50%; width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%; background:rgba(154,216,255,.6); box-shadow:0 2px 8px rgba(0,0,0,.3); }
+    body.duomode.playing #p2btn { display:block; position:fixed; z-index:3; right:max(18px, env(safe-area-inset-right)); bottom:max(14px, env(safe-area-inset-bottom)); width:84px; height:84px; border-radius:50%; font-size:34px; padding:0;
+      background:rgba(16,8,32,.26); border:2.5px solid rgba(154,216,255,.8); color:#fff; box-shadow:0 2px 10px rgba(0,0,0,.25); -webkit-user-select:none; user-select:none; touch-action:none; }
+    #p2btn.on { background:rgba(154,216,255,.55); }
+    /* les boutons du J1 passent au centre-gauche : la moitié droite est au J2 */
+    body.duomode #actzone { display:none !important; } /* les gestes du pouce droit cèdent la place au J2 : le J1 retrouve ses boutons */
+    body.duomode.playing:not(.tdmode) .pad .acts [data-k="b"], body.duomode.playing:not(.tdmode) .pad .acts [data-k="c"], body.duomode.playing:not(.tdmode) .pad .acts [data-k="x"] { display:block !important; }
+    body.duomode .pad .acts [data-k="x"] { right:auto; left:calc(50% - 100px); bottom:calc(max(14px, env(safe-area-inset-bottom)) + 46px); }
+    body.duomode .pad .acts [data-k="b"] { right:auto; left:calc(50% - 86px); bottom:calc(max(14px, env(safe-area-inset-bottom)) + 142px); }
+    body.duomode .pad .acts [data-k="c"] { right:auto; left:calc(50% - 170px); bottom:calc(max(14px, env(safe-area-inset-bottom)) + 106px); }
+    body.duomode .pad .acts [data-k="v"] { right:auto; left:calc(50% - 160px); bottom:calc(max(14px, env(safe-area-inset-bottom)) + 186px); }
+  }`; document.head.appendChild(st); }
+syncDuo();
+// ---------- 3 : les manettes (PlayStation, Xbox, MFi…) : la 1re = J1 (comme le clavier), la 2e = J2 ----------
+const GP = [{}, {}]; let gpSeen = 0;
+function gpKey(type, key) { try { dispatchEvent(new KeyboardEvent(type, { key, bubbles:true })); } catch (e) { keys[key] = type === 'keydown'; } }
+function gpPoll() { let L = []; try { L = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) {} let n = 0;
+  for (let i = 0; i < L.length && n < 2; i++) { const g = L[i]; if (!g || !g.connected) continue; const P = GP[n], me = n++; const B = j => !!(g.buttons[j] && g.buttons[j].pressed), ax = g.axes[0] || 0, ay = g.axes[1] || 0;
+    const S = { l:B(14) || ax < -.45, r:B(15) || ax > .45, u:B(12) || ay < -.6, d:B(13) || ay > .6, a:B(0), b:B(1), x:B(2), y:B(3), sh:B(4) || B(5) || B(6) || B(7), st:B(9) || B(8) };
+    if (me === 0) { const play = state === 'play' || state === 'tdplay';
+      for (const k in S) { if (S[k] === !!P[k]) continue; P[k] = S[k];
+        if (S[k]) { const key = k === 'st' ? 'Escape' : k === 'l' ? 'ArrowLeft' : k === 'r' ? 'ArrowRight' : k === 'u' ? 'ArrowUp' : k === 'd' ? 'ArrowDown'
+            : k === 'a' ? (play && !PAUSED ? 'ArrowUp' : 'Enter') : k === 'b' ? (play && !PAUSED ? 'b' : 'Escape') : k === 'x' ? 'x' : k === 'y' ? 'c' : 'v';
+          P['k_' + k] = key; ensureAudio(); gpKey('keydown', key); }
+        else if (P['k_' + k]) { gpKey('keyup', P['k_' + k]); keys[P['k_' + k]] = false; P['k_' + k] = null; } } }
+    else { if (twoP !== 'duo' && !GP.auto) { GP.auto = true; twoP = 'dove'; setTwoP(); } // une 2e manette branchée : on passe en « Côte à côte »
+      keys.j = S.l; keys.l = S.r; keys.i = S.u || S.a; keys.u = S.x || S.b || S.y || S.sh; } }
+  if (n < 2 && GP[1].was) { keys.j = keys.l = keys.i = keys.u = false; } GP[1].was = n >= 2; gpSeen = n;
+  requestAnimationFrame(gpPoll); }
+requestAnimationFrame(gpPoll);
+const twoPName = () => tr(twoP === 'dove' ? 'Colombe' : twoP === 'duo' ? 'Côte à côte' : 'Non');
+{ const T53 = [['Colombe', 'Dove', 'Paloma'], ['Côte à côte', 'Side by side', 'Lado a lado'], ['Deux joueurs', 'Two players', 'Dos jugadores']];
+  for (const [fr, en, es] of T53) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
+
 buildLevel(0); placePlayer(); loop();
 </script>
 </body>
