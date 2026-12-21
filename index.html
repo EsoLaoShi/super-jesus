@@ -12524,9 +12524,9 @@ const M3 = (() => {
   // ---------- la partie ----------
   function newPiece(k) { return { k:k || KINDS[rnd(KINDS.length)], oy:0, sc:1 }; }
   function pickFoe() { let t = rnd(100); for (const f of FOES) { if (t < f.w) return f; t -= f.w; } return FOES[0]; }
-  function start(lv, ask) { MAP = null; const fromMenu = lv == null || ask === true; if (lv == null) { try { lv = loadJ('sj-m3', {}).lv || 0; } catch (e) { lv = 0; } } lv = Math.max(0, Math.min(LV.length - 1, lv)); const L = LV[lv];
+  function start(lv, ask, ch) { ch = ch | 0; MAP = null; const fromMenu = lv == null || ask === true; if (lv == null) { try { lv = loadJ('sj-m3', {}).lv || 0; } catch (e) { lv = 0; } } lv = Math.max(0, Math.min(LV.length - 1, lv)); const L = ch ? chapLevel(lv, ch) : LV[lv];
     MASK = Array.from({ length:L.H }, () => '#'.repeat(L.W)); /* plateau carré (demande du 7 déc. 2026) */ ROWS = MASK.length; COLS = MASK[0].length; CS = Math.min(384 / COLS, BH / ROWS); X0 = 200 - COLS * CS / 2; Y0 = BT + (BH - ROWS * CS) / 2;
-    G = { lv, L, t:0, fort:{ hp:L.hp, max:L.hp, hit:0, shake:0 }, res:{}, sold:L.sold, solMax:L.sold, shield:0, foeT:L.every + 240, next:FOES[0], hurt:0,
+    G = { lv, ch, L, t:0, fort:{ hp:L.hp, max:L.hp, hit:0, shake:0 }, res:{}, sold:L.sold, solMax:L.sold, shield:0, foeT:L.every + 240, next:FOES[0], hurt:0,
       path:[], pk:null, held:[], holdT:0, phase:'idle', pt:0, clear:[], fx:[], pops:[], shots:[], freed:0, end:null, hint:0, msg:null, chains:0, attacks:0, hc:{ pierre:0, jacques:0, jean:0, paul:0, jesus:0 } };
     for (const k of KINDS) G.res[k] = 0;
     G.cell = []; for (let r = 0; r < ROWS; r++) { G.cell.push([]); for (let c = 0; c < COLS; c++) G.cell[r].push(inMask(c, r) ? { p:null, fog:0, ob:null, ch:0 } : null); }
@@ -12538,11 +12538,11 @@ const M3 = (() => {
     G.choose = fromMenu ? { t:0 } : null; // le choix du temps, quand on arrive du menu (demande du 8 déc. 2026)
     G.msg = { t:'Relie du doigt 3 serviteurs pareils ou plus', t2:'6 = David · 9 = Élie · 12 = Moïse', life:330 };
     // Lot 50 : la personne à libérer, la main qui montre (niveau 1), les fissures et les pierres qui tombent
-    G.who = PEOPLE[lv] || PEOPLE[0]; G.tips = 3; G.autoA = 0; G.debris = []; G.cracks = crackSet(lv); G.crk = 0;
+    G.who = ch ? chapWho(lv, ch) : PEOPLE[lv] || PEOPLE[0]; G.tips = 3; G.autoA = 0; G.debris = []; G.cracks = crackSet(lv); G.crk = 0;
     let tutoDone = false; try { tutoDone = localStorage.getItem('sj-m3-tuto') === '1'; } catch (e) {}
-    if (lv === 0 && !tutoDone) { G.tuto = { s:0, t:0 }; G.msg = null; }
+    if (lv === 0 && !ch && !tutoDone) { G.tuto = { s:0, t:0 }; G.msg = null; }
     else G.msg = { t:G.who.intro, t2:'Renverse la forteresse pour libérer son cœur', life:300 };
-    ruleSetup(L);
+    ruleSetup(L); G.lqn = 0; G.fr = fruitsSel(); if (!G.choose) fruitsApply(); // Lot 52
     for (const k in SPR) delete SPR[k]; clearInputs(); sfx('ok'); go('cmatch'); }
   function kindAt(c, r) { const C = inMask(c, r) && G.cell[r][c]; return C && C.p && !C.ob && !C.fog && !C.fire && !C.boss && !C.p.cap ? C.p.k : null; }
   const movable = (c, r) => { const C = inMask(c, r) && G.cell[r][c]; return C && C.p && !C.ob && !C.fog && !C.ch && !C.fire && !C.boss && !C.p.cap; };
@@ -12643,7 +12643,7 @@ const M3 = (() => {
     if (!adj(L, q) || !movable(q[0], q[1]) || inHeld(q[0], q[1]) || G.cell[q[1]][q[0]].p.k !== G.pk || P.some(p => p[0] === q[0] && p[1] === q[1])) return;
     P.push(q); sfx('blip'); }
   function charge(g) { const tot = KINDS.reduce((a, k) => a + (g[k] || 0), 0);
-    for (const H of HER) { const was = G.hc[H.k]; G.hc[H.k] = Math.min(H.need, was + (H.from === '*' ? tot : (g[H.from] || 0) + (g.A || 0) / 2));
+    for (const H of HER) { const was = G.hc[H.k]; G.hc[H.k] = Math.min(H.need, was + (H.from === '*' ? tot : (g[H.from] || 0) + (g.A || 0) / 2) * (fr('fidelite') ? 1.25 : 1));
       if (was < H.need && G.hc[H.k] >= H.need) { pop(H.ic + ' ' + tr(H.n) + ' ' + tr('est prêt !'), HX(HER.indexOf(H)), 646, '#ffe08a'); sfx('ok'); } } }
   function clearCells(list) { G.clear = []; for (const [c, r] of list) { const C = G.cell[r][c]; if (!C || !C.p || C.ob || C.p.cap || C.boss) continue; C.ch = 0; C.fire = 0; G.clear.push({ c, r, k:C.p.k }); C.p = null; } G.phase = 'clear'; G.pt = 0; }
   function useHero(i) { const H = HER[i]; if (!H || G.end || G.choose) return;
@@ -12667,8 +12667,8 @@ const M3 = (() => {
     txt(tr('Après ton 1er chemin, combien de temps'), 200, 322, 12, '#f3e6c4', 'center', SAN, false); txt(tr('pour tracer le 2e et le 3e ?'), 200, 340, 12, '#f3e6c4', 'center', SAN, false);
     TCHOIX.forEach(([v, l, d], i) => { const [x, y, w, h] = CB(i), on = v === TEMPS; rrPath(ctx, x, y, w, h, 14); ctx.fillStyle = on ? 'rgba(245,196,90,.92)' : 'rgba(255,255,255,.08)'; ctx.fill(); ctx.strokeStyle = on ? '#fff0b8' : 'rgba(255,255,255,.3)'; ctx.lineWidth = 2; ctx.stroke();
       txt(tr(l), x + w / 2, y + 32, v < 0 ? 17 : 22, on ? '#2a1a3e' : '#fff', 'center', PRM.serif); txt(tr(d), x + w / 2, y + 54, 11, on ? '#3a2a10' : '#cfc6e8', 'center', SAN, false); });
-    txt(tr('Touche ton choix'), 200, 560, 12, 'rgba(255,255,255,.7)', 'center', SAN, false); txt(tr('Pendant la partie, touche « Lancer ▶ » pour partir tout de suite'), 200, 590, 9.5, '#c9bfa8', 'center', SAN, false); ctx.restore(); }
-  function chooseDown(X, Y) { if (G.choose.t < 10) return; TCHOIX.forEach(([v], i) => { const [x, y, w, h] = CB(i); if (X > x && X < x + w && Y > y && Y < y + h) { TEMPS = v; try { localStorage.setItem('sj-m3-temps', String(v)); } catch (e) {} G.choose = null; sfx('ok'); } }); }
+    txt(tr('Touche ton choix'), 200, 560, 12, 'rgba(255,255,255,.7)', 'center', SAN, false); txt(tr('Pendant la partie, touche « Lancer ▶ » pour partir tout de suite'), 200, 590, 9.5, '#c9bfa8', 'center', SAN, false); fruitsPanel(a); ctx.restore(); }
+  function chooseDown(X, Y) { if (G.choose.t < 10) return; if (fruitsDown(X, Y)) return; TCHOIX.forEach(([v], i) => { const [x, y, w, h] = CB(i); if (X > x && X < x + w && Y > y && Y < y + h) { TEMPS = v; try { localStorage.setItem('sj-m3-temps', String(v)); } catch (e) {} G.choose = null; fruitsApply(); sfx('ok'); } }); }
   const inHeld = (c, r) => G.held.some(h => h.p.some(q => q[0] === c && q[1] === r));
   function pathEnd() { const P = G.path; G.path = []; if (P.length < 3 || G.phase !== 'idle' || G.end) return;
     G.held.push({ p:P, k:G.pk }); if (G.held.length === 1) G.holdT = TEMPS > 0 ? TEMPS : Infinity; sfx('ok');
@@ -12734,12 +12734,12 @@ const M3 = (() => {
       else if (x.n === 'Mission') { let n = 5; for (let r = 0; r < ROWS && n > 0; r++) for (let c = 0; c < COLS && n > 0; c++) if (G.cell[r][c].fog) { reveal(c, r); n--; } if (n) { G.sold += n; G.solMax += n; } }
       else if (x.n === 'Trompettes') { for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (G.cell[r][c].ob) { if (G.cell[r][c].ob.k === 'idole') continue; G.cell[r][c].ob.hp = 1; hitOb(c, r, 1); } } }
     if (AL.all) { dmg *= 1.5; pop('🔥 ' + tr('Pentecôte !'), 200, py, '#ffb070'); for (let i = 0; i < 6; i++) G.fx.push({ k:'boom', x:40 + i * 64, y:410, t:-i * 3 }); }
-    G.quiet = false; dmg *= boost; G.shots.push({ x:200, y:AY, tx:FX, ty:FY - 6, t:-.85, col:'#f5c45a', n:Math.max(1, Math.round(dmg)), big:true, uni:unity > 1 || AL.L.length > 0 }); G.fx.push({ k:'charge', t:0, n:Math.min(14, G.sold) }); G.path = [];
+    G.quiet = false; dmg *= boost; if (fr('amour')) dmg *= 1.1; G.shots.push({ x:200, y:AY, tx:FX, ty:FY - 6, t:-.85, col:'#f5c45a', n:Math.max(1, Math.round(dmg)), big:true, uni:unity > 1 || AL.L.length > 0 }); G.fx.push({ k:'charge', t:0, n:Math.min(14, G.sold) }); G.path = [];
     const top = KINDS.reduce((a, k) => R[k] > R[a] ? k : a, 'P');
     pop(tr(INFO[top].att) + (unity > 1 ? ' — ' + tr('unie') + ' !' : ' !'), 200, 420, '#fff3c4');
     for (const k of KINDS) R[k] = 0; G.attacks++; if (G.phase === 'idle') { fall(); G.phase = 'fall'; G.pt = 0; } sfx('bless'); G.fx.push({ k:'flash', t:0 }); }
   // ---------- l'ennemi attaque en temps réel ----------
-  function foeAct() { const f = G.next, lv = G.lv;
+  function foeAct() { const f = G.next, lv = G.lv + (G.ch || 0);
     G.shots.push({ x:FX, y:FY - 10, tx:200, ty:f.k === 'fleches' ? AY : f.k === 'accusation' ? RY : 410, t:0, col:'#b070e0', foe:true });
     pop(f.ic + ' ' + tr(f.n) + ' !', 200, 252, '#ffb0c8'); sfx('hurt');
     if (f.k === 'fleches') { if (G.shield > 0) { G.shield--; pop(tr('Bouclier de louange !'), 290, 252, '#e0d0ff'); } else { const n = 2 + lv + Math.floor(G.t / 2400); G.sold = Math.max(0, G.sold - n); G.hurt = 30; pop('−' + n + ' ' + tr('soldats'), 290, 252, '#ff8a8a'); for (let i = 0; i < 5; i++) G.fx.push({ k:'arrow', x:200 + (i - 2) * 40, y:AY, t:-i * 3 }); } }
@@ -12748,11 +12748,12 @@ const M3 = (() => {
         if (f.k === 'mensonge') { C.p = null; C.ob = { k:'pensee', hp:1, lie:LIES[rnd(LIES.length)], born:30 }; } else C.ch = 1; } }
     else if (f.k === 'accusation') { const k = KINDS.reduce((a, k) => G.res[k] > G.res[a] ? k : a, 'P'), n = Math.ceil(G.res[k] / 2); G.res[k] -= n; if (n) pop('−' + n + ' ' + tr(INFO[k].n), RX(KINDS.indexOf(k)), RY - 26, '#ff9ab0'); }
     else if (f.k === 'rempart') { const n = 20 + lv * 8; G.fort.hp = Math.min(G.fort.max, G.fort.hp + n); pop('+' + n, FX, 96, '#d8b0ff'); }
-    G.foeAnim = 26; G.next = pickFoe(); G.foeT = G.L.every - Math.min(150, Math.floor(G.t / 30)); checkEnd(); }
+    G.foeAnim = 26; G.next = pickFoe(); G.foeT = G.L.every - Math.min(150, Math.floor(G.t / 30)) + (fr('patience') ? 60 : 0); checkEnd(); }
   // ---------- mise à jour ----------
   function update() { if (MAP) { MAP.t++; return; } if (!G) return; G.t++; tutoTick(); simpleTick(); debrisTick(); if (G.t === 20 || G.t === 90) for (const k in SPR) delete SPR[k]; /* les images finissent parfois de se charger après le 1er dessin */
     if (G.choose) { G.choose.t++; return; } // le jeu attend le choix du temps
     if (G.cine) { const C = G.cine; C.t++; if (C.t === 30) sfx(C.L[C.i].all ? 'flame' : 'win'); if (C.t >= CINE_T) { C.i++; C.t = 0; if (C.i >= C.L.length) G.cine = null; } return; } // le jeu s'arrête pendant la scène d'alliance
+    if (G.lq) { lieTick(); return; } lieMaybe(); if (G.lq) return; // Lot 52 : réponds au mensonge
     if (G.phase === 'clear') { G.pt += .09; if (G.pt >= 1) { G.clear = []; fall(); G.phase = 'fall'; G.pt = 0; } }
     else if (G.phase === 'fall') { let busy = false; const sp = Math.max(6, CS / 4); for (const row of G.cell) for (const C of row) if (C && C.p) { if (C.p.oy) { C.p.oy = C.p.oy < 0 ? Math.min(0, C.p.oy + sp) : Math.max(0, C.p.oy - sp); busy = true; } if (C.p.sc !== 1) { C.p.sc += (1 - C.p.sc) * .25; if (Math.abs(C.p.sc - 1) < .02) C.p.sc = 1; else busy = true; } }
       if (!busy) { G.phase = 'idle'; if (!(G.rule === 'captifs' && freeCaps()) && !anyMove()) shuffle(); } }
@@ -12768,7 +12769,7 @@ const M3 = (() => {
     let i = 0; for (const row of G.cell) for (const C of row) if (C && C.p && !C.fog && !C.ob && !C.ch) C.p = ps[i++]; pop('Mélange !', 200, 410, '#fff'); }
   function checkEnd() { if (G.end) return;
     if (G.fort.hp <= 0) { scoreTick(); G.end = { k:'win', t:0 }; scoreWin(); sfx('bless'); G.stars = G.sold >= G.L.sold ? 3 : G.sold >= G.L.sold / 2 ? 2 : 1;
-      try { const b = loadJ('sj-m3', {}); b.lv = Math.min(LV.length - 1, Math.max(b.lv || 0, G.lv + 1)); b.st = b.st || {}; b.st[G.lv] = Math.max(b.st[G.lv] || 0, G.stars); saveJ('sj-m3', b); } catch (e) {} }
+      try { const b = loadJ('sj-m3', {}); if (!G.ch) b.lv = Math.min(LV.length - 1, Math.max(b.lv || 0, G.lv + 1)); b.st = b.st || {}; const q = RK(); b.st[q] = Math.max(b.st[q] || 0, G.stars); saveJ('sj-m3', b); } catch (e) {} }
     else if (G.sold <= 0 && !SIMPLE) { scoreTick(); G.end = { k:'lose', t:0 }; sfx('hurt'); } }
   // ================== Lot 50 (20 déc. 2026) : personnes à libérer, main qui montre, forteresse qui se fissure, carte des forteresses ==================
   // Chaque forteresse appartient à une personne (idée 7) ; à la fin elle remercie avec un verset. Versets : [fr, en, es].
@@ -12782,6 +12783,112 @@ const M3 = (() => {
     { e:'👵🏼', s:'Mamie Rose', f:'Rancune', n:'Mamie Rose, 70 ans', intro:'Mamie Rose n\'arrive pas à pardonner', past:'n\'arrivait pas à pardonner', merci:'Merci ! J\'ai pardonné, et mon cœur est léger.', v:['Pardonnez-vous, comme Dieu vous a pardonné en Christ.', 'Forgive one another, as God in Christ forgave you.', 'Perdonaos, como Dios os perdonó en Cristo.'], r:['Éphésiens 4.32', 'Ephesians 4:32', 'Efesios 4:32'] },
     { e:'👨🏿', s:'Papa Daniel', f:'Accusateur', n:'Papa Daniel, 40 ans', intro:'Papa Daniel croit qu\'il ne vaut rien', past:'croyait qu\'il ne valait rien', merci:'Merci ! Je sais maintenant que Jésus m\'a rendu libre.', v:['Si le Fils vous affranchit, vous serez réellement libres.', 'If the Son sets you free, you will be free indeed.', 'Si el Hijo os libertare, seréis verdaderamente libres.'], r:['Jean 8.36', 'John 8:36', 'Juan 8:36'] },
   ];
+  // ================== Lot 52 (21 déc. 2026) : réponds au mensonge (17), fruits de l'Esprit (22), histoires en chapitres (27) ==================
+  // ---------- 27 : chaque personne revient avec un nouveau problème (chapitres 2 et 3) ----------
+  // [sym, règle, nom de la forteresse, mot court, intro, passé, merci, verset [fr,en,es], référence [fr,en,es]]
+  const CHAP = [
+    [ ['$', 'idoles', 'Forteresse de la Jalousie', 'Jalousie', 'Marc est jaloux du vélo de son ami', 'était jaloux du vélo de son ami', 'Merci ! Maintenant, je suis content pour mon ami.', ['L\'amour n\'est point envieux.', 'Love does not envy.', 'El amor no tiene envidia.'], ['1 Corinthiens 13.4', '1 Corinthians 13:4', '1 Corintios 13:4']],
+      ['!', 'captifs', 'Forteresse de l\'Inquiétude', 'Inquiétude', 'Marc a peur de manquer de tout', 'avait peur de manquer de tout', 'Merci ! Je fais confiance à Dieu pour demain.', ['Mon Dieu pourvoira à tous vos besoins.', 'My God will supply all your needs.', 'Mi Dios suplirá todo lo que os falta.'], ['Philippiens 4.19', 'Philippians 4:19', 'Filipenses 4:19']] ],
+    [ ['$', 'rancune', 'Forteresse de la Jalousie', 'Jalousie', 'Léo est jaloux de son petit frère', 'était jaloux de son petit frère', 'Merci ! J\'aime mon petit frère, on joue ensemble.', ['Aimez-vous les uns les autres.', 'Love one another.', 'Que os améis unos a otros.'], ['Jean 13.34', 'John 13:34', 'Juan 13:34']],
+      ['⊘', 'captifs', 'Forteresse du Mensonge', 'Mensonge', 'Léo a menti à ses parents', 'avait menti à ses parents', 'Merci ! J\'ai dit la vérité, et je me sens libre.', ['La vérité vous affranchira.', 'The truth will set you free.', 'La verdad os hará libres.'], ['Jean 8.32', 'John 8:32', 'Juan 8:32']] ],
+    [ ['♛', 'braise', 'Forteresse de la Moquerie', 'Moquerie', 'Sarah se moque des autres', 'se moquait des autres', 'Merci ! Maintenant, je dis des mots gentils.', ['Que votre parole soit toujours pleine de grâce.', 'Let your speech always be gracious.', 'Sea vuestra palabra siempre con gracia.'], ['Colossiens 4.6', 'Colossians 4:6', 'Colosenses 4:6']],
+      ['!', null, 'Forteresse du Découragement', 'Découragement', 'Sarah a raté un examen et veut tout arrêter', 'voulait tout arrêter après un examen raté', 'Merci ! Je recommence, avec Dieu.', ['Je puis tout par celui qui me fortifie.', 'I can do all things through him who strengthens me.', 'Todo lo puedo en Cristo que me fortalece.'], ['Philippiens 4.13', 'Philippians 4:13', 'Filipenses 4:13']] ],
+    [ ['⛓', 'rancune', 'Forteresse de la Vengeance', 'Vengeance', 'Tom veut se venger d\'un camarade', 'voulait se venger d\'un camarade', 'Merci ! J\'ai choisi de rendre le bien.', ['Surmonte le mal par le bien.', 'Overcome evil with good.', 'Vence con el bien el mal.'], ['Romains 12.21', 'Romans 12:21', 'Romanos 12:21']],
+      ['♨', 'braise', 'Forteresse de l\'Impatience', 'Impatience', 'Tom ne supporte pas d\'attendre', 'ne supportait pas d\'attendre', 'Merci ! J\'apprends à attendre en paix.', ['Ceux qui espèrent en l\'Éternel renouvellent leur force.', 'Those who hope in the Lord will renew their strength.', 'Los que esperan a Jehová tendrán nuevas fuerzas.'], ['Ésaïe 40.31', 'Isaiah 40:31', 'Isaías 40:31']] ],
+    [ ['⊘', 'captifs', 'Forteresse de la Solitude', 'Solitude', 'Inès se sent seule à la récré', 'se sentait seule à la récré', 'Merci ! Je sais que je ne suis jamais seule.', ['Je suis avec vous tous les jours.', 'I am with you always.', 'Yo estoy con vosotros todos los días.'], ['Matthieu 28.20', 'Matthew 28:20', 'Mateo 28:20']],
+      ['!', null, 'Forteresse de la Timidité', 'Timidité', 'Inès n\'ose pas parler en classe', 'n\'osait pas parler en classe', 'Merci ! J\'ose parler, Dieu me donne du courage.', ['Dieu ne nous a pas donné un esprit de timidité, mais de force.', 'God gave us a spirit not of fear but of power.', 'No nos ha dado Dios espíritu de cobardía, sino de poder.'], ['2 Timothée 1.7', '2 Timothy 1:7', '2 Timoteo 1:7']] ],
+    [ ['♜', 'idoles', 'Forteresse de la Paresse', 'Paresse', 'Noah ne veut rien faire à la maison', 'ne voulait rien faire à la maison', 'Merci ! J\'aide ma famille avec joie.', ['Tout ce que vous faites, faites-le de bon cœur.', 'Whatever you do, work at it with all your heart.', 'Todo lo que hagáis, hacedlo de corazón.'], ['Colossiens 3.23', 'Colossians 3:23', 'Colosenses 3:23']],
+      ['♛', 'braise', 'Forteresse de la Désobéissance', 'Désobéissance', 'Noah n\'écoute pas ses parents', 'n\'écoutait pas ses parents', 'Merci ! J\'écoute mes parents, et la maison est en paix.', ['Enfants, obéissez à vos parents.', 'Children, obey your parents.', 'Hijos, obedeced a vuestros padres.'], ['Éphésiens 6.1', 'Ephesians 6:1', 'Efesios 6:1']] ],
+    [ ['!', 'captifs', 'Forteresse de la Tristesse', 'Tristesse', 'Mamie Rose est triste depuis que Papi est parti', 'était triste depuis que Papi était parti', 'Merci ! Dieu console mon cœur.', ['Heureux ceux qui pleurent, car ils seront consolés.', 'Blessed are those who mourn, for they will be comforted.', 'Bienaventurados los que lloran, porque ellos recibirán consolación.'], ['Matthieu 5.4', 'Matthew 5:4', 'Mateo 5:4']],
+      ['⛓', 'rancune', 'Forteresse de la Plainte', 'Plainte', 'Mamie Rose se plaint de tout', 'se plaignait de tout', 'Merci ! Je dis merci à Dieu chaque jour.', ['Rendez grâces en toutes choses.', 'Give thanks in all circumstances.', 'Dad gracias en todo.'], ['1 Thessaloniciens 5.18', '1 Thessalonians 5:18', '1 Tesalonicenses 5:18']] ],
+    [ ['♨', 'braise', 'Forteresse de l\'Énervement', 'Énervement', 'Papa Daniel crie quand il est fatigué', 'criait quand il était fatigué', 'Merci ! Je parle doucement à ma famille.', ['Venez à moi, vous qui êtes fatigués, et je vous donnerai du repos.', 'Come to me, all who are weary, and I will give you rest.', 'Venid a mí todos los que estáis trabajados, y yo os haré descansar.'], ['Matthieu 11.28', 'Matthew 11:28', 'Mateo 11:28']],
+      ['☠', 'geant', 'Forteresse du Doute', 'Doute', 'Papa Daniel croit que Dieu ne l\'écoute pas', 'croyait que Dieu ne l\'écoutait pas', 'Merci ! Je prie, et je sais que Dieu m\'entend.', ['Invoque-moi, et je te répondrai.', 'Call to me and I will answer you.', 'Clama a mí, y yo te responderé.'], ['Jérémie 33.3', 'Jeremiah 33:3', 'Jeremías 33:3']] ],
+  ];
+  const NCH = 3, SK = (p, ch) => ch ? 8 * ch + p : p, RK = () => G ? SK(G.lv, G.ch || 0) : 0;
+  function chapLevel(p, ch) { const B = LV[p], C = CHAP[p][ch - 1], rule = C[1]; const big = rule || B.W >= 8 ? 8 : Math.max(7, B.W);
+    return { f:C[2], sym:C[0], W:big, H:big, hp:Math.round(B.hp * (1 + .22 * ch) + 40), every:Math.max(290, B.every - 25 * ch), sold:B.sold + 2, fogs:B.fogs, obs:Math.max(2, B.obs), rule:rule || undefined, spread:rule === 'braise' ? 480 : undefined }; }
+  function chapWho(p, ch) { const P = PEOPLE[p], C = CHAP[p][ch - 1]; return Object.assign({}, P, { f:C[3], intro:C[4], past:C[5], merci:C[6], v:C[7], r:C[8], ch }); }
+  const nodeL = (p, ch) => ch ? chapLevel(p, ch) : LV[p], nodeW = (p, ch) => ch ? chapWho(p, ch) : PEOPLE[p];
+  function chOpen(I, ch, p) { return ch ? (I.st[SK(p, ch - 1)] || 0) > 0 : p <= I.lv; } // un chapitre s'ouvre dès que le précédent de la MÊME personne est fini
+  const lvName = () => G.ch ? tr('Chapitre') + ' ' + (G.ch + 1) + ' · ' + tr(G.who.s) : tr('Niveau') + ' ' + (G.lv + 1);
+  // ---------- 17 : réponds au mensonge ----------
+  // par forteresse (symbole) : 2 mensonges et la parole qui y répond. Les 2 mauvaises réponses = de vraies paroles qui ne répondent pas à CE mensonge.
+  const LQ = {
+    '$':[ [['Garde tout pour toi.', 'Keep everything for yourself.', 'Guárdalo todo para ti.'], ['Donnez, et il vous sera donné.', 'Give, and it will be given to you.', 'Dad, y se os dará.'], ['Luc 6.38', 'Luke 6:38', 'Lucas 6:38']],
+          [['Tu n\'en as jamais assez.', 'You never have enough.', 'Nunca tienes suficiente.'], ['Le Seigneur est mon berger : je ne manquerai de rien.', 'The Lord is my shepherd; I shall not want.', 'Jehová es mi pastor; nada me faltará.'], ['Psaume 23.1', 'Psalm 23:1', 'Salmo 23:1']] ],
+    '!':[ [['Tu es tout seul.', 'You are all alone.', 'Estás solo.'], ['Je ne te délaisserai point, je ne t\'abandonnerai point.', 'I will never leave you nor forsake you.', 'No te desampararé, ni te dejaré.'], ['Hébreux 13.5', 'Hebrews 13:5', 'Hebreos 13:5']],
+          [['Tu vas échouer.', 'You are going to fail.', 'Vas a fracasar.'], ['Ne crains rien, car je suis avec toi.', 'Fear not, for I am with you.', 'No temas, porque yo estoy contigo.'], ['Ésaïe 41.10', 'Isaiah 41:10', 'Isaías 41:10']] ],
+    '♛':[ [['Tu es meilleur que les autres.', 'You are better than the others.', 'Eres mejor que los demás.'], ['Celui qui s\'abaisse sera élevé.', 'Whoever humbles himself will be lifted up.', 'El que se humilla será enaltecido.'], ['Luc 14.11', 'Luke 14:11', 'Lucas 14:11']],
+          [['Tu n\'as besoin de personne.', 'You don\'t need anyone.', 'No necesitas a nadie.'], ['Sans moi, vous ne pouvez rien faire.', 'Apart from me you can do nothing.', 'Separados de mí nada podéis hacer.'], ['Jean 15.5', 'John 15:5', 'Juan 15:5']] ],
+    '♨':[ [['Frappe plus fort que lui !', 'Hit him harder!', '¡Pégale más fuerte!'], ['Heureux ceux qui procurent la paix.', 'Blessed are the peacemakers.', 'Bienaventurados los pacificadores.'], ['Matthieu 5.9', 'Matthew 5:9', 'Mateo 5:9']],
+          [['Tu as le droit d\'exploser.', 'You have the right to explode.', 'Tienes derecho a explotar.'], ['Que chacun soit lent à se mettre en colère.', 'Let everyone be slow to anger.', 'Todo hombre sea tardo para airarse.'], ['Jacques 1.19', 'James 1:19', 'Santiago 1:19']] ],
+    '⊘':[ [['Personne ne t\'aime.', 'Nobody loves you.', 'Nadie te quiere.'], ['Je t\'aime d\'un amour éternel.', 'I have loved you with an everlasting love.', 'Con amor eterno te he amado.'], ['Jérémie 31.3', 'Jeremiah 31:3', 'Jeremías 31:3']],
+          [['Ce que tu as fait ne peut pas être pardonné.', 'What you did can never be forgiven.', 'Lo que hiciste no se puede perdonar.'], ['Si nous confessons nos péchés, il est fidèle pour nous pardonner.', 'If we confess our sins, he is faithful to forgive us.', 'Si confesamos nuestros pecados, él es fiel para perdonarnos.'], ['1 Jean 1.9', '1 John 1:9', '1 Juan 1:9']] ],
+    '♜':[ [['Ton écran est plus important.', 'Your screen is more important.', 'Tu pantalla es más importante.'], ['Cherchez premièrement le royaume de Dieu.', 'Seek first the kingdom of God.', 'Buscad primeramente el reino de Dios.'], ['Matthieu 6.33', 'Matthew 6:33', 'Mateo 6:33']],
+          [['Dieu peut attendre.', 'God can wait.', 'Dios puede esperar.'], ['Approchez-vous de Dieu, et il s\'approchera de vous.', 'Draw near to God, and he will draw near to you.', 'Acercaos a Dios, y él se acercará a vosotros.'], ['Jacques 4.8', 'James 4:8', 'Santiago 4:8']] ],
+    '⛓':[ [['Ne pardonne jamais.', 'Never forgive.', 'No perdones nunca.'], ['Pardonnez, et vous serez pardonnés.', 'Forgive, and you will be forgiven.', 'Perdonad, y seréis perdonados.'], ['Luc 6.37', 'Luke 6:37', 'Lucas 6:37']],
+          [['Il ne mérite pas ton amour.', 'He doesn\'t deserve your love.', 'No merece tu amor.'], ['Aimez vos ennemis.', 'Love your enemies.', 'Amad a vuestros enemigos.'], ['Matthieu 5.44', 'Matthew 5:44', 'Mateo 5:44']] ],
+    '☠':[ [['Dieu t\'a oublié.', 'God has forgotten you.', 'Dios te ha olvidado.'], ['Je ne t\'oublierai point.', 'I will not forget you.', 'Yo nunca me olvidaré de ti.'], ['Ésaïe 49.15', 'Isaiah 49:15', 'Isaías 49:15']],
+          [['Tu ne vaux rien.', 'You are worth nothing.', 'No vales nada.'], ['Tu as du prix à mes yeux, et je t\'aime.', 'You are precious in my eyes, and I love you.', 'Fuiste de gran estima a mis ojos, y yo te amé.'], ['Ésaïe 43.4', 'Isaiah 43:4', 'Isaías 43:4']] ],
+  };
+  const LI = () => LANG === 'en' ? 1 : LANG === 'es' ? 2 : 0;
+  function lieMaybe() { if (G.lq || G.end || G.tuto || G.choose || G.cine || G.phase !== 'idle' || G.path.length || G.held.length || G.shots.length || G.impact) return;
+    const d = 1 - G.fort.hp / G.fort.max, step = d >= .62 ? 2 : d >= .3 ? 1 : 0; if (step <= (G.lqn || 0)) return; G.lqn = step;
+    const own = LQ[G.L.sym] || LQ['☠'], q = own[(step - 1 + G.lv + (G.ch || 0)) % own.length], others = [];
+    for (const s in LQ) if (s !== G.L.sym) for (const x of LQ[s]) others.push(x);
+    const n = fr('douceur') ? 1 : 2, ch = [{ v:q[1], r:q[2], ok:true }];
+    while (ch.length < n + 1 && others.length) { const x = others.splice(rnd(others.length), 1)[0]; ch.push({ v:x[1], r:x[2], ok:false }); }
+    for (let i = ch.length - 1; i > 0; i--) { const j = rnd(i + 1); [ch[i], ch[j]] = [ch[j], ch[i]]; }
+    G.lq = { t:0, q, ch, pick:-1, w:0 }; if (G.msg) G.msg.life = 0; sfx('hurt'); }
+  const LQY = i => 336 + i * 82;
+  function lieDown(X, Y) { const Q = G.lq; if (Q.t < 24 || Q.pick >= 0) return; Q.ch.forEach((c, i) => { if (X > 34 && X < 366 && Y > LQY(i) && Y < LQY(i) + 70) { Q.pick = i; Q.ok = c.ok; sfx(c.ok ? 'bless' : 'hurt'); } }); }
+  function lieTick() { const Q = G.lq; Q.t++; if (Q.pick < 0) return; if (++Q.w < (Q.ok ? 70 : 120)) return; G.lq = null;
+    if (Q.ok) { const n = Math.round(G.fort.max * .12); G.shots.push({ x:200, y:430, tx:FX, ty:FY - 6, t:-.15, col:'#fff3a0', n, big:true, uni:true }); pop('📖 ' + tr('Il est écrit !'), 200, 420, '#fff3c4'); G.fx.push({ k:'flash', t:0 }); }
+    else G.msg = { t:'Retiens cette parole pour la prochaine fois', life:180 }; }
+  function lieDraw() { const Q = G.lq; if (!Q) return; const a = Math.min(1, Q.t / 14), li = LI(), t = G.t; ctx.save(); ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgba(10,6,20,.82)'; ctx.fillRect(0, 0, 400, 800); prmGlass(18, 150, 364, 520, 20, null, true, true);
+    const rim = (FTH[G.L.sym] || FTH['☠'])[1]; ctx.save(); ctx.shadowColor = 'rgb(' + rim + ')'; ctx.shadowBlur = 10; txt(G.L.sym, 200, 194, 26, 'rgb(' + rim + ')', 'center', PRM.serif); ctx.restore();
+    txt(tr('L\'ennemi dit :'), 200, 218, 11.5, '#d9cbe8', 'center', SAN, false);
+    ctx.font = 'bold 15px ' + PRM.serif; const L = wrapN('«\u00a0' + Q.q[0][li] + '\u00a0»', 300); const bh = 18 + L.length * 19; ctx.save(); rrPath(ctx, 40, 228, 320, bh, 14); ctx.fillStyle = 'rgba(80,40,110,.9)'; ctx.fill(); ctx.strokeStyle = 'rgba(200,160,240,.7)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+    L.forEach((l, i) => txt(l, 200, 251 + i * 19, 15, '#f3dcff', 'center', PRM.serif));
+    txt(Q.pick < 0 ? tr('Réponds avec la Parole de Dieu :') : '', 200, 316, 13, '#ffd36a', 'center', PRM.serif);
+    Q.ch.forEach((c, i) => { const y = LQY(i), on = Q.pick >= 0, good = on && c.ok, bad = on && i === Q.pick && !c.ok, k = Math.min(1, Math.max(0, (Q.t - 8 - i * 5) / 10)); if (k <= 0) return;
+      ctx.save(); ctx.globalAlpha = a * k * (on && !good && !bad ? .45 : 1); ctx.translate(0, (1 - k) * 18); if (good) czGlow(200, y + 35, 150, '140,230,150', .25 + .1 * Math.sin(t / 5));
+      rrPath(ctx, 34, y, 332, 70, 14); const g = ctx.createLinearGradient(0, y, 0, y + 70); if (good) { g.addColorStop(0, '#d8ffd8'); g.addColorStop(1, '#8ad88a'); } else if (bad) { g.addColorStop(0, '#ffd8d8'); g.addColorStop(1, '#e89a9a'); } else { g.addColorStop(0, 'rgba(70,44,110,.95)'); g.addColorStop(1, 'rgba(40,24,66,.95)'); }
+      ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = good ? '#fff' : bad ? '#fff' : '#c9a24a'; ctx.lineWidth = 2; ctx.stroke();
+      const dark = good || bad; ctx.font = '12px ' + PRM.serif; const V = wrapN('«\u00a0' + c.v[li] + '\u00a0»', 286).slice(0, 2), y0 = y + (V.length > 1 ? 24 : 32);
+      V.forEach((l, j) => txt(l, 200, y0 + j * 15, 12, dark ? '#1f3a1f' : '#fff6dc', 'center', PRM.serif, false)); txt(c.r[li], 200, y0 + V.length * 15 + 3, 10, dark ? '#3a5a3a' : '#c9bfa8', 'center', PRM.serif, false);
+      if (good) emo('✓', 352, y + 14, 14); ctx.restore(); });
+    const ly = LQY(Q.ch.length) + 8;
+    if (Q.pick >= 0) { if (Q.ok) { txt('📖 ' + tr('Il est écrit !'), 200, ly + 18, 19, '#fff3c4', 'center', PRM.serif); txt(tr('Gros coup sur la forteresse'), 200, ly + 40, 12, '#c8ffc8', 'center'); }
+      else { txt(tr('Voici la bonne parole.'), 200, ly + 18, 15, '#fff3c4', 'center', PRM.serif); txt(tr('Courage, tu la connaîtras la prochaine fois !'), 200, ly + 40, 11.5, '#f3e6c4', 'center', SAN, false); } }
+    else txt(tr('Comme Jésus au désert : « Il est écrit »'), 200, ly + 26, 10.5, '#c9bfa8', 'center', PRM.serif, false);
+    ctx.restore(); }
+  // ---------- 22 : les fruits de l'Esprit (Galates 5.22) — on en emporte 2 avant chaque forteresse ----------
+  const FRUITS = [
+    { k:'amour', e:'🍇', n:'Amour', need:0, d:'tes attaques font +10 %' }, { k:'joie', e:'🍊', n:'Joie', need:0, d:'1 coup de pouce 💡 en plus' },
+    { k:'paix', e:'🍐', n:'Paix', need:3, d:'l\'ennemi commence 5 s plus tard' }, { k:'patience', e:'🍋', n:'Patience', need:5, d:'l\'ennemi attend 1 s de plus à chaque fois' },
+    { k:'bonte', e:'🍑', n:'Bonté', need:8, d:'3 soldats de plus au départ' }, { k:'benignite', e:'🍎', n:'Bénignité', need:11, d:'1 bouclier de louange au départ' },
+    { k:'fidelite', e:'🍒', n:'Fidélité', need:14, d:'tes héros se chargent plus vite' }, { k:'douceur', e:'🍓', n:'Douceur', need:17, d:'mensonge : 2 réponses au lieu de 3' },
+    { k:'maitrise', e:'🫐', n:'Maîtrise de soi', need:20, d:'2 mensonges de moins sur le plateau' } ];
+  const fr = k => !!(G && G.fr && G.fr.includes(k));
+  function fruitsSel() { let a = []; try { a = JSON.parse(localStorage.getItem('sj-m3-fruits') || '[]'); } catch (e) {} const got = starsInfo().got; return a.filter(k => { const F = FRUITS.find(f => f.k === k); return F && got >= F.need; }).slice(0, 2); }
+  function fruitsSave(a) { try { localStorage.setItem('sj-m3-fruits', JSON.stringify(a)); } catch (e) {} }
+  function fruitsApply() { if (!G || G.frOn) return; G.frOn = true; G.fr = fruitsSel();
+    if (fr('joie')) G.tips += 1; if (fr('paix')) G.foeT += 300; if (fr('patience')) G.foeT += 60; if (fr('bonte')) { G.sold += 3; G.solMax += 3; } if (fr('benignite')) G.shield += 1;
+    if (fr('maitrise')) { let n = 2; for (let r = 0; r < ROWS && n > 0; r++) for (let c = 0; c < COLS && n > 0; c++) { const C = G.cell[r][c]; if (C && C.ob && C.ob.k === 'pensee') { C.ob = null; C.p = newPiece(); n--; } } } }
+  const FCB = i => i < 5 ? [36 + i * 66, 668, 60, 48] : [69 + (i - 5) * 66, 721, 60, 48];
+  function fruitsPanel(a) { const got = starsInfo().got, sel = fruitsSel(); prmGlass(24, 624, 352, 168, 18, null, true, true);
+    txt(tr('Emporte 2 fruits de l\'Esprit'), 200, 646, 13.5, '#ffd36a', 'center', PRM.serif); txt(tr('Galates 5.22 · touche un fruit, puis ton temps ⬆'), 200, 662, 9.5, '#c9bfa8', 'center', SAN, false);
+    FRUITS.forEach((F, i) => { const [x, y, w, h] = FCB(i), open = got >= F.need, on = sel.includes(F.k); ctx.save(); rrPath(ctx, x, y, w, h, 11);
+      if (on) { const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#ffe9a8'); g.addColorStop(1, '#e0b04a'); ctx.fillStyle = g; } else ctx.fillStyle = open ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.25)';
+      ctx.fill(); ctx.strokeStyle = on ? '#fff3c4' : open ? 'rgba(232,184,80,.55)' : 'rgba(150,130,180,.3)'; ctx.lineWidth = on ? 2 : 1.2; ctx.stroke();
+      if (!open) { ctx.globalAlpha = .4; ctx.filter = 'grayscale(1)'; } emo(F.e, x + w / 2, y + 19, 20); ctx.filter = 'none';
+      txt(open ? tr(F.n) : '🔒 ★ ' + F.need, x + w / 2, y + 42, F.n.length > 10 && open ? 7.5 : 9, on ? '#3a1a00' : open ? '#f3e6c4' : '#9a8ab8', 'center', SAN, on); ctx.restore(); });
+    const d = sel.map(k => { const F = FRUITS.find(f => f.k === k); return F.e + ' ' + tr(F.d); }); txt(d.length ? d.join('   ') : tr('Aucun fruit choisi'), 200, 788 - 2, d.join('').length > 60 ? 8 : 9, '#e8dcff', 'center', SAN, false); }
+  function fruitsDown(X, Y) { const got = starsInfo().got; let sel = fruitsSel(); for (let i = 0; i < FRUITS.length; i++) { const [x, y, w, h] = FCB(i), F = FRUITS[i]; if (X > x && X < x + w && Y > y && Y < y + h) {
+      if (got < F.need) { sfx('hurt'); return true; } if (sel.includes(F.k)) sel = sel.filter(k => k !== F.k); else { sel.push(F.k); if (sel.length > 2) sel.shift(); } fruitsSave(sel); sfx('blip'); return true; } } return false; }
+  function fruitsHud() { if (!G.fr || !G.fr.length || G.choose) return; G.fr.forEach((k, i) => { const F = FRUITS.find(f => f.k === k); if (F) emo(F.e, 54 + i * 17, 28, 13); }); }
   let FI = 0, MAP = null;
   // ---------- Lot 51 (20 déc. 2026) : coup de pouce 💡, mode simple, pause automatique ----------
   let SIMPLE = false; try { SIMPLE = localStorage.getItem('sj-m3-simple') === '1'; } catch (e) {}
@@ -12866,46 +12973,58 @@ const M3 = (() => {
       bubble(tr('Touche ATTAQUER !'), tr('Tes serviteurs vont frapper la forteresse'), 650, true, 330); } }
   // ---------- la carte des forteresses (idée 8) : un chemin d'étoiles, de cœur en cœur ----------
   const mapPos = i => [200 + Math.sin(i * 1.3 + .5) * 106, 626 - i * 62];
-  function starsInfo() { let b = {}; try { b = loadJ('sj-m3', {}) || {}; } catch (e) {} const st = b.st || {}; let got = 0, freed = 0; for (let i = 0; i < LV.length; i++) { got += st[i] || 0; if (st[i]) freed++; }
-    return { got, freed, max:LV.length * 3, lv:Math.max(0, Math.min(LV.length - 1, b.lv || 0)), st }; }
-  function openMap(sel) { const I = starsInfo(); G = null; MAP = { t:0, sel:Math.max(0, Math.min(sel == null ? I.lv : sel, I.lv)) }; try { clearInputs(); } catch (e) {} if (state !== 'cmatch') go('cmatch'); }
-  function mapDraw() { const M = MAP, t = M.t, I = starsInfo(); ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.globalAlpha = 1;
+  function starsInfo() { let b = {}; try { b = loadJ('sj-m3', {}) || {}; } catch (e) {} const st = b.st || {}; let got = 0, freed = 0; for (let i = 0; i < LV.length * NCH; i++) { got += st[i] || 0; if (st[i]) freed++; }
+    return { got, freed, max:LV.length * NCH * 3, lv:Math.max(0, Math.min(LV.length - 1, b.lv || 0)), st }; }
+  function chFirst(I, ch) { for (let p = 0; p < LV.length; p++) if (chOpen(I, ch, p) && !I.st[SK(p, ch)]) return p; for (let p = LV.length - 1; p >= 0; p--) if (chOpen(I, ch, p)) return p; return 0; }
+  const chAny = (I, ch) => LV.some((_, p) => chOpen(I, ch, p));
+  function openMap(sel, ch) { const I = starsInfo(); ch = ch || 0; if (!chAny(I, ch)) ch = 0; G = null; MAP = { t:0, ch, sel:sel == null ? chFirst(I, ch) : Math.max(0, Math.min(LV.length - 1, sel)) }; if (!chOpen(I, ch, MAP.sel)) MAP.sel = chFirst(I, ch); try { clearInputs(); } catch (e) {} if (state !== 'cmatch') go('cmatch'); }
+  const TABX = i => 40 + i * 110;
+  function mapDraw() { const M = MAP, t = M.t, I = starsInfo(), ch = M.ch; ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.globalAlpha = 1;
     const g = ctx.createLinearGradient(0, 0, 0, 800); g.addColorStop(0, '#24123f'); g.addColorStop(.55, '#3e1b52'); g.addColorStop(1, '#1a0d2c'); ctx.fillStyle = g; ctx.fillRect(0, 0, 400, 800);
     for (let i = 0; i < 70; i++) { const x = (i * 137.5) % 400, y = (i * 71.3) % 800, a = .2 + .3 * Math.sin(t / 25 + i * 1.7); ctx.fillStyle = 'rgba(255,245,220,' + Math.max(0, a) + ')'; ctx.fillRect(x, y, i % 6 ? 1 : 1.8, i % 6 ? 1 : 1.8); }
     ctx.save(); ctx.translate(200, 410); ctx.scale(1.12, 1.95); ctx.beginPath(); ctx.moveTo(0, 120); ctx.bezierCurveTo(-170, 10, -120, -120, 0, -50); ctx.bezierCurveTo(120, -120, 170, 10, 0, 120); ctx.restore();
     ctx.fillStyle = 'rgba(255,120,170,.06)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,160,200,.18)'; ctx.lineWidth = 2.5; ctx.stroke();
     prmTitle(tr('Le voyage des cœurs'), 200, 70, 22, '#fff6d8', '#f5c45a');
-    txt('⭐ ' + I.got + ' / ' + I.max + '   ·   ❤ ' + tr('cœurs libérés') + ' : ' + I.freed + ' / ' + LV.length, 200, 96, 11.5, '#f3e6c4', 'center');
+    txt('⭐ ' + I.got + ' / ' + I.max + '   ·   ❤ ' + tr('cœurs libérés') + ' : ' + I.freed + ' / ' + LV.length * NCH, 200, 96, 11.5, '#f3e6c4', 'center');
     frame(9, 10, 86, 34, 17, { glow:.2 }); txt('◀  ' + tr('Menu'), 52, 32, 13, '#f3e6c4', 'center', PRM.serif); simplePill(t);
-    const N = LV.map((_, i) => mapPos(i)); ctx.save(); ctx.lineCap = 'round';
-    for (let i = 0; i < N.length - 1; i++) { const [x0, y0] = N[i], [x1, y1] = N[i + 1], my = (y0 + y1) / 2, done = (I.st[i] || 0) > 0; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(x0, my, x1, my, x1, y1);
+    for (let c = 0; c < NCH; c++) { const x = TABX(c), on = c === ch, open = chAny(I, c), nw = c && open && LV.some((_, p) => chOpen(I, c, p) && !I.st[SK(p, c)]); ctx.save(); if (!open) ctx.globalAlpha = .4; rrPath(ctx, x, 110, 100, 26, 13);
+      if (on) { const q = ctx.createLinearGradient(0, 110, 0, 136); q.addColorStop(0, '#ffe39a'); q.addColorStop(1, '#d39a36'); ctx.fillStyle = q; } else ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fill(); ctx.strokeStyle = on ? '#fff3c4' : 'rgba(232,184,80,.5)'; ctx.lineWidth = 1.2; ctx.stroke();
+      txt((open ? '' : '🔒 ') + tr('Chapitre') + ' ' + (c + 1), x + 50, 127.5, 11.5, on ? '#2a1a08' : '#f3e6c4', 'center', PRM.serif); ctx.restore();
+      if (nw && !on) { const p = 1 + .15 * Math.sin(t / 6); ctx.save(); ctx.translate(x + 94, 112); ctx.scale(p, p); ctx.beginPath(); ctx.arc(0, 0, 6, 0, TAU); ctx.fillStyle = '#e0405a'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke(); txt('!', 0, 3.5, 9, '#fff', 'center'); ctx.restore(); } }
+    const N = LV.map((_, i) => mapPos(i)), ST = p => I.st[SK(p, ch)] || 0; ctx.save(); ctx.lineCap = 'round';
+    for (let i = 0; i < N.length - 1; i++) { const [x0, y0] = N[i], [x1, y1] = N[i + 1], my = (y0 + y1) / 2, done = ST(i) > 0 && (ch ? ST(i + 1) > 0 : true); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(x0, my, x1, my, x1, y1);
       if (done) { ctx.setLineDash([]); ctx.strokeStyle = 'rgba(245,196,90,.85)'; ctx.lineWidth = 4; } else { ctx.setLineDash([2, 9]); ctx.strokeStyle = 'rgba(232,184,80,.55)'; ctx.lineWidth = 3.5; } ctx.stroke(); }
     ctx.setLineDash([]); ctx.restore();
-    LV.forEach((L, i) => { const [x, y] = N[i], W = PEOPLE[i], st = I.st[i] || 0, open = i <= I.lv, cur = open && !st, sel = M.sel === i, right = x < 200;
+    LV.forEach((_, i) => { const [x, y] = N[i], L = nodeL(i, ch), W = nodeW(i, ch), st = ST(i), open = chOpen(I, ch, i), cur = open && !st, sel = M.sel === i, right = x < 200;
       if (sel) czGlow(x, y, 48, '255,214,120', .3 + .12 * Math.sin(t / 10));
       if (st) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, 23, 0, TAU); const q = ctx.createRadialGradient(x - 6, y - 8, 2, x, y, 24); q.addColorStop(0, '#ffe3ec'); q.addColorStop(1, '#ff86ad'); ctx.fillStyle = q; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = sel ? '#fff3c4' : '#e7b955'; ctx.stroke(); ctx.restore();
-        emo(W.e, x, y + 1, 24); for (let k = 0; k < 3; k++) prmStar(x - 14 + k * 14, y + 31, 5.5, k < st, t + k * 9); }
+        emo(W.e, x, y + 1, 24); for (let k = 0; k < 3; k++) prmStar(x - 14 + k * 14, y + 31, 5.5, k < st, t + k * 9);
+        if (ch < NCH - 1 && !I.st[SK(i, ch + 1)]) { const p = 1 + .1 * Math.sin(t / 7 + i); ctx.save(); ctx.translate(x + 19, y - 18); ctx.scale(p, p); ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, TAU); ctx.fillStyle = '#ffd36a'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.stroke(); txt(String(ch + 2), 0, 3.8, 10.5, '#3a1a00', 'center', PRM.serif); ctx.restore(); } }
       else if (cur) { const p = 1 + .06 * Math.sin(t / 8), rim = (FTH[L.sym] || FTH['$'])[1]; ctx.save(); ctx.translate(x, y); ctx.scale(p, p); ctx.beginPath(); ctx.arc(0, 0, 26, 0, TAU); const q = ctx.createRadialGradient(-6, -8, 2, 0, 0, 27); q.addColorStop(0, '#5a3a86'); q.addColorStop(1, '#2a1648'); ctx.fillStyle = q; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = '#ffd36a'; ctx.stroke();
         ctx.shadowColor = 'rgb(' + rim + ')'; ctx.shadowBlur = 8; txt(L.sym, 0, 7, 20, 'rgb(' + rim + ')', 'center', PRM.serif); ctx.restore(); }
       else { ctx.beginPath(); ctx.arc(x, y, 18, 0, TAU); ctx.fillStyle = '#2a1a44'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(170,150,200,.6)'; ctx.stroke(); ctx.save(); ctx.globalAlpha = .75; emo('🔒', x, y + 1, 15); ctx.restore(); }
       const lx = right ? x + 34 : x - 34, al = right ? 'left' : 'right';
-      if (open) txt(tr(W.s), lx, y - 2, 12.5, '#fff6dc', al, PRM.serif); txt(tr(W.f), lx, open ? y + 12 : y + 4, 10, open ? (cur ? '#ffd36a' : '#f0bcd2') : '#7a6a98', al);
+      if (open || ch) txt(tr(W.s), lx, y - 2, 12.5, open ? '#fff6dc' : '#9a8ab8', al, PRM.serif); txt(tr(W.f), lx, open || ch ? y + 12 : y + 4, 10, open ? (cur ? '#ffd36a' : '#f0bcd2') : '#7a6a98', al);
       if (cur) txt(tr('À toi !'), lx, y + 25, 10, '#ffd36a', al); });
-    const s = M.sel, W = PEOPLE[s], L = LV[s], st = I.st[s] || 0, open = s <= I.lv;
+    const s = M.sel, W = nodeW(s, ch), L = nodeL(s, ch), st = ST(s), open = chOpen(I, ch, s);
     glass(12, 676, 376, 112, 16);
-    ctx.beginPath(); ctx.arc(50, 718, 25, 0, TAU); ctx.fillStyle = open ? '#fff3e0' : '#2a1a44'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#e7b955'; ctx.stroke(); emo(open ? W.e : '🔒', 50, 719, open ? 28 : 18);
+    ctx.beginPath(); ctx.arc(50, 718, 25, 0, TAU); ctx.fillStyle = open ? '#fff3e0' : '#2a1a44'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#e7b955'; ctx.stroke(); emo(open || ch ? W.e : '🔒', 50, 719, open || ch ? 28 : 18);
+    if (ch) txt(tr('Chapitre') + ' ' + (ch + 1), 50, 758, 9.5, '#ffd36a', 'center', PRM.serif);
     txt(tr(L.f), 86, 702, 13.5, '#ffd36a', 'left', PRM.serif);
-    ctx.font = '11px ' + SAN; wrapN(open ? tr(W.intro) : tr('Libère d\'abord le cœur précédent'), 290).slice(0, 2).forEach((l, i) => txt(l, 86, 719 + i * 14, 11, '#f3e6c4', 'left', SAN, false));
-    if (open) { for (let k = 0; k < 3; k++) prmStar(94 + k * 16, 752, 6, k < st, t + k * 9); const b = best(s); if (b) txt(tr('Record') + ' : ' + fmtPts(b), 146, 756, 10, '#c9bfa8', 'left', SAN, false);
+    const lock = ch ? tr('Termine d\'abord son chapitre précédent') : tr('Libère d\'abord le cœur précédent');
+    ctx.font = '11px ' + SAN; wrapN(open ? tr(W.intro) : lock, 290).slice(0, 2).forEach((l, i) => txt(l, 86, 719 + i * 14, 11, '#f3e6c4', 'left', SAN, false));
+    if (open) { for (let k = 0; k < 3; k++) prmStar(94 + k * 16, 752, 6, k < st, t + k * 9); const b = best(SK(s, ch)); if (b) txt(tr('Record') + ' : ' + fmtPts(b), 146, 756, 10, '#c9bfa8', 'left', SAN, false);
       endButton(st ? '🔄  ' + tr('Rejouer') : '▶  ' + tr('Jouer'), 318, 754, true, t); } }
   function mapDown(X, Y) { const M = MAP, I = starsInfo();
     if (X < 100 && Y < 48) { sfx('ok'); MAP = null; go('mode'); return; }
     if (X > 255 && Y < 50) { sfx('ok'); simpleSet(!SIMPLE); return; } // Lot 51 : mode simple
-    if (Y > 676) { if (M.sel <= I.lv && X > 250 && Math.abs(Y - 754) < 26) { sfx('ok'); start(M.sel, true); } return; }
-    for (let i = 0; i < LV.length; i++) { const [x, y] = mapPos(i); if (Math.hypot(X - x, Y - y) < 32) { if (i > I.lv) { sfx('hurt'); M.sel = i; return; } if (M.sel === i) { sfx('ok'); start(i, true); return; } M.sel = i; sfx('blip'); return; } } }
-  function mapKey(k) { const M = MAP, I = starsInfo(); if (!M) return;
-    if (['ArrowUp', 'ArrowRight', 'w', 'd'].includes(k)) { M.sel = Math.min(I.lv, M.sel + 1); sfx('blip'); } else if (['ArrowDown', 'ArrowLeft', 's', 'a'].includes(k)) { M.sel = Math.max(0, M.sel - 1); sfx('blip'); }
-    else if ([' ', 'Enter', 'x', 'z'].includes(k)) start(M.sel, true); else if (k === 'Escape') { MAP = null; go('mode'); } }
+    if (Y > 106 && Y < 140) { for (let c = 0; c < NCH; c++) if (X > TABX(c) && X < TABX(c) + 100) { if (!chAny(I, c)) { sfx('hurt'); return; } M.ch = c; M.sel = chFirst(I, c); sfx('blip'); return; } }
+    if (Y > 676) { if (chOpen(I, M.ch, M.sel) && X > 250 && Math.abs(Y - 754) < 26) { sfx('ok'); start(M.sel, true, M.ch); } return; }
+    for (let i = 0; i < LV.length; i++) { const [x, y] = mapPos(i); if (Math.hypot(X - x, Y - y) < 32) { if (!chOpen(I, M.ch, i)) { sfx('hurt'); M.sel = i; return; } if (M.sel === i) { sfx('ok'); start(i, true, M.ch); return; } M.sel = i; sfx('blip'); return; } } }
+  function mapKey(k) { const M = MAP, I = starsInfo(); if (!M) return; const ok = i => chOpen(I, M.ch, i);
+    if (['ArrowUp', 'ArrowRight', 'w', 'd'].includes(k)) { if (M.sel < LV.length - 1 && ok(M.sel + 1)) M.sel++; sfx('blip'); } else if (['ArrowDown', 'ArrowLeft', 's', 'a'].includes(k)) { if (M.sel > 0) M.sel--; sfx('blip'); }
+    else if (k === 'Tab') { for (let d = 1; d <= NCH; d++) { const c = (M.ch + d) % NCH; if (chAny(I, c)) { M.ch = c; M.sel = chFirst(I, c); break; } } sfx('blip'); }
+    else if ([' ', 'Enter', 'x', 'z'].includes(k)) { if (ok(M.sel)) start(M.sel, true, M.ch); } else if (k === 'Escape') { MAP = null; go('mode'); } }
   // ---------- dessin ----------
   function pieces() { const t = G.t, s0 = CS / 40, h = CS / 2 - 1;
     ctx.save(); ctx.beginPath(); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (inMask(c, r)) ctx.rect(X0 + c * CS - 2, Y0 + r * CS - 2, CS + 4, CS + 4); ctx.clip();
@@ -13030,13 +13149,13 @@ const M3 = (() => {
     if (n > 28) txt('+' + (n - 28), 360, 778, 9, '#f3e6c4', 'right');
     if (G.shield) { emo('🛡', 318, 751, 12); txt('×' + G.shield, 340, 755, 9.5, '#e0d0ff', 'left'); }
     ctx.beginPath(); ctx.arc(372, 752, 8, 0, TAU); ctx.fillStyle = '#1a1026'; ctx.fill(); ctx.strokeStyle = '#e8b850'; ctx.lineWidth = 1; ctx.stroke(); txt('i', 372, 756.5, 11, '#f5d98a', 'center', PRM.serif); }
-  function hud() { if (CLEAN2()) { ring(24, 26, 11, 'rgba(243,230,196,.45)', 1); txt('⏸', 24, 30, 9, 'rgba(243,230,196,.8)', 'center'); txt(tr('Niveau') + ' ' + (G.lv + 1), 384, 30, 10.5, 'rgba(243,230,196,.6)', 'right', PRM.serif); return; }
+  function hud() { if (CLEAN2()) { ring(24, 26, 11, 'rgba(243,230,196,.45)', 1); txt('⏸', 24, 30, 9, 'rgba(243,230,196,.8)', 'center'); txt(lvName(), 384, 30, 10.5, 'rgba(243,230,196,.6)', 'right', PRM.serif); return; }
     if (CLEAN()) { cCirc(26, 27, 14, 'rgba(20,10,32,.7)', 0); ring(26, 27, 14, 'rgba(232,184,80,.5)', 1); txt('⏸', 26, 31.5, 11, '#f3e6c4', 'center');
-      txt(tr('Niveau') + ' ' + (G.lv + 1), 200, 31, 12, 'rgba(243,230,196,.85)', 'center', PRM.serif); return; }
+      txt(lvName(), 200, 31, 12, 'rgba(243,230,196,.85)', 'center', PRM.serif); return; }
     frame(98, 10, 293, 34, 17, { glow:.2 }); emo('👑', 244, 9, 11); diamond(244, 44, 3.5);
     txt(tr('Fight of Heart'), 112, 33, 14, '#f5c45a', 'left', PRM.serif);
     let fogs = 0, obs = 0; for (const row of G.cell) for (const C of row) if (C) { if (C.fog) fogs++; if (C.ob) obs++; }
-    txt(tr('Niveau') + ' ' + (G.lv + 1), 330, 32, 10.5, '#fff', 'right', PRM.serif); ctx.fillStyle = 'rgba(232,184,80,.5)'; ctx.fillRect(335, 19, 1, 16); txt('❔' + fogs + ' ☁' + obs, 383, 32, 10.5, '#fff', 'right');
+    txt(lvName(), 330, 32, 10.5, '#fff', 'right', PRM.serif); ctx.fillStyle = 'rgba(232,184,80,.5)'; ctx.fillRect(335, 19, 1, 16); txt('❔' + fogs + ' ☁' + obs, 383, 32, 10.5, '#fff', 'right');
     frame(9, 10, 76, 34, 17, { glow:.2 }); txt('⏸  ' + tr('Pause'), 47, 32, 13, '#f3e6c4', 'center', PRM.serif); }
   function effects() { for (const s of G.shots) { if (s.t < 0) continue; const k = Math.min(1, s.t), A = mp(s.x, s.y), B = mp(s.tx, s.ty), x = lerp(A[0], B[0], k) + Math.sin(k * Math.PI) * (s.army ? 0 : 40), y = lerp(A[1], B[1], k); if (k >= 1) continue;
       czGlow(x, y, s.n ? 22 : 12, s.foe ? '180,100,240' : '255,230,160', .7); cCirc(x, y, s.n ? 6 : 3.5, s.col, 0); cCirc(x, y, 2, '#fff', 0); }
@@ -13059,7 +13178,7 @@ const M3 = (() => {
     for (const p of G.pops) { const q = mp(p.x, p.y); ctx.save(); ctx.globalAlpha = Math.min(1, p.life / 20); txt(p.t, q[0], q[1], 12, p.col, 'center', PRM.serif); ctx.restore(); }
     if (G.msg && G.msg.life > 0) { ctx.save(); ctx.globalAlpha = Math.min(1, G.msg.life / 30); glass(12, 388, 376, G.msg.t2 ? 52 : 36, 12); if (G.msg.t2) txt(tr(G.msg.t2), 200, 430, 11.5, '#ffe08a', 'center', PRM.serif); txt(tr(G.msg.t), 200, 411, 12, '#fff3c4', 'center', PRM.serif); ctx.restore(); } }
   // Lot 50 : à la victoire, on regarde d'abord la porte s'ouvrir (WIN_T images), puis la personne libérée remercie avec un verset
-  const WIN_T = 55, EB = { y:556, h:30 }, endBtns = () => G.end.k === 'win' ? [['🗺  ' + tr('Carte'), 112], [G.lv < LV.length - 1 ? tr('Niveau suivant') + '  ▶' : tr('Revenir au menu'), 268]] : [['🗺  ' + tr('Carte'), 112], ['🔄  ' + tr('Réessayer'), 268]];
+  const WIN_T = 55, EB = { y:556, h:30 }, endBtns = () => G.end.k === 'win' ? [['🗺  ' + tr('Carte'), 112], [G.ch ? (G.ch < NCH - 1 ? tr('Chapitre') + ' ' + (G.ch + 2) + '  ▶' : tr('Histoire terminée') + '  ✓') : G.lv < LV.length - 1 ? tr('Niveau suivant') + '  ▶' : tr('Revenir au menu'), 268]] : [['🗺  ' + tr('Carte'), 112], ['🔄  ' + tr('Réessayer'), 268]];
   function endButton(lb, x, y, main, t) { ctx.font = 'bold 12px ' + SAN; const w = Math.max(118, ctx.measureText(lb).width + 30), h = EB.h; ctx.save();
     if (main) czGlow(x, y, w * .55, '242,196,106', .16 + .1 * Math.sin(t / 12)); rrPath(ctx, x - w / 2, y - h / 2, w, h, h / 2);
     const g = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2); if (main) { g.addColorStop(0, '#ffe29a'); g.addColorStop(1, '#d39a36'); } else { g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,.07)'); }
@@ -13081,13 +13200,13 @@ const M3 = (() => {
       txt('— ' + W.r[li], 200, vy + 1, 9.5, '#c9bfa8', 'center', PRM.serif, false);
       const st = G.stars || 1; for (let i = 0; i < 3; i++) prmStar(164 + i * 36, (i === 1 ? 470 : 474) - o, i === 1 ? 14 : 11, i < st, e.t + i * 7);
       txt(tr('Points') + ' : ' + fmtPts(G.pts || 0), 200, 508 - o * .5, 15, '#ffe08a', 'center', PRM.serif);
-      if (G.newRec) txt('🏆 ' + tr('Nouveau record !'), 200, 526 - o * .5, 11.5, '#ffd84a', 'center'); else txt(tr('Record') + ' : ' + fmtPts(best(G.lv)) + (G.rank ? '   ·   ' + tr('Classement') + ' : n° ' + G.rank : ''), 200, 526 - o * .5, 10, '#f3e6c4', 'center', SAN, false);
+      if (G.newRec) txt('🏆 ' + tr('Nouveau record !'), 200, 526 - o * .5, 11.5, '#ffd84a', 'center'); else txt(tr('Record') + ' : ' + fmtPts(best(RK())) + (G.rank ? '   ·   ' + tr('Classement') + ' : n° ' + G.rank : ''), 200, 526 - o * .5, 10, '#f3e6c4', 'center', SAN, false);
       txt(tr('Soldats') + ' ' + G.sold + '  ·  ' + tr('Alliés libérés') + ' ' + G.freed + '  ·  ' + tr('Attaques') + ' ' + G.attacks, 200, 541 - o * .5, 9, '#c9bfa8', 'center', SAN, false);
       endBtns().forEach(([lb, x], i) => endButton(lb, x, EB.y + 14, i === 1, e.t)); ctx.restore(); return; }
     else { prmTitle(tr('Ton armée est tombée…'), 200, 268, 22, '#e8d8ff', '#b070e0');
       txt('« ' + tr('Garde ton cœur plus que toute autre chose') + ' »', 200, 300, 10.5, '#f3e6c4', 'center', PRM.serif, false); txt(tr('Proverbes 4:23'), 200, 315, 10, '#c9bfa8', 'center', PRM.serif, false);
       txt(tr('Forteresse') + ' : ' + G.fort.hp + ' / ' + G.fort.max, 200, 370, 13, '#fff', 'center'); txt(tr('Attaque plus souvent : l\'ennemi n\'attend pas !'), 200, 398, 11, '#f3e6c4', 'center', SAN, false);
-      txt(tr('Points') + ' : ' + fmtPts(G.pts || 0), 200, 436, 14, '#ffe08a', 'center', PRM.serif); txt(tr('Record') + ' : ' + fmtPts(best(G.lv)), 200, 456, 11, '#c9bfa8', 'center'); endBtns().forEach(([lb, x], i) => endButton(lb, x, 520, i === 1, e.t)); }
+      txt(tr('Points') + ' : ' + fmtPts(G.pts || 0), 200, 436, 14, '#ffe08a', 'center', PRM.serif); txt(tr('Record') + ' : ' + fmtPts(best(RK())), 200, 456, 11, '#c9bfa8', 'center'); endBtns().forEach(([lb, x], i) => endButton(lb, x, 520, i === 1, e.t)); }
     ctx.restore(); }
   // ---------- la scène « waouh » d'une alliance (idée 1 choisie le 7 déc. 2026) : tout s'arrête, les 2 serviteurs se donnent la main ----------
   const CINE_T = 105;
@@ -13108,7 +13227,7 @@ const M3 = (() => {
       if (!it.all) txt(tr(INFO[it.a].n) + ' + ' + tr(INFO[it.b].n), 200, cy0 - 92, 13, '#e8d8ff', 'center', PRM.serif); else txt(tr('Les 5 serviteurs ensemble'), 200, cy0 - 150, 13, '#e8d8ff', 'center', PRM.serif); }
     ctx.restore(); }
   function draw() { if (MAP) { mapDraw(); return; } if (!G) return; bake(); ctx.setTransform(2, 0, 0, 2, 0, 0); if (G.shake) ctx.translate(Math.sin(G.t * 7) * G.shake * .3, Math.cos(G.t * 9) * G.shake * .25);
-    bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress2(); ruleDraw(1); foes(); army2(); holdClock(); ctx.save(); ctx.translate(200, HY); ctx.scale(.86, .86); ctx.translate(-200, -562); heroBar(); ctx.restore(); reserves2(); attackBtn2(); tipBtn(); hud(); scoreHud(); effects(); impactDraw(); tutoDraw(); verseDraw(); cineDraw(); endScreen(); chooseDraw(); }
+    bg(); board(); pieces(); ruleDraw(0); hint(); pathDraw(); fortress2(); ruleDraw(1); foes(); army2(); holdClock(); ctx.save(); ctx.translate(200, HY); ctx.scale(.86, .86); ctx.translate(-200, -562); heroBar(); ctx.restore(); reserves2(); attackBtn2(); tipBtn(); hud(); scoreHud(); effects(); impactDraw(); tutoDraw(); verseDraw(); cineDraw(); fruitsHud(); lieDraw(); endScreen(); chooseDraw(); }
   // ---------- nouvelle disposition (demande du 7 déc. 2026) ----------
   // ---------- forteresse « illustrée » (demande du 8 déc. 2026 : plus design) ----------
   const FTH = { '$':['#2c2244', '245,200,90', '#c9a23a'], '!':['#1a2448', '150,185,255', '#4a6ad0'], '♛':['#34194e', '225,165,255', '#8a3ac0'], '♨':['#3e1424', '255,120,70', '#c8402a'],
@@ -13376,8 +13495,8 @@ const M3 = (() => {
   // ---------- commandes : glisser ou toucher ----------
   const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 800]; };
   const cellAt = (X, Y) => { const c = Math.floor((X - X0) / CS), r = Math.floor((Y - Y0) / CS); return inMask(c, r) ? [c, r] : null; };
-  function down(e) { const [X, Y] = at(e); if (MAP) { mapDown(X, Y); return; } if (!G) return; if (G.choose) { chooseDown(X, Y); return; } if (G.cine) { G.cine.t = Math.max(G.cine.t, CINE_T - 14); return; } if (G.end) { const win = G.end.k === 'win'; if (G.end.t > (win ? WIN_T + 30 : 30)) { const by = win ? EB.y + 14 : 520; if (Math.abs(Y - by) < 24 && X < 190) { sfx('ok'); openMap(win ? Math.min(LV.length - 1, G.lv + 1) : G.lv); return; } // Lot 50 : bouton « Carte »
-      if (win) { if (G.lv < LV.length - 1) start(G.lv + 1); else go('mode'); } else start(G.lv); } return; }
+  function down(e) { const [X, Y] = at(e); if (MAP) { mapDown(X, Y); return; } if (!G) return; if (G.choose) { chooseDown(X, Y); return; } if (G.lq) { lieDown(X, Y); return; } if (G.cine) { G.cine.t = Math.max(G.cine.t, CINE_T - 14); return; } if (G.end) { const win = G.end.k === 'win'; if (G.end.t > (win ? WIN_T + 30 : 30)) { const by = win ? EB.y + 14 : 520; if (Math.abs(Y - by) < 24 && X < 190) { sfx('ok'); openMap(win && !G.ch ? Math.min(LV.length - 1, G.lv + 1) : G.lv, G.ch); return; } // Lot 50 : bouton « Carte »
+      if (win) { if (G.ch) { if (G.ch < NCH - 1) start(G.lv, false, G.ch + 1); else openMap(G.lv, G.ch); } else if (G.lv < LV.length - 1) start(G.lv + 1); else go('mode'); } else start(G.lv, false, G.ch); } return; }
     if (X < 80 && Y < 46) { pauseOn(); return; }
     if (G.held.length && !G.path.length && X > 118 && X < 342 && Y > 230 && Y < 266) { releaseHeld(); return; } // toucher le compteur = lancer les chemins tout de suite // même menu Pause que Super Jésus : Reprendre / Quitter le jeu
     const [bx, by] = unBot(X, Y);
@@ -13402,15 +13521,15 @@ const M3 = (() => {
   function scoreTick() { if (!G) return; if (G._hp == null) { G._hp = G.fort.hp; G._fr = G.freed; return; }
     const d = G._hp - G.fort.hp; if (d > 0) addPts(d * 10); G._hp = G.fort.hp; const f = G.freed - G._fr; if (f > 0) addPts(f * 30); G._fr = G.freed; }
   function scoreWin() { const secs = G.t / 60, bonus = 1000 + G.sold * 20 + Math.max(0, Math.round(1800 - secs * 6)); G.bonus = bonus; G.pts = (G.pts || 0) + bonus;
-    const all = recs(), list = all[G.lv] || [], old = list.length ? list[0].s : 0, me = { s:G.pts, d:Date.now() };
+    const all = recs(), list = all[RK()] || [], old = list.length ? list[0].s : 0, me = { s:G.pts, d:Date.now() };
     list.push(me); list.sort((a, b) => b.s - a.s); const top = list.slice(0, 5); G.rank = top.indexOf(me) + 1; G.newRec = G.rank === 1 && G.pts > old;
-    all[G.lv] = top; try { saveJ(REC_KEY, all); } catch (e) {} }
+    all[RK()] = top; try { saveJ(REC_KEY, all); } catch (e) {} }
   function scoreHud() { if (!G || G.choose) return; if (G.ptsT) G.ptsT--; const k = G.ptsT ? 1 + G.ptsT / 60 : 1;
     ctx.save(); ctx.translate(384, 31); ctx.scale(k, k); txt(fmtPts(G.pts || 0) + ' pts', 0, 0, 12.5, '#ffe08a', 'right', PRM.serif); ctx.restore();
-    const b = best(G.lv); if (b) txt('🏆 ' + fmtPts(b), 384, 44, 8.5, 'rgba(243,230,196,.6)', 'right'); }
+    const b = best(RK()); if (b) txt('🏆 ' + fmtPts(b), 384, 44, 8.5, 'rgba(243,230,196,.6)', 'right'); }
   const totalBest = () => { const r = recs(); let t = 0; for (const k in r) if (r[k] && r[k].length) t += r[k][0].s; return t; };
   { const u0 = update; update = function () { u0(); if (G && !G.end) scoreTick(); }; }
-  function restart() { if (G) start(G.lv); }
+  function restart() { if (G) start(G.lv, false, G.ch); }
   return { map:openMap, mapKey, starsInfo, PEOPLE, get inMap() { return !!MAP; }, _g:() => G, restart, recs, totalBest, fmtPts, LV, start, update, draw, down, useHero, HER, bestChain, anyMove, attack, play:p => { G.path = p; G.pk = G.cell[p[0][1]][p[0][0]].p.k; pathEnd(); }, setPath:(p) => { G.path = p; G.pk = p.length ? G.cell[p[0][1]][p[0][0]].p.k : null; }, pathEnd, releaseHeld, foeAct, get G() { return G; }, get geo() { return { COLS, ROWS, CS, X0, Y0, n:MASK.join('').split('#').length - 1 }; } };
 })();
 { const d0 = drawNewStates; drawNewStates = function () { if (state === 'cmatch') { M3.update(); if (state === 'cmatch') M3.draw(); return true; } return d0(); }; }
@@ -14959,6 +15078,43 @@ if (state === 'title') state = 'mode';
   ['Cherche 3 serviteurs pareils côte à côte', 'Look for 3 matching servants side by side', 'Busca 3 siervos iguales uno al lado del otro'],
   ['Le jeu s\'est mis en pause tout seul : il t\'a attendu.', 'The game paused by itself: it waited for you.', 'El juego se pausó solo: te esperó.']];
   for (const [fr, en, es] of T51) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
+{ const T52 = [['Chapitre', 'Chapter', 'Capítulo'], ['Histoire terminée', 'Story complete', 'Historia terminada'], ['Termine d\'abord son chapitre précédent', 'First finish their previous chapter', 'Termina primero su capítulo anterior'],
+  ['L\'ennemi dit :', 'The enemy says:', 'El enemigo dice:'], ['Réponds avec la Parole de Dieu :', 'Answer with the Word of God:', 'Responde con la Palabra de Dios:'],
+  ['Il est écrit !', 'It is written!', '¡Escrito está!'], ['Gros coup sur la forteresse', 'Big hit on the fortress', 'Gran golpe a la fortaleza'],
+  ['Voici la bonne parole.', 'Here is the right word.', 'Esta es la palabra correcta.'], ['Courage, tu la connaîtras la prochaine fois !', 'Take heart, you\'ll know it next time!', '¡Ánimo, la sabrás la próxima vez!'],
+  ['Comme Jésus au désert : « Il est écrit »', 'Like Jesus in the desert: "It is written"', 'Como Jesús en el desierto: «Escrito está»'], ['Retiens cette parole pour la prochaine fois', 'Remember this word for next time', 'Recuerda esta palabra para la próxima vez'],
+  ['Emporte 2 fruits de l\'Esprit', 'Take 2 fruits of the Spirit', 'Lleva 2 frutos del Espíritu'], ['Galates 5.22 · touche un fruit, puis ton temps ⬆', 'Galatians 5:22 · tap a fruit, then your time ⬆', 'Gálatas 5:22 · toca un fruto y luego tu tiempo ⬆'],
+  ['Aucun fruit choisi', 'No fruit chosen', 'Ningún fruto elegido'],
+  ['Amour', 'Love', 'Amor'], ['Joie', 'Joy', 'Gozo'], ['Paix', 'Peace', 'Paz'], ['Patience', 'Patience', 'Paciencia'], ['Bonté', 'Goodness', 'Bondad'], ['Bénignité', 'Kindness', 'Benignidad'], ['Fidélité', 'Faithfulness', 'Fidelidad'], ['Douceur', 'Gentleness', 'Mansedumbre'], ['Maîtrise de soi', 'Self-control', 'Templanza'],
+  ['tes attaques font +10 %', 'your attacks do +10%', 'tus ataques hacen +10 %'], ['1 coup de pouce 💡 en plus', '1 extra hint 💡', '1 pista 💡 extra'], ['l\'ennemi commence 5 s plus tard', 'the enemy starts 5 s later', 'el enemigo empieza 5 s más tarde'],
+  ['l\'ennemi attend 1 s de plus à chaque fois', 'the enemy waits 1 s longer each time', 'el enemigo espera 1 s más cada vez'], ['3 soldats de plus au départ', '3 extra soldiers at the start', '3 soldados más al empezar'],
+  ['1 bouclier de louange au départ', '1 praise shield at the start', '1 escudo de alabanza al empezar'], ['tes héros se chargent plus vite', 'your heroes charge faster', 'tus héroes se cargan más rápido'],
+  ['mensonge : 2 réponses au lieu de 3', 'lie: 2 answers instead of 3', 'mentira: 2 respuestas en vez de 3'], ['2 mensonges de moins sur le plateau', '2 fewer lies on the board', '2 mentiras menos en el tablero'],
+  ['Forteresse de la Jalousie', 'Fortress of Jealousy', 'Fortaleza de los Celos'], ['Jalousie', 'Jealousy', 'Celos'], ['Forteresse de l\'Inquiétude', 'Fortress of Worry', 'Fortaleza de la Preocupación'], ['Inquiétude', 'Worry', 'Preocupación'],
+  ['Forteresse du Mensonge', 'Fortress of Lies', 'Fortaleza de la Mentira'], ['Mensonge', 'Lying', 'Mentira'], ['Forteresse de la Moquerie', 'Fortress of Mockery', 'Fortaleza de la Burla'], ['Moquerie', 'Mockery', 'Burla'],
+  ['Forteresse du Découragement', 'Fortress of Discouragement', 'Fortaleza del Desánimo'], ['Découragement', 'Discouragement', 'Desánimo'], ['Forteresse de la Vengeance', 'Fortress of Revenge', 'Fortaleza de la Venganza'], ['Vengeance', 'Revenge', 'Venganza'],
+  ['Forteresse de l\'Impatience', 'Fortress of Impatience', 'Fortaleza de la Impaciencia'], ['Impatience', 'Impatience', 'Impaciencia'], ['Forteresse de la Solitude', 'Fortress of Loneliness', 'Fortaleza de la Soledad'], ['Solitude', 'Loneliness', 'Soledad'],
+  ['Forteresse de la Timidité', 'Fortress of Shyness', 'Fortaleza de la Timidez'], ['Timidité', 'Shyness', 'Timidez'], ['Forteresse de la Paresse', 'Fortress of Laziness', 'Fortaleza de la Pereza'], ['Paresse', 'Laziness', 'Pereza'],
+  ['Forteresse de la Désobéissance', 'Fortress of Disobedience', 'Fortaleza de la Desobediencia'], ['Désobéissance', 'Disobedience', 'Desobediencia'], ['Forteresse de la Tristesse', 'Fortress of Sadness', 'Fortaleza de la Tristeza'], ['Tristesse', 'Sadness', 'Tristeza'],
+  ['Forteresse de la Plainte', 'Fortress of Complaining', 'Fortaleza de la Queja'], ['Plainte', 'Complaining', 'Queja'], ['Forteresse de l\'Énervement', 'Fortress of Irritation', 'Fortaleza del Enojo'], ['Énervement', 'Irritation', 'Enojo'],
+  ['Forteresse du Doute', 'Fortress of Doubt', 'Fortaleza de la Duda'], ['Doute', 'Doubt', 'Duda'],
+  ['Marc est jaloux du vélo de son ami', 'Marc is jealous of his friend\'s bike', 'Marc tiene celos de la bici de su amigo'], ['était jaloux du vélo de son ami', 'was jealous of his friend\'s bike', 'tenía celos de la bici de su amigo'], ['Merci ! Maintenant, je suis content pour mon ami.', 'Thank you! Now I\'m happy for my friend.', '¡Gracias! Ahora me alegro por mi amigo.'],
+  ['Marc a peur de manquer de tout', 'Marc is afraid of running out of everything', 'Marc tiene miedo de que le falte de todo'], ['avait peur de manquer de tout', 'was afraid of running out of everything', 'tenía miedo de que le faltara de todo'], ['Merci ! Je fais confiance à Dieu pour demain.', 'Thank you! I trust God for tomorrow.', '¡Gracias! Confío en Dios para el mañana.'],
+  ['Léo est jaloux de son petit frère', 'Léo is jealous of his little brother', 'Léo tiene celos de su hermanito'], ['était jaloux de son petit frère', 'was jealous of his little brother', 'tenía celos de su hermanito'], ['Merci ! J\'aime mon petit frère, on joue ensemble.', 'Thank you! I love my little brother, we play together.', '¡Gracias! Quiero a mi hermanito, jugamos juntos.'],
+  ['Léo a menti à ses parents', 'Léo lied to his parents', 'Léo mintió a sus padres'], ['avait menti à ses parents', 'had lied to his parents', 'había mentido a sus padres'], ['Merci ! J\'ai dit la vérité, et je me sens libre.', 'Thank you! I told the truth, and I feel free.', '¡Gracias! Dije la verdad y me siento libre.'],
+  ['Sarah se moque des autres', 'Sarah makes fun of others', 'Sarah se burla de los demás'], ['se moquait des autres', 'made fun of others', 'se burlaba de los demás'], ['Merci ! Maintenant, je dis des mots gentils.', 'Thank you! Now I say kind words.', '¡Gracias! Ahora digo palabras amables.'],
+  ['Sarah a raté un examen et veut tout arrêter', 'Sarah failed a test and wants to give up', 'Sarah suspendió un examen y quiere dejarlo todo'], ['voulait tout arrêter après un examen raté', 'wanted to give up after a failed test', 'quería dejarlo todo tras un examen suspendido'], ['Merci ! Je recommence, avec Dieu.', 'Thank you! I\'m starting again, with God.', '¡Gracias! Vuelvo a empezar, con Dios.'],
+  ['Tom veut se venger d\'un camarade', 'Tom wants revenge on a classmate', 'Tom quiere vengarse de un compañero'], ['voulait se venger d\'un camarade', 'wanted revenge on a classmate', 'quería vengarse de un compañero'], ['Merci ! J\'ai choisi de rendre le bien.', 'Thank you! I chose to return good.', '¡Gracias! Elegí devolver el bien.'],
+  ['Tom ne supporte pas d\'attendre', 'Tom can\'t stand waiting', 'Tom no soporta esperar'], ['ne supportait pas d\'attendre', 'couldn\'t stand waiting', 'no soportaba esperar'], ['Merci ! J\'apprends à attendre en paix.', 'Thank you! I\'m learning to wait in peace.', '¡Gracias! Aprendo a esperar en paz.'],
+  ['Inès se sent seule à la récré', 'Inès feels alone at recess', 'Inès se siente sola en el recreo'], ['se sentait seule à la récré', 'felt alone at recess', 'se sentía sola en el recreo'], ['Merci ! Je sais que je ne suis jamais seule.', 'Thank you! I know I am never alone.', '¡Gracias! Sé que nunca estoy sola.'],
+  ['Inès n\'ose pas parler en classe', 'Inès doesn\'t dare speak in class', 'Inès no se atreve a hablar en clase'], ['n\'osait pas parler en classe', 'didn\'t dare speak in class', 'no se atrevía a hablar en clase'], ['Merci ! J\'ose parler, Dieu me donne du courage.', 'Thank you! I dare to speak, God gives me courage.', '¡Gracias! Me atrevo a hablar, Dios me da valor.'],
+  ['Noah ne veut rien faire à la maison', 'Noah won\'t help at home', 'Noah no quiere hacer nada en casa'], ['ne voulait rien faire à la maison', 'wouldn\'t help at home', 'no quería hacer nada en casa'], ['Merci ! J\'aide ma famille avec joie.', 'Thank you! I help my family with joy.', '¡Gracias! Ayudo a mi familia con alegría.'],
+  ['Noah n\'écoute pas ses parents', 'Noah doesn\'t listen to his parents', 'Noah no escucha a sus padres'], ['n\'écoutait pas ses parents', 'didn\'t listen to his parents', 'no escuchaba a sus padres'], ['Merci ! J\'écoute mes parents, et la maison est en paix.', 'Thank you! I listen to my parents, and our home is at peace.', '¡Gracias! Escucho a mis padres y en casa hay paz.'],
+  ['Mamie Rose est triste depuis que Papi est parti', 'Grandma Rose has been sad since Grandpa passed away', 'La abuela Rosa está triste desde que el abuelo se fue'], ['était triste depuis que Papi était parti', 'was sad since Grandpa passed away', 'estaba triste desde que el abuelo se fue'], ['Merci ! Dieu console mon cœur.', 'Thank you! God comforts my heart.', '¡Gracias! Dios consuela mi corazón.'],
+  ['Mamie Rose se plaint de tout', 'Grandma Rose complains about everything', 'La abuela Rosa se queja de todo'], ['se plaignait de tout', 'complained about everything', 'se quejaba de todo'], ['Merci ! Je dis merci à Dieu chaque jour.', 'Thank you! I thank God every day.', '¡Gracias! Doy gracias a Dios cada día.'],
+  ['Papa Daniel crie quand il est fatigué', 'Daddy Daniel shouts when he is tired', 'Papá Daniel grita cuando está cansado'], ['criait quand il était fatigué', 'shouted when he was tired', 'gritaba cuando estaba cansado'], ['Merci ! Je parle doucement à ma famille.', 'Thank you! I speak gently to my family.', '¡Gracias! Hablo con dulzura a mi familia.'],
+  ['Papa Daniel croit que Dieu ne l\'écoute pas', 'Daddy Daniel thinks God doesn\'t listen to him', 'Papá Daniel cree que Dios no lo escucha'], ['croyait que Dieu ne l\'écoutait pas', 'thought God didn\'t listen to him', 'creía que Dios no lo escuchaba'], ['Merci ! Je prie, et je sais que Dieu m\'entend.', 'Thank you! I pray, and I know God hears me.', '¡Gracias! Oro y sé que Dios me escucha.']];
+  for (const [fr, en, es] of T52) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
 buildLevel(0); placePlayer(); loop();
 </script>
 </body>
