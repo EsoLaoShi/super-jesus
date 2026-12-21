@@ -14030,7 +14030,7 @@ const SJR = (() => {
   { const l0 = loop; loop = function () { const r = l0.apply(this, arguments); if (on() && !PAUSED && !card) { try {
       const b = best(level), t = '⭐ ' + tr('Ce niveau') + ' : ' + F(Math.max(0, score - levelScore)) + (b ? '   🏆 ' + F(b) : '');
       ctx.save(); ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.font = 'bold 11px Trebuchet MS, sans-serif'; const w = ctx.measureText(t).width + 18;
-      ctx.fillStyle = 'rgba(20,10,34,.55)'; ctx.beginPath(); ctx.roundRect(14, 92, w, 19, 9.5); ctx.fill(); ctx.fillStyle = '#ffe08a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, 23, 102); ctx.restore(); } catch (e) {} } return r; }; }
+      ctx.fillStyle = 'rgba(20,10,34,.55)'; ctx.beginPath(); const yy = (boost || rains) ? (total ? 92 : 72) + 31 : 92; ctx.roundRect(14, yy, w, 19, 9.5); ctx.fill(); ctx.fillStyle = '#ffe08a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, 23, yy + 10); ctx.restore(); } catch (e) {} } return r; }; }
   return { recs, best, total, show, isOpen:() => !!card };
 })();
 // la page des records sert aux deux jeux ; le bouton 🏆 du menu Pause marche aussi dans Super Jésus
@@ -15440,6 +15440,33 @@ const L54 = (() => {
   ['Un rocher fissuré : frappe-le (X) ou lance une boule de feu (C) !', 'A cracked rock: hit it (X) or throw a fireball (C)!', 'Una roca agrietada: ¡golpéala (X) o lanza una bola de fuego (C)!']];
   for (const [fr, en, es] of T54) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
 
+// Lot 55 : le décor (arbres, palmiers, jarres…) ne reste jamais collé contre une falaise ou un rocher ajoutés après lui
+{ const b0 = buildLevel; buildLevel = function () { const r = b0.apply(this, arguments); try {
+    const solid = blocks.filter(b => !b.secret);
+    deco = deco.filter(d => { const half = 34 * (d.s || 1);
+      const hi = solid.filter(b => d.x + half > b.x && d.x - half < b.x + b.w && b.y < d.y - 4);
+      if (!hi.length) return true;
+      // tout le décor tient sur le dessus du bloc plus haut (sol ou falaise) : on l'y pose
+      const b = hi[0]; if (hi.length === 1 && !b.rock && !b.brick && !b.house && d.x - half >= b.x + 6 && d.x + half <= b.x + b.w - 6) { d.y = b.y; return true; }
+      return false; });
+    // une plate-forme fixe plantée au milieu d'un bloc (marche de montagne, falaise) ne sert à rien et se voit : on l'enlève
+    plats = plats.filter(q => { if (q.range || q.kind || q.l54 || q.l45 || q.ob26) return true; const cx = q.x + q.w / 2;
+      return !solid.some(b => cx > b.x + 4 && cx < b.x + b.w - 4 && q.y > b.y + 4 && q.y < b.y + b.h - 4); });
+    // les ennemis qui marchent ne traversent plus un rocher, une maison ou une falaise posés sur leur chemin
+    for (const f of foes) { if (f.fly || f.boss || f.horde || f.min === undefined) continue; const feet = f.y + f.h;
+      for (const b of solid) { if (!(b.y < feet - 6 && b.y + b.h > feet - 6)) continue; if (b.x + b.w < f.min || b.x > f.max) continue;
+        if (f.x + f.w / 2 <= b.x + b.w / 2) f.max = Math.min(f.max, b.x - 2); else f.min = Math.max(f.min, b.x + b.w + 2); }
+      if (f.max - f.min < f.w + 4) { // plus la place de marcher : on le pose juste à côté de l'obstacle, sur le même sol
+        const ob = solid.find(b => b.y < feet - 6 && b.y + b.h > feet - 6 && b.x < f.x + f.w + 6 && b.x + b.w > f.x - 6), ok = x => solid.some(g => Math.abs(g.y - feet) < 4 && x > g.x + 4 && x + f.w < g.x + g.w - 4) && !solid.some(g => g.y < feet - 6 && g.y + g.h > feet - 6 && x < g.x + g.w + 2 && x + f.w > g.x - 2);
+        let nx = null; if (ob) for (let d = 4; d < 220 && nx === null; d += 6) { if (ok(ob.x - f.w - d)) nx = ob.x - f.w - d; else if (ok(ob.x + ob.w + d)) nx = ob.x + ob.w + d; }
+        if (nx !== null) { f.x = nx; f.min = nx - 30; f.max = nx + f.w + 30;
+          for (const b of solid) if (b.y < feet - 6 && b.y + b.h > feet - 6 && b.x + b.w >= f.min && b.x <= f.max) { if (b.x >= nx + f.w) f.max = Math.min(f.max, b.x - 2); else f.min = Math.max(f.min, b.x + b.w + 2); } }
+        else { f.min = Math.min(f.min, f.x); f.max = Math.max(f.max, f.min + f.w + 4); } }
+      f.x = Math.max(f.min, Math.min(f.max - f.w, f.x)); }
+  } catch (e) {} return r; }; }
+// les moutons, chèvres et passants s'arrêtent devant un mur, un rocher ou une falaise au lieu de passer au travers
+{ const g0 = groundAt; groundAt = function (x) { const b = g0(x); if (!b) return b;
+    for (const o of blocks) if (o !== b && !o.secret && x > o.x - 4 && x < o.x + o.w + 4 && o.y < b.y - 4 && o.y + o.h > b.y - 30) return null; return b; }; }
 
 buildLevel(0); placePlayer(); loop();
 </script>
