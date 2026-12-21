@@ -2604,7 +2604,7 @@ function buildLevel(n) {
   let x = 680, top = FLOOR, i = 0, s = 0, flyN = 0;
   while (i < L.foes.length || s < (L.segs || 0)) {
     // le fossé : simple, ou large avec une barque / une plateforme qui bouge
-    const wide = L.sea || L.walkWater || (L.boats && (s === 0 || r() < .55)) || (!L.boats && s > 0 && r() < .22);
+    const wide = L.sea || L.walkWater || (L.boats && (s === 0 || r() < .55)) || (!L.boats && s > 0 && r() < .22) || (n === 3 && s === 2 && !L.x17) || (n === 2 && s > 0 && !L.x17); // Lot 54 : un grand ravin garanti dans le désert (pour le pont de cordes)
     const gap = wide ? 230 + Math.floor(r() * 40) : 90 + Math.floor(r() * 50);
     if (L.sea) { plats.push({ x, y:356, w:gap, h:44, kind:'seabed', open:0 }); cs.push([x + gap / 2, 320]); }
     else if (L.walkWater) cs.push([x + gap * .3, 320], [x + gap * .7, 320]);
@@ -2615,12 +2615,19 @@ function buildLevel(n) {
       cs.push([x + gap / 2, top - 120]);
     } else cs.push([x + gap / 2, top - 110]); // une pierre au sommet du saut
     x += gap;
+    const r54 = n < 8 && !L.x17 && !L.sea && !L.walkWater; // Lot 54 : un rythme propre aux premiers niveaux
+    if (r54 && s > 0 && !wide && !L.boats && r2() < .3) { // un petit îlot, puis un second fossé
+      const iw = 130 + Math.floor(r2() * 50), iy = Math.max(top - 40, Math.min(FLOOR, top + (r2() < .5 ? -30 : 20)));
+      blocks.push({ x, y:iy, w:iw, h:460 - iy, isle54:true }); cs.push([x + iw / 2, iy - 40]); x += iw;
+      const g2 = 90 + Math.floor(r2() * 40); cs.push([x + g2 / 2, iy - 100]); x += g2;
+    }
     // nouveau sol, à une autre hauteur
     const prev = top;
     top = FLOOR - [0, 0, 30, 60, 90][Math.floor(r() * 5)];
+    if (r54 && n === 1) top = FLOOR - [0, 35, 70, 95, 60, 25][(s + 1) % 6]; // Nazareth : le village monte sur la colline, puis redescend
     if (prev - top > 70) top = prev - 70;
-    const w = 560 + Math.floor(r() * 4) * 60;
-    blocks.push({ x, y:top, w, h:460 - top });
+    const res = r54 && L.big54 && s === 2, w = res ? 1000 : r54 ? [560, 620, 700, 800, 900][Math.floor(r() * 5)] : 560 + Math.floor(r() * 4) * 60;
+    blocks.push(res ? { x, y:top, w, h:460 - top, res54:true } : { x, y:top, w, h:460 - top }); // Lot 54 : un grand sol gardé pour le passage du niveau
     torches.push({ x:x + 24, y:top, lit:false });
     addDeco(x + 40, x + w, top);
     let pMin = x + 60, pMax = x + w - 40;
@@ -7338,7 +7345,7 @@ function lampAt(x, y, lit, s) { // une lampe à huile sur son pied
 }
 function darkBuild(n, R, L, used) {
   gust = 0; darkZones = []; trapSaid = {}; if (n < 10 || L.sea) return; // passages sombres : il faut allumer les lampes
-  const k = n >= 16 ? 2 : 1, C = sShuf(blocks.filter(b => !b.rock && !b.cliff && b.w >= 560 && b.x >= 760 && b.x + b.w < arenaX - 150), R);
+  const k = n >= 16 ? 2 : 1, C = sShuf(blocks.filter(b => !b.rock && !b.cliff && !b.res54 && b.w >= 560 && b.x >= 760 && b.x + b.w < arenaX - 150), R);
   for (const b of C.slice(0, k)) { b.darkB = true; darkZones.push({ x0:b.x - 70, x1:b.x + b.w + 70, lamps:[.18, .5, .82].map(u => ({ x:b.x + b.w * u, y:b.y, lit:false })), done:false }); }
 }
 function trapsBuild(n, R, L, used) {
@@ -7441,7 +7448,7 @@ function buildRoom(b) {
 }
 function pathsBuild(n, R, L, used) {
   narrow = climb = room = null; if (race) return;
-  const C = sShuf(blocks.filter(b => !b.rock && !b.cliff && b.w >= 560 && b.x >= 760 && b.x + b.w < arenaX - 150), R);
+  const C = sShuf(blocks.filter(b => !b.rock && !b.cliff && !b.res54 && b.w >= 560 && b.x >= 760 && b.x + b.w < arenaX - 150), R);
   const want = []; if (n >= 3) want.push('climb'); if (n >= 1) want.push('narrow', 'room');
   for (const k of want) {
     const b = C.find(q => !used.has(q) && (k !== 'climb' || !q.darkB)); if (!b) continue;
@@ -10615,17 +10622,17 @@ const OB26 = (() => {
     O = { bob:[], swings:[], walls:[], gens:[], rocks:[], sands:[], wells:[], palms:[], bridges:[], storms:[], trees:[], currents:[] }; told = {};
     if (typeof p !== 'undefined' && p) { p.climb = p.swing = null; p.sink = 0; }
     const L = LEVELS[n], K = L.x17; if (gameMode !== 'plat' || (K && SKIP.has(K))) return;
-    const types = BY_THEME[L.theme]; if (!types) return;
+    const types = L.ob26 || BY_THEME[L.theme]; if (!types || !types.length) return;
     const R = rng(n * 7919 + 41 + LSALT);
     const ground = blocks.filter(b => !b.rock && !b.secret && !b.brick && !b.wall18 && !b.mount18 && b.y >= FLOOR - 100 && b.x + b.w < arenaX + 5).sort((a, b) => a.x - b.x);
     // les grands fossés (entre deux sols)
     const gaps = []; for (let i = 0; i + 1 < ground.length; i++) { const A = ground[i], B = ground[i + 1], g0 = A.x + A.w, g1 = B.x; if (g1 - g0 >= 200 && g0 > 600 && g1 < arenaX - 100 && !plats.some(q => q.kind === 'seabed' && q.x < g1 && q.x + q.w > g0)) gaps.push({ A, B, g0, g1 }); }
     // les sols libres (sans chemin spécial, ronces ni jets)
-    const free = ground.filter(b => b.w >= 540 && b.x > 680 && b.x + b.w < arenaX - 40 && !b.climbB && !b.darkB && !b.cliff);
+    const free = ground.filter(b => b.w >= 540 && b.x > 680 && b.x + b.w < arenaX - 40 && !b.climbB && !b.darkB && !b.cliff && !b.res54);
     const busy = (x0, x1) => jets.some(j => j.x > x0 - 30 && j.x < x1 + 30); // les ronces de ce sol seront remplacées
     const NEW = new Set(['tree', 'current', 'ford', 'storm']), order = types.slice(); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
     order.sort((a, b) => (NEW.has(b) ? 1 : 0) - (NEW.has(a) ? 1 : 0)); // les parcours 12, 13, 14, 17 passent en premier
-    let placed = 0; const usedB = new Set(), usedG = new Set(), MAX26 = (typeof L45 !== 'undefined' && L45.wants(L)) ? 2 : 4; // Lot 45 : on laisse de la place aux nouveaux passages
+    let placed = 0; const usedB = new Set(), usedG = new Set(), MAX26 = L.ob26 ? L.ob26.length : (typeof L45 !== 'undefined' && L45.wants(L)) ? 2 : 4; // Lot 45 : on laisse de la place aux nouveaux passages
     for (let round = 0; round < 2 && placed < MAX26; round++) for (const t of order) {
       if (placed >= MAX26) break;
       if (GAP_T.has(t)) { const g = gaps.find(q => !usedG.has(q)); if (!g) continue; usedG.add(g); makeGap(t, g, R); placed++; }
@@ -14069,7 +14076,7 @@ const L45 = (() => {
   const busy = [];
   const free = (a, b) => !busy.some(([x0, x1]) => b > x0 && a < x1);
   function grounds() {
-    return blocks.filter(b => !b.rock && !b.secret && !b.brick && !b.wall18 && !b.mount18 && !b.house && !b.wall26 && !b.cliff && !b.climbB && !b.darkB && !b.l45
+    return blocks.filter(b => !b.rock && !b.secret && !b.brick && !b.wall18 && !b.mount18 && !b.house && !b.wall26 && !b.cliff && !b.climbB && !b.darkB && !b.l45 && !b.res54
       && b.w >= 540 && b.x > 700 && b.x + b.w < arenaX - 60 && b.y >= FLOOR - 100).sort((a, b) => a.x - b.x);
   }
   // vider une bande du niveau : planches simples, pierres, décor ; les ennemis s'écartent
@@ -14188,7 +14195,7 @@ const L45 = (() => {
   function build(n) {
     reset(); busy.length = 0;
     const L = LEVELS[n]; if (!L || gameMode !== 'plat' || race || n === LV3D || L.boss || (L.x17 && L.x17 !== 'suivre')) return;
-    const list = BY[L.theme]; if (!list) return;
+    const list = L.l45 || BY[L.theme]; if (!list || !list.length) return;
     // ce qui est déjà pris par les autres obstacles
     const O = (typeof OB26 !== 'undefined') ? OB26.O : {};
     for (const t of O.trees || []) busy.push([t.tx - 150, t.tx + 150]);
@@ -14377,7 +14384,7 @@ const L45 = (() => {
       D.atk = D.atk.filter(A => !A.done);
     }
   }
-  const wants = L => !!(L && BY[L.theme] && !L.boss && (!L.x17 || L.x17 === 'suivre'));
+  const wants = L => !!(L && (L.l45 || BY[L.theme] || []).length && !L.boss && (!L.x17 || L.x17 === 'suivre'));
   return { build, pre, post, world, front, low, bartBuild, bartJoin, wants, get S() { return S; } };
 })();
 // le niveau de Bartimée
@@ -15214,6 +15221,225 @@ requestAnimationFrame(gpPoll);
 const twoPName = () => tr(twoP === 'dove' ? 'Colombe' : twoP === 'duo' ? 'Côte à côte' : 'Non');
 { const T53 = [['Colombe', 'Dove', 'Paloma'], ['Côte à côte', 'Side by side', 'Lado a lado'], ['Deux joueurs', 'Two players', 'Dos jugadores']];
   for (const [fr, en, es] of T53) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
+
+// ---------- Lot 54 (21 déc. 2026) : chaque premier niveau a ses propres parcours ----------
+const L54 = (() => {
+  // quels passages (lots 26 et 45) vont dans quel niveau, et les nouveaux passages de ce lot
+  const PLAN = {
+    0:{ ob26:['tree'], l45:['balance'], add:['chemins'] },                 // La Galilée : deux chemins
+    1:{ ob26:['well'], l45:['toits', 'mont', 'atelier'] },                  // Nazareth : le village sur la colline
+    2:{ ob26:['ford', 'current', 'bob', 'swing'], l45:[] },                 // Le Jourdain : le fleuve partout
+    3:{ ob26:['bridge', 'sand', 'rocks'], l45:['grotte', 'eboul'] },        // Le désert : grotte, pont de cordes, rochers
+    4:{ ob26:['palm', 'tree', 'palm'], l45:['murailles'] },                 // Jéricho : palmiers et sycomore
+    5:{ ob26:['bob', 'storm'], l45:[], add:['marche'] },                    // Capharnaüm : le marché au bord du lac
+    6:{ ob26:['well', 'tree'], l45:['ascenseur', 'toits'] },                // Béthanie : le seau du puits
+    7:{ ob26:['rahab'], l45:['tables'], add:['remparts'] },                 // Jérusalem : les remparts
+  };
+  for (const k in PLAN) { const L = LEVELS[k]; if (L && !L.x17) { L.ob26 = PLAN[k].ob26; L.l45 = PLAN[k].l45; L.segs = Math.max(L.segs || 0, 5); L.big54 = !!PLAN[k].add; } } // 6 parties au lieu de 4 : de la place pour chaque passage
+  let S = { awn:[], crates:[], walls:[], road:null, told:{} };
+  const tell = (k, x, y, t) => { if (S.told[k]) return; S.told[k] = 1; say(x, y, t, '#fff3a0', true); };
+  const coin = (x, y, kind) => coins.push({ x, y, got:false, kind:kind || 'gold' });
+  const plain = b => !b.rock && !b.secret && !b.house && !b.wall26 && !b.cliff && !b.climbB && !b.darkB && !b.l45 && !b.l54 && !b.brick && !b.wall18 && !b.mount18 && !b.isle54;
+
+  // ce qui est déjà pris par les autres passages
+  function zones() {
+    const z = [];
+    for (const b of blocks) if (!plain(b) && !b.isle54) z.push([b.x - 40, b.x + b.w + 40]);
+    for (const q of plats) if ((q.kind && q.kind !== 'boat') || q.crumble) z.push([q.x - 40, q.x + q.w + 40]);
+    for (const j of jets) z.push([j.x - 50, j.x + 50]);
+    for (const ch of chariots) z.push([ch.x - 60, ch.x + 120]);
+    const O = typeof OB26 !== 'undefined' ? OB26.O : {};
+    for (const t of O.trees || []) z.push([t.tx - 150, t.tx + 150]);
+    for (const w of O.wells || []) z.push([w.hb.x - 140, w.hb.x + w.hb.w + 30]);
+    for (const pl of O.palms || []) z.push([pl.x - 40, pl.x + 130]);
+    for (const s of O.sands || []) z.push([s.x - 40, s.x + s.w + 40]);
+    for (const g of O.gens || []) z.push([g.x0, g.x + 60]);
+    for (const w of O.walls || []) z.push([w.b.x - 90, w.b.x + w.b.w + 60]);
+    for (const w of O.swings || []) z.push([w.g0 - 30, w.g1 + 30]);
+    if (typeof narrow !== 'undefined' && narrow) z.push([narrow.x - 140, narrow.x + 260]);
+    if (typeof room !== 'undefined' && room && room.first) z.push([room.first.x - 60, room.x + room.w + 40]);
+    return z;
+  }
+  let Z = [];
+  const free = (a, b) => !Z.some(([x0, x1]) => b > x0 && a < x1);
+  const grounds = () => blocks.filter(b => plain(b) && b.w >= 540 && b.x > 700 && b.x + b.w < arenaX - 60 && b.y >= FLOOR - 100).sort((a, b) => a.x - b.x);
+  function spot(b, w, mL, mR) { const a = b.x + mL, z = b.x + b.w - mR - w; if (z < a) return null;
+    const c = (a + z) / 2, xs = []; for (let x = a; x <= z; x += 15) xs.push(x); xs.push(z); xs.sort((u, v) => Math.abs(u - c) - Math.abs(v - c));
+    for (const x of xs) if (free(x, x + w)) return x; return null; }
+  // vider une bande : planches simples, pierres, décor, ronces ; les ennemis et les passants s'écartent
+  function clear(x0, x1, top) {
+    plats = plats.filter(q => q.range || q.kind || q.crumble || q.hid || q.x + q.w < x0 || q.x > x1 || q.y > top);
+    coins = coins.filter(c => c.got || c.x < x0 || c.x > x1 || c.y > top);
+    deco = deco.filter(d => d.x < x0 - 20 || d.x > x1 + 20);
+    thorns = thorns.filter(t => t.x + t.w < x0 - 10 || t.x > x1 + 10);
+    if (typeof encs !== 'undefined') encs = encs.filter(e => e.x < x0 - 10 || e.x > x1 + 10);
+    for (const h of hearts) if (h.x > x0 - 10 && h.x < x1 + 10 && h.y < top) { h.x = x0 - 60; h.y = top - 40; }
+    if (vscroll && vscroll.x > x0 - 10 && vscroll.x < x1 + 10) { vscroll.x = x1 + 70; vscroll.y = top - 40; }
+    Z.push([x0 - 30, x1 + 30]);
+  }
+  function clampFoes(x0, x1, top) { // les ennemis qui marchent dans la bande vont à côté
+    for (const f of foes) {
+      if (f.fly || f.boss || f.horde || f.lion || f.l54) continue;
+      if (f.max < x0 || f.min > x1 || f.y + f.h < top - 30) continue;
+      const A = [f.min, x0 - 10], B = [x1 + 10, f.max], use = (A[1] - A[0]) >= (B[1] - B[0]) ? A : B;
+      if (use[1] - use[0] < f.w + 20) { f.min = x1 + 20; f.max = x1 + 160; } else { f.min = use[0]; f.max = use[1]; }
+      f.x = Math.max(f.min, Math.min(f.max - f.w, f.x));
+    }
+    const out = x => x > x0 - 50 && x < x1 + 50;
+    if (typeof SUF !== 'undefined') for (const s of SUF.S || []) if (out(s.x)) s.x = x1 + 90;
+    if (typeof passers !== 'undefined') for (const P of passers) if (out(P.x)) { P.x = x1 + 90; if (P.x0 !== undefined) P.x0 = P.x; }
+  }
+
+  // ---------- 1. Deux chemins : en haut les gemmes, en bas les malades ----------
+  function chemins() {
+    const all = blocks.filter(b => plain(b) && b.y >= FLOOR - 100 && b.x > 640 && b.x + b.w < arenaX - 60).sort((a, b) => a.x - b.x);
+    let A = null, B = null;
+    for (let i = 0; i + 1 < all.length; i++) { const a = all[i], b = all[i + 1], g = b.x - (a.x + a.w);
+      if (a.w >= 480 && b.w >= 480 && g >= 80 && g <= 300 && free(a.x + a.w - 300, b.x + 300) && !plats.some(q => q.kind && q.x < b.x && q.x + q.w > a.x + a.w)) { A = a; B = b; break; } }
+    let xs, xe, y0, yA, yB;
+    if (A) { xs = A.x + A.w - 300; xe = B.x + 300; yA = A.y; yB = B.y; y0 = Math.min(A.y, B.y) - 120; }
+    else { let g = null, s0 = null; for (const b of grounds().filter(b => b.w >= 680).sort((u, v) => (v.res54 ? 1 : 0) - (u.res54 ? 1 : 0))) { s0 = spot(b, 560, 60, 60); if (s0 !== null) { g = b; break; } } if (!g) return; xs = s0; xe = s0 + 560; yA = yB = g.y; y0 = g.y - 120; }
+    clear(xs - 90, xe + 30, Math.max(yA, yB) - 10);
+    plats.push({ x:xs - 80, y:yA - 62, w:72, h:14 }); // la marche pour monter
+    const n = Math.max(3, Math.round((xe - xs) / 128)), step = (xe - xs) / n;
+    for (let i = 0; i < n; i++) { const x = xs + i * step, y = y0 - Math.round(Math.sin((i + .5) / n * Math.PI) * 18);
+      plats.push({ x, y, w:step - 18, h:14, road54:true }); coin(x + step * .3, y - 28, i === Math.floor(n / 2) ? 'blue' : 'gold'); coin(x + step * .65, y - 28, 'gold'); }
+    coin((xs + xe) / 2, y0 - 100, 'glory');
+    plats.push({ x:xe + 8, y:yB - 62, w:72, h:14 }); // la marche pour redescendre
+    S.road = { xs, xe, y:y0 };
+  }
+
+  // ---------- 7. Le marché : toiles qui font rebondir, caisse à pousser, charrette ----------
+  function marche() {
+    const G = grounds(); let b = null, x0 = null;
+    for (const g of G.slice().sort((u, v) => (v.res54 ? 1 : 0) - (u.res54 ? 1 : 0))) { x0 = spot(g, 600, 40, 30); if (x0 !== null) { b = g; break; } }
+    if (!b) return;
+    const top = b.y; clear(x0 - 20, x0 + 620, top - 4); clampFoes(x0, x0 + 420, top);
+    const cols = ['#d8463a', '#3f7fc4', '#e0aa2a'];
+    for (let i = 0; i < 3; i++) { const q = { x:x0 + i * 160, y:top - 74, w:92, h:10, kind:'awn54', col:cols[i], g:top, t:0 }; plats.push(q); S.awn.push(q);
+      coin(q.x + 46, q.y - 150, 'gold'); coin(q.x + 46, q.y - 205, i === 1 ? 'purple' : 'blue'); }
+    // la caisse à pousser jusque sous la corniche
+    const lx = x0 + 520, C = { x:x0 + 425, y:top - 34, w:34, h:34, kind:'crate54', g:top, min:x0 + 410, max:lx - 30 }; plats.push(C); S.crates.push(C);
+    const ledge = { x:lx, y:top - 192, w:80, h:14, kind:'shelf54' }; plats.push(ledge);
+    coin(lx + 25, ledge.y - 28, 'red'); coin(lx + 65, ledge.y - 28, 'gold'); coin(lx + 45, ledge.y - 80, 'glory');
+    // la charrette, sur un autre sol (ou avant les étals)
+    const b2 = G.find(g => g !== b && spot(g, 260, 60, 60) !== null);
+    const cx = b2 ? spot(b2, 260, 60, 60) : null;
+    if (b2 && cx !== null) { clear(cx, cx + 260, b2.y - 4); plats.push({ x:cx, y:b2.y - 22, w:66, h:12, kind:'cart54', bx:cx, range:190, spd:.011, ph:Math.random() * 6, dx:0, g:b2.y }); coin(cx + 130, b2.y - 120, 'gold'); }
+  }
+
+  // ---------- 9. Les remparts de Jérusalem : on grimpe, on court tout en haut ----------
+  function remparts() {
+    const G = grounds(); let b = null, x0 = null;
+    for (const g of G.slice().sort((u, v) => (v.res54 ? 1 : 0) - (u.res54 ? 1 : 0))) { x0 = spot(g, 470, 60, 60); if (x0 !== null) { b = g; break; } }
+    if (!b) return;
+    const top = b.y, H = Math.min(240, top - 90), wx = x0 + 170, ww = 300;
+    clear(x0 - 20, x0 + 490, top - 4); clampFoes(x0 - 10, wx + ww + 10, top);
+    const W = { x:wx, y:top - H, w:ww, h:H + 120, house:true, l54:'rempart', top }; blocks.push(W); S.walls.push(W);
+    plats.push({ x:x0 + 10, y:top - Math.round(H * .36), w:84, h:14 }, { x:x0 + 84, y:top - Math.round(H * .69), w:76, h:14 });
+    for (let i = 0; i < 5; i++) coin(wx + 40 + i * 55, W.y - 28, i === 2 ? 'purple' : 'gold');
+    coin(wx + ww - 30, W.y - 85, 'glory');
+    const L = LEVELS[level], names = L.foes.length ? L.foes : DEMONS, name = names[level % names.length];
+    foes.push({ name, kind:L.kind, l54:true, x:wx + 150, y:W.y - 30, w:32, h:30, min:wx + 60, max:wx + ww - 20, d:-1, dead:false, hp:1 + (L.strong ? 1 : 0), hurt:0, spd:.7, col:(L.kind === 'mal' ? SICK : EVIL)[2] });
+    total = foes.filter(f => !f.boss && !f.horde && f.kind === L.kind).length;
+  }
+  const MAKE = { chemins, marche, remparts };
+
+  function build(n) {
+    S = { awn:[], crates:[], walls:[], road:null, told:{} };
+    const L = LEVELS[n], P = PLAN[n]; if (!L || !P || !P.add || L.x17 || gameMode !== 'plat' || (typeof race !== 'undefined' && race)) return;
+    Z = zones();
+    for (const k of P.add) { try { MAKE[k](); } catch (e) { console.error(e); } }
+  }
+
+  // ---------- à chaque image, après le mouvement du héros ----------
+  function post() {
+    const hx = p.x + p.w / 2;
+    // les toiles des étals font rebondir très haut
+    for (const q of S.awn) { if (q.t > 0) q.t--;
+      if (p.on === q && p.vy === 0) { p.vy = -17; p.air = true; p.jumping = false; p.y -= 1; q.t = 18; sfx('jump'); tell('awn', q.x + 46, q.y - 50, 'Boing ! Les toiles du marché te font rebondir !'); } }
+    // la caisse : on la pousse en marchant contre elle
+    for (const C of S.crates) {
+      if (Math.abs(hx - C.x) < 260) tell('crate', C.x + 17, C.y - 40, 'Pousse la caisse sous la corniche, puis grimpe dessus !');
+      const onG = !p.air && Math.abs(p.y + p.h - C.g) < 3 && p.on !== C;
+      if (!onG) continue;
+      const pr = p.x + p.w, pl = p.x;
+      if (pr > C.x && pl < C.x && p.vx > 0) { C.x = Math.min(C.max, C.x + (pr - C.x)); if (pr > C.x) p.x = C.x - p.w; if (levelT % 12 === 0) sfx('pop'); }
+      else if (pl < C.x + C.w && pr > C.x + C.w && p.vx < 0) { C.x = Math.max(C.min, C.x - (C.x + C.w - pl)); if (pl < C.x + C.w) p.x = C.x + C.w; if (levelT % 12 === 0) sfx('pop'); }
+    }
+    if (S.road && hx > S.road.xs - 300 && hx < S.road.xs) tell('road', S.road.xs, S.road.y - 50, 'Deux chemins : en haut les gemmes, en bas les malades !');
+    for (const W of S.walls) if (Math.abs(hx - W.x) < 300) tell('rempart', W.x + 40, W.y - 50, 'Grimpe sur les remparts de Jérusalem !');
+    // 10. le rocher fissuré : une boule de feu le fait craquer aussi
+    for (const b of blocks) if (b.secret && !b.open) {
+      if (Math.abs(hx - (b.x + b.w / 2)) < 220) tell('secret', b.x + b.w / 2, b.y - 40, 'Un rocher fissuré : frappe-le (X) ou lance une boule de feu (C) !');
+      for (const ba of balls) if (!ba.s54 && ba.x > b.x - 4 && ba.x < b.x + b.w + 4 && ba.y > b.y - 4 && ba.y < b.y + b.h + 4) {
+        ba.s54 = 1; ba.life = 0; b.hp--; shake = 5; dust(b.x + b.w / 2, b.y + b.h, 10); sfx('pop');
+        if (b.hp > 0) say(b.x + b.w / 2, b.y - 20, 'Ça craque…', '#ffe0a0');
+        else { b.open = true; blocks = blocks.filter(q => q !== b); score += 200; sfx('bless'); flash = .35;
+          for (let i = 0; i < 8; i++) dropGem(b.x + b.w / 2, b.y + 10, false, (rnd() - .5) * 7, true);
+          hearts.push({ x:b.x + b.w / 2, y:b.y - 10, got:false }); say(b.x + b.w / 2, b.y - 50, 'Passage secret ! Un trésor caché !', '#ffe27a', true); }
+        break;
+      }
+    }
+  }
+
+  // ---------- dessins ----------
+  function awning(q) {
+    const X = q.x - cam, y = q.y + (q.t > 0 ? Math.sin(q.t * .9) * q.t * .25 : 0), g = q.g, w = q.w;
+    ctx.fillStyle = '#6a4424'; ctx.fillRect(X + 4, y, 5, g - y); ctx.fillRect(X + w - 9, y, 5, g - y); // les poteaux
+    ctx.fillStyle = '#a8763e'; ctx.fillRect(X + 2, g - 26, w - 4, 26); ctx.fillStyle = '#7a5028'; ctx.fillRect(X + 2, g - 26, w - 4, 4); // l'étal
+    const fr = ['#e8a23a', '#d8463a', '#8cc04a', '#f0d060', '#c86a2a']; for (let i = 0; i < 6; i++) { ctx.fillStyle = fr[(i + Math.round(q.x)) % 5]; ctx.beginPath(); ctx.arc(X + 14 + i * 13, g - 29, 5.5, 0, 7); ctx.fill(); }
+    ctx.beginPath(); ctx.moveTo(X - 6, y + 10); ctx.lineTo(X + w + 6, y + 10); ctx.lineTo(X + w - 2, y - 4); ctx.lineTo(X + 2, y - 4); ctx.closePath(); ctx.fillStyle = q.col; ctx.fill();
+    ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < w + 12; i += 16) ctx.fillRect(X - 6 + i, y - 4, 8, 14); ctx.restore();
+    ctx.strokeStyle = 'rgba(60,30,20,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = q.col; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc(X - 1 + i * ((w + 2) / 6), y + 10, 4, 0, Math.PI); ctx.fill(); }
+  }
+  function crate(q) {
+    const X = q.x - cam, y = q.y, s = q.w;
+    ctx.fillStyle = '#b8864a'; ctx.fillRect(X, y, s, q.h); ctx.strokeStyle = '#6e4622'; ctx.lineWidth = 2.5; ctx.strokeRect(X + 1.5, y + 1.5, s - 3, q.h - 3);
+    ctx.beginPath(); ctx.moveTo(X + 3, y + 3); ctx.lineTo(X + s - 3, y + q.h - 3); ctx.moveTo(X + s - 3, y + 3); ctx.lineTo(X + 3, y + q.h - 3); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(X + 3, y + 3, s - 6, 3);
+  }
+  function cart(q) {
+    const X = q.x - cam, y = q.y, w = q.w, rot = q.x / 9;
+    ctx.fillStyle = '#9a6a3a'; ctx.fillRect(X, y, w, 12); ctx.fillStyle = '#7a4e26'; ctx.fillRect(X, y + 9, w, 3);
+    ctx.fillStyle = '#e8a23a'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(X + 12 + i * 14, y - 3, 6, 0, 7); ctx.fill(); }
+    ctx.strokeStyle = '#7a4e26'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X + w, y + 6); ctx.lineTo(X + w + 18, y + 2); ctx.stroke();
+    for (const wx of [X + 14, X + w - 14]) { ctx.fillStyle = '#4a3018'; ctx.beginPath(); ctx.arc(wx, y + 15, 8, 0, 7); ctx.fill(); ctx.strokeStyle = '#c8a070'; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let k = 0; k < 3; k++) { const a = rot + k * 1.047; ctx.moveTo(wx - Math.cos(a) * 6, y + 15 - Math.sin(a) * 6); ctx.lineTo(wx + Math.cos(a) * 6, y + 15 + Math.sin(a) * 6); } ctx.stroke(); }
+  }
+  function shelf(q) {
+    const X = q.x - cam, y = q.y;
+    ctx.fillStyle = '#d8c49a'; ctx.fillRect(X + 10, y + 12, q.w - 20, 22); ctx.fillStyle = '#8a6a40'; ctx.fillRect(X, y, q.w, q.h); ctx.fillStyle = '#b08a52'; ctx.fillRect(X, y, q.w, 4);
+    ctx.fillStyle = '#6a4a28'; for (const k of [X + 8, X + q.w - 14]) ctx.fillRect(k, y + 12, 6, 16);
+  }
+  function rampart(W) {
+    const X = W.x - cam, y = W.y, w = W.w, h = W.top - W.y; if (X > 820 || X + w < -20) return;
+    const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#e8d6ae'); g.addColorStop(1, '#bca47a'); ctx.fillStyle = g; ctx.fillRect(X, y, w, h);
+    ctx.strokeStyle = 'rgba(120,96,60,.55)'; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (let yy = y + 18, r = 0; yy < y + h; yy += 18, r++) { ctx.moveTo(X, yy); ctx.lineTo(X + w, yy); for (let xx = X + (r % 2 ? 0 : 20); xx < X + w; xx += 40) { ctx.moveTo(xx, yy - 18); ctx.lineTo(xx, yy); } } ctx.stroke();
+    ctx.fillStyle = '#d8c49a'; for (let xx = X; xx < X + w - 4; xx += 30) { ctx.fillRect(xx, y - 14, 18, 15); ctx.strokeStyle = 'rgba(120,96,60,.6)'; ctx.strokeRect(xx + .5, y - 13.5, 17, 14); }
+    ctx.fillStyle = 'rgba(90,60,30,.55)'; ctx.fillRect(X + w * .5 - 7, y + 40, 14, 26); // une meurtrière
+    ctx.strokeStyle = '#6a4a28'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(X + w - 22, y - 14); ctx.lineTo(X + w - 22, y - 62); ctx.stroke();
+    const t = Date.now() / 300; ctx.fillStyle = '#3f7fc4'; ctx.beginPath(); ctx.moveTo(X + w - 22, y - 62); ctx.quadraticCurveTo(X + w - 4, y - 58 + Math.sin(t) * 3, X + w + 12, y - 54); ctx.lineTo(X + w - 22, y - 44); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(60,40,20,.18)'; ctx.fillRect(X, y + h - 8, w, 8);
+  }
+  function world() { for (const W of S.walls) rampart(W); }
+  const MINE = { awn54:awning, crate54:crate, cart54:cart, shelf54:shelf };
+  function plat(q) { const f = MINE[q.kind]; if (!f) return false; f(q); return true; }
+  return { build, post, world, plat, get S() { return S; } };
+})();
+{ const b0 = buildLevel; buildLevel = function (n) { const r = b0.apply(this, arguments); try { L54.build(n); } catch (e) { console.error(e); } return r; }; }
+{ const u0 = update; update = function () { u0(); if (state === 'play' && gameMode === 'plat') { try { L54.post(); } catch (e) { console.error(e); } } }; }
+{ const r0 = g3Render; g3Render = function (layer) { r0(layer); if (gameMode === 'plat' && layer === 2) { try { L54.world(); } catch (e) { console.error(e); } } }; }
+{ const d0 = drawPlat; drawPlat = function (q, T) { if (q.kind && L54.plat(q)) return; return d0.apply(this, arguments); }; }
+{ const T54 = [['Deux chemins : en haut les gemmes, en bas les malades !', 'Two paths: gems up high, the sick down below!', '¡Dos caminos: arriba las gemas, abajo los enfermos!'],
+  ['Boing ! Les toiles du marché te font rebondir !', 'Boing! The market awnings bounce you up!', '¡Boing! ¡Los toldos del mercado te hacen rebotar!'],
+  ['Pousse la caisse sous la corniche, puis grimpe dessus !', 'Push the crate under the ledge, then climb on it!', '¡Empuja la caja bajo la cornisa y súbete encima!'],
+  ['Grimpe sur les remparts de Jérusalem !', 'Climb the walls of Jerusalem!', '¡Sube a las murallas de Jerusalén!'],
+  ['Un rocher fissuré : frappe-le (X) ou lance une boule de feu (C) !', 'A cracked rock: hit it (X) or throw a fireball (C)!', 'Una roca agrietada: ¡golpéala (X) o lanza una bola de fuego (C)!']];
+  for (const [fr, en, es] of T54) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); } trCache.clear(); }
+
 
 buildLevel(0); placePlayer(); loop();
 </script>
