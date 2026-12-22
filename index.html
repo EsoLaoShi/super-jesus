@@ -15468,6 +15468,263 @@ const L54 = (() => {
 { const g0 = groundAt; groundAt = function (x) { const b = g0(x); if (!b) return b;
     for (const o of blocks) if (o !== b && !o.secret && x > o.x - 4 && x < o.x + o.w + 4 && o.y < b.y - 4 && o.y + o.h > b.y - 30) return null; return b; }; }
 
+// ================== Lot 56 (22 déc. 2026) : 4 nouvelles attaques et 4 pouvoirs de Jésus (choix 1-2-3-4 et 1-2-10-11) ==================
+// Attaques, sans nouveau bouton : bouclier de la foi (✋ tenu), épée de l'Esprit (✋ trois fois de suite), onde de prière (bas + 💬),
+// trompettes de Jéricho (💬 tenu une seconde). Chacune se gagne une fois pour toutes en ramassant un parchemin (niveaux 2, 3, 4 et 5).
+// Pouvoirs : objets lumineux à ramasser, avec une jauge — Transfiguration, la nuée, Pierre et Jean.
+// Et prier : rester immobile sur un sommet, loin des ennemis, donne un cœur et fait grandir la flamme.
+for (const [fr, en, es] of [
+  ['Le bouclier de la foi', 'The shield of faith', 'El escudo de la fe'],
+  ["L'épée de l'Esprit", 'The sword of the Spirit', 'La espada del Espíritu'],
+  ["L'onde de prière", 'The prayer wave', 'La onda de oración'],
+  ['Les trompettes de Jéricho', 'The trumpets of Jericho', 'Las trompetas de Jericó'],
+  ["Garde ✋ appuyé : les mensonges repartent vers l'ennemi", 'Hold ✋: lies fly back at the enemy', 'Mantén ✋: las mentiras vuelven al enemigo'],
+  ['✋ trois fois de suite : un grand arc de lumière', '✋ three times in a row: a great arc of light', '✋ tres veces seguidas: un gran arco de luz'],
+  ['Bas + 💬 : une onde repousse tout autour', 'Down + 💬: a wave pushes everything back', 'Abajo + 💬: una onda empuja todo alrededor'],
+  ['Garde 💬 une seconde : les ennemis tombent étourdis', 'Hold 💬 for a second: enemies fall dazed', 'Mantén 💬 un segundo: los enemigos caen aturdidos'],
+  ['Nouvelle attaque !', 'New attack!', '¡Nuevo ataque!'],
+  ['Transfiguration', 'Transfiguration', 'Transfiguración'],
+  ['La nuée', 'The cloud', 'La nube'],
+  ['Pierre et Jean', 'Peter and John', 'Pedro y Juan'],
+  ['Pierre', 'Peter', 'Pedro'],
+  ['Jean', 'John', 'Juan'],
+  ['Tu es tout de lumière !', 'You are all light!', '¡Eres todo luz!'],
+  ['Une nuée te porte : tiens ▲ pour monter', 'A cloud carries you: hold ▲ to rise', 'Una nube te lleva: mantén ▲ para subir'],
+  ["Pierre et Jean viennent t'aider !", 'Peter and John come to help!', '¡Pedro y Juan vienen a ayudarte!'],
+  ["La nuée s'en va…", 'The cloud is leaving…', 'La nube se va…'],
+  ['Pierre et Jean repartent', 'Peter and John head off', 'Pedro y Juan se van'],
+  ['Renvoyé !', 'Sent back!', '¡Devuelto!'],
+  ["L'épée de l'Esprit !", 'The sword of the Spirit!', '¡La espada del Espíritu!'],
+  ['Onde de prière !', 'Prayer wave!', '¡Onda de oración!'],
+  ['Les trompettes de Jéricho !', 'The trumpets of Jericho!', '¡Las trompetas de Jericó!'],
+  ['Reste immobile : Jésus prie…', 'Stay still: Jesus is praying…', 'Quédate quieto: Jesús ora…'],
+  ['Prière exaucée !', 'Prayer answered!', '¡Oración escuchada!'],
+  ['+1 vie · la flamme grandit', '+1 life · the flame grows', '+1 vida · la llama crece'],
+  ['Prier ici : reste immobile', 'Pray here: stay still', 'Ora aquí: quédate quieto'],
+]) for (const [l, v] of [['en', en], ['es', es]]) { TR[l].set(fr, v); TRU[l].set(fr.toUpperCase(), v.toUpperCase()); }
+trCache.clear();
+
+const L56 = (() => {
+  const KEY = 'sj-l56';
+  let own = {}; try { own = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(own)); } catch (e) {} };
+  const has = k => !!own[k];
+  const ATK = [
+    { k:'shield', lv:1, ic:'🛡️', t:'Le bouclier de la foi', how:"Garde ✋ appuyé : les mensonges repartent vers l'ennemi" },
+    { k:'sword', lv:2, ic:'⚔️', t:"L'épée de l'Esprit", how:'✋ trois fois de suite : un grand arc de lumière' },
+    { k:'wave', lv:3, ic:'🙏', t:"L'onde de prière", how:'Bas + 💬 : une onde repousse tout autour' },
+    { k:'horn', lv:4, ic:'📯', t:'Les trompettes de Jéricho', how:'Garde 💬 une seconde : les ennemis tombent étourdis' },
+  ];
+  const POW = {
+    transfig:{ ic:'✨', t:'Transfiguration', max:600, col:'#fff3b0', say:'Tu es tout de lumière !' },
+    nuee:{ ic:'☁️', t:'La nuée', max:480, col:'#dff1ff', say:'Une nuée te porte : tiens ▲ pour monter' },
+    dis:{ ic:'👣', t:'Pierre et Jean', max:900, col:'#ffe2a8', say:"Pierre et Jean viennent t'aider !" },
+  };
+  const LOOK = [
+    { fem:false, skin:'#c08a5c', hair:'#6a6a6a', top:'#3f6fa8', robe:'#3f6fa8', legs:'#c08a5c', shoe:'#3a2a1e', hairStyle:'short' }, // Pierre
+    { fem:false, skin:'#d4a070', hair:'#3a2414', top:'#c4703a', robe:'#c4703a', legs:'#d4a070', shoe:'#3a2a1e', hairStyle:'short' }, // Jean
+  ];
+  const fresh = () => ({ pick:[], pw:null, xh:0, rel:true, combo:0, lastP:-99, bh:0, pb:false, kb:false, down:false, cdW:0, cdH:0, fx:[], dis:[], orbs:[],
+    pray:0, prayed:new Set(), nPray:0, kneel:0, kx:0, cv:0, told:{}, shield:false });
+  let S = fresh();
+  const on = () => state === 'play' && gameMode === 'plat';
+  const stormHold = () => { try { const D = typeof L46 !== 'undefined' && L46.D && L46.D(); return !!(D && D.k === 'tempete'); } catch (e) { return false; } };
+  // le dessus d'un vrai sol (pas une plate-forme qui bouge) à cet endroit
+  const topAt = x => { let y = 999; for (const b of blocks) if (!b.secret && x > b.x + 12 && x < b.x + b.w - 12 && b.y < y) y = b.y; return y; };
+  const surf = x => { for (let i = 0; i < 14; i++) { const xx = x + i * 41, y = topAt(xx); if (y < 460 && y > 60 && !blocks.some(b => xx + 24 > b.x && xx - 24 < b.x + b.w && y - 70 < b.y + b.h && y - 22 > b.y)) return [xx, y]; } return null; };
+  // un coup qui arrive pendant que l'ennemi est encore « sonné » : gardé pour plus tard au lieu d'être perdu
+  const hurtF = (f, d) => { if (f.dead || f.lion) return; if (f.hurt > 0) f.pend = Math.max(f.pend || 0, d); else damageFoe(f, d); };
+
+  function build(n) {
+    S = fresh(); if (gameMode !== 'plat' || !LEVELS[n]) return;
+    const end = Math.min(arenaX || LEVEL_W, LEVEL_W) - 260, span = end - START_X; if (span < 900) return;
+    const put = (u, k, par) => { const s = surf(START_X + span * u); if (s) S.pick.push({ x:s[0], y:s[1] - 46, k, par, got:false, ph:Math.random() * 6 }); };
+    const a = ATK.find(a => !has(a.k) && n >= a.lv); if (a) put(.16, a.k, true);
+    if (n >= 1) { const ks = ['nuee', 'transfig', 'dis']; put(.44, ks[n % 3]); if (span > 3800) put(.76, ks[(n + 1) % 3]); }
+  }
+  function grant(k) {
+    if (k.par) { const a = ATK.find(a => a.k === k.k); own[a.k] = 1; save(); sfx('bless'); flash = Math.max(flash, .3); spawnFire(k.x, k.y + 20, 30, true);
+      say(k.x, k.y - 30, 'Nouvelle attaque !', '#fff3a0', true); bigSay(a.ic + ' ' + tr(a.t), a.how); return; }
+    startPow(k.k, k.x, k.y);
+  }
+  function startPow(k, x, y) {
+    if (S.pw) endPow(true);
+    S.pw = { k, t:POW[k].max }; sfx('bless'); spawnFire(x, y + 20, 26, true); say(p.x + p.w / 2, p.y - 46, POW[k].say, POW[k].col, true);
+    if (k === 'nuee') { S.cv = -3; for (let i = 0; i < 8; i++) coins.push({ x:p.x + 260 + i * 62, y:92 + Math.sin(i * .9) * 16, got:false, kind:pickKind(W_FOE, rnd()) }); }
+    if (k === 'dis') S.dis = LOOK.map((c, i) => ({ x:p.x - p.face * (50 + i * 40), y:p.y + p.h, c, f:p.face, free:0, ph:i * 2, cd:20 + i * 22, name:i ? 'Jean' : 'Pierre' }));
+  }
+  function endPow(quiet) {
+    const P = S.pw; if (!P) return; S.pw = null;
+    if (P.k === 'transfig') p.inv = Math.min(p.inv, 70);
+    if (P.k === 'dis') { for (const d of S.dis) spawnFire(d.x, d.y, 12, true); if (!quiet) say(p.x + p.w / 2, p.y - 40, 'Pierre et Jean repartent', '#ffe2a8'); S.dis = []; S.orbs = []; }
+  }
+  function openSecret(b) {
+    b.open = true; b.hp = 0; blocks = blocks.filter(q => q !== b); score += 200; sfx('bless'); flash = Math.max(flash, .35);
+    for (let i = 0; i < 8; i++) dropGem(b.x + b.w / 2, b.y + 10, false, (rnd() - .5) * 7, true);
+    hearts.push({ x:b.x + b.w / 2, y:b.y - 10, got:false }); say(b.x + b.w / 2, b.y - 50, 'Passage secret ! Un trésor caché !', '#ffe27a', true);
+  }
+  function sword() {
+    const dir = p.face, x0 = p.x + p.w / 2, y0 = p.y + p.h / 2; S.fx.push({ k:'arc', x:x0, y:y0, d:dir, t:0, max:24 }); sfx('thunder'); shake = Math.max(shake, 5);
+    for (const f of foes) if (!f.dead && !f.lion) { const dx = (f.x + f.w / 2 - x0) * dir; if (dx > -24 && dx < 210 && Math.abs(f.y + f.h / 2 - y0) < 115) hurtF(f, f.boss ? 1 : 2); }
+    for (const q of lies) { const dx = (q.x + q.w / 2 - x0) * dir; if (dx > -24 && dx < 220 && Math.abs(q.y + 11 - y0) < 120) { q.gone = true; spawnFire(q.x + q.w / 2, q.y + 20, 8, true); } }
+    say(x0, p.y - 46, "L'épée de l'Esprit !", '#fff3a0', true);
+  }
+  function wave() {
+    S.cdW = 150; S.kneel = 36; S.kx = p.x; const cx = p.x + p.w / 2, cy = p.y + p.h / 2; S.fx.push({ k:'ring', x:cx, y:cy, t:0, max:40 }); sfx('bless'); flash = Math.max(flash, .2);
+    for (const f of foes) if (!f.dead && !f.lion) { const fx = f.x + f.w / 2, d = Math.hypot(fx - cx, f.y + f.h / 2 - cy);
+      if (d < 240) { if (!f.boss) { f.x += (fx < cx ? -1 : 1) * 90; if (f.min !== undefined && f.max !== undefined) f.x = Math.max(f.min, Math.min(f.max - f.w, f.x)); } hurtF(f, 1); } }
+    for (const q of lies) if (Math.hypot(q.x + q.w / 2 - cx, q.y + 11 - cy) < 260) { q.gone = true; spawnFire(q.x + q.w / 2, q.y + 20, 6, true); }
+    say(cx, p.y - 46, 'Onde de prière !', '#efe6ff', true);
+  }
+  function horn() {
+    S.cdH = 140; const dir = p.face, x0 = p.x + p.w / 2, y0 = p.y + p.h / 2; S.fx.push({ k:'horn', x:x0, y:y0, d:dir, t:0, max:36 }); sfx('thunder'); shake = Math.max(shake, 6);
+    for (const f of foes) if (!f.dead && !f.lion && !f.boss) { const dx = (f.x + f.w / 2 - x0) * dir; if (dx > -30 && dx < 380 && Math.abs(f.y + f.h / 2 - y0) < 150) { f.stun = 150; f._sx = f.x; hurtF(f, 1); } }
+    for (const b of blocks.slice()) if (b.secret && !b.open) { const dx = (b.x + b.w / 2 - x0) * dir; if (dx > -40 && dx < 420 && Math.abs(b.y - p.y) < 220) openSecret(b); }
+    say(x0, p.y - 46, 'Les trompettes de Jéricho !', '#ffe8a0', true);
+  }
+
+  // ---------- avant la logique du jeu ----------
+  function pre() {
+    const c = hero(); S.c = c; S.spd0 = c.spd; S.hadSpd = Object.prototype.hasOwnProperty.call(c, 'spd');
+    const kx = !!(keys.x || keys.X || keys.z); S.kb = !!(keys.b || keys.B); S.down = !!(keys.ArrowDown || keys.s || keys.S);
+    if (!kx) S.rel = true; S.xh = kx ? S.xh + 1 : 0;
+    S.shield = has('shield') && S.xh > 18 && !p.ride && !p.mount;
+    let k = 1; if (S.shield) k *= .6; if (S.pw && S.pw.k === 'transfig') k *= 1.35;
+    if (k !== 1) c.spd = (S.spd0 || 4.5) * k;
+    for (const f of foes) if (f.stun > 0) f._sx = f.x;
+    if (S.shield) { // le bouclier arrête les mensonges qui arrivent de face, et les renvoie
+      p.cd = Math.max(p.cd, 2); // bouclier levé : la main ne frappe plus, elle protège
+      const box = { x:p.face > 0 ? p.x + p.w - 6 : p.x - 58, y:p.y - 8, w:64, h:p.h + 12 };
+      for (const q of lies) if (!q.refl && !q.gone && hit({ x:q.x + q.vx, y:q.y + (q.vy || 0), w:q.w, h:q.h }, box)) {
+        q.refl = true; q.vx = p.face * Math.max(3.5, Math.abs(q.vx) * 1.3); q.vy = 0; q.x = p.face > 0 ? box.x + box.w + 2 : box.x - q.w - 2;
+        sfx('pop'); spawnFire(q.x + q.w / 2, q.y + 20, 8, true); score += 20; if (!S.told.refl) { S.told.refl = 1; say(p.x + p.w / 2, p.y - 40, 'Renvoyé !', '#bfe6ff'); }
+      }
+    }
+  }
+  // ---------- après la logique du jeu ----------
+  function post() {
+    const c = S.c; if (c) { if (S.hadSpd) c.spd = S.spd0; else delete c.spd; S.c = null; }
+    if (state !== 'play') return;
+    const body = { x:p.x + 6, y:p.y + 6, w:p.w - 12, h:p.h - 6 }, hx = p.x + p.w / 2;
+    for (const f of foes) if (f.stun > 0) { if (f.dead) { f.stun = 0; continue; } if (f._sx !== undefined) f.x = f._sx; f.stun--; }
+    for (const q of lies) if (q.refl && !q.gone) for (const f of foes) if (!f.dead && !f.lion && hit(q, f)) { q.gone = true; hurtF(f, 1); spawnFire(q.x + q.w / 2, q.y + 20, 10, true); break; }
+    for (const k of S.pick) if (!k.got && hit(body, { x:k.x - 22, y:k.y - 22, w:44, h:44 })) { k.got = true; grant(k); }
+    // l'épée : trois coups de main lancés l'un après l'autre (en relâchant entre deux)
+    if (p.punch === 12) { if (S.rel && levelT - S.lastP < 70) S.combo++; else S.combo = 1; S.rel = false; S.lastP = levelT;
+      if (S.combo >= 3 && has('sword')) { S.combo = 0; sword(); } }
+    // l'onde : bas + parole
+    const bEdge = S.kb && !S.pb; S.pb = S.kb; if (S.cdW > 0) S.cdW--; if (S.cdH > 0) S.cdH--;
+    if (bEdge && S.down && has('wave') && !p.air && S.cdW === 0) wave();
+    if (S.kneel > 0) { S.kneel--; p.x = S.kx; p.vx = 0; }
+    // les trompettes : parole tenue une seconde
+    if (S.kb && has('horn') && !stormHold() && !S.down) { S.bh++; if (S.bh === 60) { if (S.cdH === 0) horn(); } } else S.bh = 0;
+    // les pouvoirs
+    const P = S.pw;
+    if (P) {
+      P.t--;
+      if (P.k === 'transfig') { p.inv = Math.max(p.inv, 112);
+        for (const f of foes) if (!f.dead && !f.lion && !f.boss) { const dx = f.x + f.w / 2 - hx; if (Math.abs(dx) < 260 && Math.abs(f.y - p.y) < 160 && !(f.stun > 0)) f.d = dx < 0 ? -1 : 1; if (hit(body, f)) hurtF(f, 1); }
+        for (const q of lies) if (!q.gone && hit(body, q)) { q.gone = true; spawnFire(q.x + q.w / 2, q.y + 20, 6, true); }
+        if (levelT % 3 === 0) fires.push({ x:hx + (rnd() - .5) * 40, y:p.y + rnd() * p.h, vx:(rnd() - .5) * .8, vy:-.8 - rnd(), life:30, max:30, sz:3 + rnd() * 3, seed:rnd() * 10, light:true });
+      }
+      if (P.k === 'nuee') { const j = keys.ArrowUp || keys[' '] || keys.w;
+        S.cv += ((j ? -3.4 : .7) - S.cv) * .16; if (!p.air && !j) S.cv = Math.min(S.cv, .7);
+        if (p.y < 70) { p.y = 70; S.cv = Math.max(S.cv, 0); }
+        if (p.y > 380) S.cv = Math.min(S.cv, -2.5); // la nuée ne laisse pas tomber dans le vide
+        p.vy = S.cv - .6;
+        if (P.t === 120) say(hx, p.y - 40, "La nuée s'en va…", '#dff1ff');
+      }
+      if (P.k === 'dis') {
+        S.dis.forEach((d, i) => {
+          const tx = hx - p.face * (48 + i * 40), dx = tx - d.x; d.x += Math.max(-6.5, Math.min(6.5, dx * .12));
+          if (Math.abs(dx) > 5) { d.f = Math.sign(dx); d.free = 131; } else { d.f = p.face; d.free = 0; }
+          const gy = groundBelow(d.x, p.y + p.h - 50); d.y = gy < 460 ? gy : p.y + p.h;
+          if (--d.cd <= 0) {
+            const tg = foes.filter(f => !f.dead && !f.lion && !f.boss && !f.calm && Math.abs(f.x + f.w / 2 - d.x) < 300 && Math.abs(f.y - d.y) < 220).sort((a, b) => Math.abs(a.x - d.x) - Math.abs(b.x - d.x))[0];
+            if (tg) { S.orbs.push({ x:d.x, y:d.y - 44, f:tg, t:0 }); d.cd = 50; d.f = tg.x > d.x ? 1 : -1; sfx('light'); } else d.cd = 12;
+          }
+        });
+      }
+      if (P.t <= 0) endPow();
+    }
+    for (const o of S.orbs) { const f = o.f; if (!f || f.dead) { o.gone = true; continue; }
+      const tx = f.x + f.w / 2, ty = f.y + f.h / 2, dx = tx - o.x, dy = ty - o.y, l = Math.hypot(dx, dy);
+      if (l < 16) { o.gone = true; hurtF(f, 1); spawnFire(tx, ty + 10, 8, true); } else if (++o.t > 90) o.gone = true; else { o.x += dx / l * 8; o.y += dy / l * 8; } }
+    S.orbs = S.orbs.filter(o => !o.gone);
+    // prier sur un sommet
+    const feet = p.y + p.h, high = feet <= FLOOR - 100 && !p.air && !p.on && !p.climb && !p.swing && !p.ride && !p.mount;
+    const still = Math.abs(p.vx) < .3 && !(keys.ArrowLeft || keys.ArrowRight || keys.a || keys.d || keys.ArrowUp) && !S.pw;
+    const quiet = !foes.some(f => !f.dead && !f.calm && Math.abs(f.x - p.x) < 320 && Math.abs(f.y - p.y) < 260);
+    const spot = Math.round(p.x / 140) + ':' + Math.round(feet / 30);
+    S.canPray = high && quiet && S.nPray < 3 && !S.prayed.has(spot);
+    if (S.canPray && still) {
+      if (++S.pray === 24 && !S.told.pray) { S.told.pray = 1; say(hx, p.y - 50, 'Reste immobile : Jésus prie…', '#efe6ff'); }
+      if (S.pray >= 180) { S.pray = 0; S.prayed.add(spot); S.nPray++; S.told.spot = 1; lives = Math.min(9, lives + 1); addFaith(); addFaith(); sfx('heal'); flash = Math.max(flash, .25);
+        spawnFire(hx, feet, 34, true); bigSay('Prière exaucée !', '+1 vie · la flamme grandit'); }
+    } else S.pray = 0;
+    for (const e of S.fx) e.t++; S.fx = S.fx.filter(e => e.t < e.max);
+  }
+
+  // ---------- dessin ----------
+  const glow = (x, y, r, rgb, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(' + rgb + ',' + (a || .55) + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
+  const emoji = (t, x, y, s) => { ctx.font = s + 'px "Apple Color Emoji","Segoe UI Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y); };
+  function scroll(X, Y, ic) { // un petit parchemin roulé
+    ctx.fillStyle = '#f3e2b4'; ctx.strokeStyle = '#a8814a'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(X - 17, Y - 13, 34, 26, 3); else ctx.rect(X - 17, Y - 13, 34, 26); ctx.fill(); ctx.stroke();
+    for (const s of [-1, 1]) { ctx.fillStyle = '#e2c98e'; ctx.beginPath(); ctx.ellipse(X + s * 18, Y, 4, 15, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+    emoji(ic, X, Y + 1, 15);
+  }
+  function drawW() {
+    const t = levelT, inV = x => x > cam - 80 && x < cam + 880;
+    for (const k of S.pick) if (!k.got && inV(k.x)) { const X = k.x - cam, Y = k.y + Math.sin(t * .06 + k.ph) * 5;
+      glow(X, Y, 40 + Math.sin(t * .1) * 4, k.par ? '255,232,150' : '235,245,255', .6);
+      if (k.par) scroll(X, Y, ATK.find(a => a.k === k.k).ic);
+      else { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(X, Y, 17, 0, 7); ctx.fill(); ctx.strokeStyle = '#ffd36a'; ctx.lineWidth = 2; ctx.stroke(); emoji(POW[k.k].ic, X, Y + 1, 19); } }
+    const X = p.x + p.w / 2 - cam, Y = p.y + p.h / 2, P = S.pw;
+    if (P && P.k === 'transfig') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(X, Y - 4, 66 + Math.sin(t * .2) * 5, '255,250,215', .7); glow(X, Y - 4, 30, '255,255,255', .55); ctx.restore(); }
+    if (P && P.k === 'nuee') { const fy = p.y + p.h + 2; ctx.fillStyle = 'rgba(255,255,255,.92)';
+      for (const [dx, dy, r] of [[-22, 2, 11], [-9, -3, 14], [8, -2, 13], [22, 3, 10], [0, 5, 12]]) { ctx.beginPath(); ctx.arc(X + dx + Math.sin(t * .1 + dx) * 1.5, fy + dy, r, 0, 7); ctx.fill(); }
+      glow(X, fy, 44, '230,242,255', .35); }
+    if (P && P.k === 'dis') for (const d of S.dis) if (inV(d.x)) label(d.name, d.x - cam, d.y - 74, 13, '#ffe2a8');
+    for (const o of S.orbs) { glow(o.x - cam, o.y, 14, '255,240,170', .9); ctx.fillStyle = '#fffbe6'; ctx.beginPath(); ctx.arc(o.x - cam, o.y, 4, 0, 7); ctx.fill(); }
+    if (S.shield) { const sx = X + p.face * 22, sy = Y - 4; ctx.save(); glow(sx, sy, 36, '255,230,140', .5);
+      const g = ctx.createLinearGradient(sx - 12, sy - 20, sx + 12, sy + 20); g.addColorStop(0, '#fff2b8'); g.addColorStop(1, '#e0a83a'); ctx.fillStyle = g; ctx.strokeStyle = '#fff8dc'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(sx, sy, 12, 21, 0, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#fffdf0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx, sy - 12); ctx.lineTo(sx, sy + 12); ctx.moveTo(sx - 6, sy - 4); ctx.lineTo(sx + 6, sy - 4); ctx.stroke(); ctx.restore(); }
+    const ring = (x, y, u, col) => { ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 20, -Math.PI / 2, -Math.PI / 2 + u * Math.PI * 2); ctx.stroke(); };
+    if (has('horn') && S.bh > 12 && S.bh < 60 && S.cdH === 0) { ring(X, p.y - 30, S.bh / 60, 'rgba(255,226,140,.95)'); emoji('📯', X, p.y - 30, 15); }
+    if (S.pray > 10) { const u = S.pray / 180; ctx.save(); const g = ctx.createLinearGradient(0, 0, 0, p.y + p.h); g.addColorStop(0, 'rgba(255,250,215,0)'); g.addColorStop(1, 'rgba(255,250,215,' + (.35 * u).toFixed(2) + ')');
+      ctx.fillStyle = g; ctx.fillRect(X - 34, 0, 68, p.y + p.h); ctx.restore(); ring(X, p.y - 30, u, 'rgba(240,228,255,.95)'); emoji('🙏', X, p.y - 30, 15); }
+    else if (S.canPray && !S.pw && !S.told.spot && Math.abs(p.vx) < .3) { ctx.globalAlpha = .85; label('Prier ici : reste immobile', X, p.y - 34, 13, '#efe6ff'); ctx.globalAlpha = 1; }
+    for (const f of foes) if (f.stun > 0 && !f.dead && inV(f.x)) for (let i = 0; i < 3; i++) { const a = t * .12 + i * 2.1; emoji('⭐', f.x + f.w / 2 - cam + Math.cos(a) * 16, f.y - 10 + Math.sin(a) * 5, 11); }
+    for (const e of S.fx) { const u = e.t / e.max, X2 = e.x - cam; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      if (e.k === 'arc') { ctx.strokeStyle = 'rgba(255,248,200,' + (1 - u).toFixed(2) + ')'; for (const [r, w] of [[90 + u * 120, 16], [70 + u * 100, 8]]) { ctx.lineWidth = w; ctx.beginPath();
+        if (e.d > 0) ctx.arc(X2, e.y, r, -1.1, 1.1); else ctx.arc(X2, e.y, r, Math.PI - 1.1, Math.PI + 1.1); ctx.stroke(); } }
+      if (e.k === 'ring') for (const k of [0, .25, .5]) { const v = Math.max(0, u - k) / (1 - k); if (v <= 0) continue; ctx.strokeStyle = 'rgba(245,238,255,' + (1 - v).toFixed(2) + ')'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(X2, e.y, 20 + v * 230, 0, 7); ctx.stroke(); }
+      if (e.k === 'horn') for (const k of [0, .2, .4]) { const v = Math.max(0, u - k) / (1 - k); if (v <= 0) continue; ctx.strokeStyle = 'rgba(255,230,150,' + (1 - v).toFixed(2) + ')'; ctx.lineWidth = 7; ctx.beginPath();
+        const cx = X2 + e.d * v * 340; if (e.d > 0) ctx.arc(cx - 40, e.y, 60, -.8, .8); else ctx.arc(cx + 40, e.y, 60, Math.PI - .8, Math.PI + .8); ctx.stroke(); }
+      ctx.restore(); }
+  }
+  function drawGauge() {
+    const P = S.pw; if (!P) return; const D = POW[P.k], u = Math.max(0, P.t / D.max), x = 300, y = 10, blink = P.t < 120 && Math.floor(P.t / 8) % 2;
+    ctx.fillStyle = 'rgba(20,10,40,.55)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, 200, 30, 10); else ctx.rect(x, y, 200, 30); ctx.fill();
+    emoji(D.ic, x + 17, y + 15, 16);
+    ctx.font = 'bold 12px Trebuchet MS, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(D.t, x + 32, y + 10);
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(x + 32, y + 18, 158, 6); ctx.fillStyle = blink ? '#ffffff' : D.col; ctx.fillRect(x + 32, y + 18, 158 * u, 6);
+  }
+  function draw2() { if (!S) return; ctx.save(); ctx.setTransform(2, 0, 0, 2, 0, 2 * camV); try { drawW(); } finally { ctx.restore(); } }
+  function drawTop() { if (!S) return; ctx.save(); try { drawGauge(); } finally { ctx.restore(); } }
+  return { build, pre, post, draw2, drawTop, endPow:q => endPow(q), reset:() => { if (S) { S.pw = null; S.dis = []; S.orbs = []; S.kneel = 0; S.bh = 0; S.xh = 0; S.pray = 0; } },
+    npc:() => (S && S.pw && S.pw.k === 'dis' ? S.dis : []), S:() => S, own:() => own, give:k => { own[k] = 1; save(); }, startPow:k => startPow(k, p.x, p.y), ATK };
+})();
+{ const b0 = buildLevel; buildLevel = function (n) { const r = b0.apply(this, arguments); try { L56.build(n); } catch (e) { console.error(e); } return r; }; }
+{ const u0 = update; update = function () { const go = state === 'play' && gameMode === 'plat'; if (go) { try { L56.pre(); } catch (e) { console.error(e); } }
+  try { u0(); } finally { if (go) { try { L56.post(); } catch (e) { console.error(e); } } } }; }
+{ const d0 = die; die = function () { try { L56.endPow(true); L56.reset(); } catch (e) {} return d0.apply(this, arguments); }; }
+{ const h0 = drawHUD; drawHUD = function () { const go = state === 'play' && gameMode === 'plat'; if (go) { try { L56.draw2(); } catch (e) { console.error(e); } }
+  const r = h0.apply(this, arguments); if (go) { try { L56.drawTop(); } catch (e) { console.error(e); } } return r; }; }
+// Pierre et Jean sont dessinés comme les autres personnes du jeu (dessin animé)
+{ const s0 = g3SyncAll; g3SyncAll = function () { const N = L56.npc(); if (!N.length) return s0.apply(this, arguments); const c0 = captives; captives = c0.concat(N); try { return s0.apply(this, arguments); } finally { captives = c0; } }; }
 buildLevel(0); placePlayer(); loop();
 </script>
 </body>
