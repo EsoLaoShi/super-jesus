@@ -12757,7 +12757,7 @@ const M3 = (() => {
     else if (f.k === 'rempart') { const n = 20 + lv * 8; G.fort.hp = Math.min(G.fort.max, G.fort.hp + n); pop('+' + n, FX, 96, '#d8b0ff'); }
     G.foeAnim = 26; G.next = pickFoe(); G.foeT = G.L.every - Math.min(150, Math.floor(G.t / 30)) + (fr('patience') ? 60 : 0); checkEnd(); }
   // ---------- mise à jour ----------
-  function update() { if (MAP) { MAP.t++; return; } if (!G) return; G.t++; tutoTick(); simpleTick(); debrisTick(); if (G.t === 20 || G.t === 90) for (const k in SPR) delete SPR[k]; /* les images finissent parfois de se charger après le 1er dessin */
+  function update() { if (MAP) { MAP.t++; return; } if (!G) return; G.t++; if (!G.end && G.s0 !== undefined && G.sold < G.s0) G.lost = 1; G.s0 = G.sold; /* Lot 57 : un soldat perdu = plus de couronne */ tutoTick(); simpleTick(); debrisTick(); if (G.t === 20 || G.t === 90) for (const k in SPR) delete SPR[k]; /* les images finissent parfois de se charger après le 1er dessin */
     if (G.choose) { G.choose.t++; return; } // le jeu attend le choix du temps
     if (G.cine) { const C = G.cine; C.t++; if (C.t === 30) sfx(C.L[C.i].all ? 'flame' : 'win'); if (C.t >= CINE_T) { C.i++; C.t = 0; if (C.i >= C.L.length) G.cine = null; } return; } // le jeu s'arrête pendant la scène d'alliance
     if (G.lq) { lieTick(); return; } lieMaybe(); if (G.lq) return; // Lot 52 : réponds au mensonge
@@ -12775,8 +12775,8 @@ const M3 = (() => {
   function shuffle() { const ps = []; for (const row of G.cell) for (const C of row) if (C && C.p && !C.fog && !C.ob && !C.ch) ps.push(C.p); for (let i = ps.length - 1; i > 0; i--) { const j = rnd(i + 1); [ps[i], ps[j]] = [ps[j], ps[i]]; }
     let i = 0; for (const row of G.cell) for (const C of row) if (C && C.p && !C.fog && !C.ob && !C.ch) C.p = ps[i++]; pop('Mélange !', 200, 410, '#fff'); }
   function checkEnd() { if (G.end) return;
-    if (G.fort.hp <= 0) { scoreTick(); G.end = { k:'win', t:0 }; scoreWin(); sfx('bless'); G.stars = G.sold >= G.L.sold ? 3 : G.sold >= G.L.sold / 2 ? 2 : 1;
-      try { const b = loadJ('sj-m3', {}); if (!G.ch) b.lv = Math.min(LV.length - 1, Math.max(b.lv || 0, G.lv + 1)); b.st = b.st || {}; const q = RK(); b.st[q] = Math.max(b.st[q] || 0, G.stars); saveJ('sj-m3', b); } catch (e) {} }
+    if (G.fort.hp <= 0) { scoreTick(); G.end = { k:'win', t:0 }; scoreWin(); sfx('bless'); G.stars = G.sold >= G.L.sold ? 3 : G.sold >= G.L.sold / 2 ? 2 : 1; G.crown = !SIMPLE && !(G.lost || (G.s0 !== undefined && G.sold < G.s0)); /* Lot 57 : couronne sans perte */
+      try { const b = loadJ('sj-m3', {}); if (!G.ch) b.lv = Math.min(LV.length - 1, Math.max(b.lv || 0, G.lv + 1)); b.st = b.st || {}; const q = RK(); b.st[q] = Math.max(b.st[q] || 0, G.stars); if (G.crown) { b.cr = b.cr || {}; b.cr[q] = 1; } saveJ('sj-m3', b); } catch (e) {} }
     else if (G.sold <= 0 && !SIMPLE) { scoreTick(); G.end = { k:'lose', t:0 }; sfx('hurt'); } }
   // ================== Lot 50 (20 déc. 2026) : personnes à libérer, main qui montre, forteresse qui se fissure, carte des forteresses ==================
   // Chaque forteresse appartient à une personne (idée 7) ; à la fin elle remercie avec un verset. Versets : [fr, en, es].
@@ -12986,13 +12986,13 @@ const M3 = (() => {
   const chAny = (I, ch) => LV.some((_, p) => chOpen(I, ch, p));
   function openMap(sel, ch) { const I = starsInfo(); ch = ch || 0; if (!chAny(I, ch)) ch = 0; G = null; MAP = { t:0, ch, sel:sel == null ? chFirst(I, ch) : Math.max(0, Math.min(LV.length - 1, sel)) }; if (!chOpen(I, ch, MAP.sel)) MAP.sel = chFirst(I, ch); try { clearInputs(); } catch (e) {} if (state !== 'cmatch') go('cmatch'); }
   const TABX = i => 40 + i * 110;
-  function mapDraw() { const M = MAP, t = M.t, I = starsInfo(), ch = M.ch; ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.globalAlpha = 1;
+  function mapDraw() { const M = MAP, t = M.t, I = starsInfo(), ch = M.ch; if (M.city) { cityDraw(); return; } const CR = m3B().cr || {}; ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.globalAlpha = 1;
     const g = ctx.createLinearGradient(0, 0, 0, 800); g.addColorStop(0, '#24123f'); g.addColorStop(.55, '#3e1b52'); g.addColorStop(1, '#1a0d2c'); ctx.fillStyle = g; ctx.fillRect(0, 0, 400, 800);
     for (let i = 0; i < 70; i++) { const x = (i * 137.5) % 400, y = (i * 71.3) % 800, a = .2 + .3 * Math.sin(t / 25 + i * 1.7); ctx.fillStyle = 'rgba(255,245,220,' + Math.max(0, a) + ')'; ctx.fillRect(x, y, i % 6 ? 1 : 1.8, i % 6 ? 1 : 1.8); }
     ctx.save(); ctx.translate(200, 410); ctx.scale(1.12, 1.95); ctx.beginPath(); ctx.moveTo(0, 120); ctx.bezierCurveTo(-170, 10, -120, -120, 0, -50); ctx.bezierCurveTo(120, -120, 170, 10, 0, 120); ctx.restore();
     ctx.fillStyle = 'rgba(255,120,170,.06)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,160,200,.18)'; ctx.lineWidth = 2.5; ctx.stroke();
     prmTitle(tr('Le voyage des cœurs'), 200, 70, 22, '#fff6d8', '#f5c45a');
-    txt('⭐ ' + I.got + ' / ' + I.max + '   ·   ❤ ' + tr('cœurs libérés') + ' : ' + I.freed + ' / ' + LV.length * NCH, 200, 96, 11.5, '#f3e6c4', 'center');
+    txt('⭐ ' + I.got + ' / ' + I.max + '   ·   ❤ ' + tr('cœurs libérés') + ' : ' + I.freed + ' / ' + LV.length * NCH + '   ·   👑 ' + Object.keys(CR).length, 200, 96, 11.5, '#f3e6c4', 'center');
     frame(9, 10, 86, 34, 17, { glow:.2 }); txt('◀  ' + tr('Menu'), 52, 32, 13, '#f3e6c4', 'center', PRM.serif); simplePill(t);
     for (let c = 0; c < NCH; c++) { const x = TABX(c), on = c === ch, open = chAny(I, c), nw = c && open && LV.some((_, p) => chOpen(I, c, p) && !I.st[SK(p, c)]); ctx.save(); if (!open) ctx.globalAlpha = .4; rrPath(ctx, x, 110, 100, 26, 13);
       if (on) { const q = ctx.createLinearGradient(0, 110, 0, 136); q.addColorStop(0, '#ffe39a'); q.addColorStop(1, '#d39a36'); ctx.fillStyle = q; } else ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fill(); ctx.strokeStyle = on ? '#fff3c4' : 'rgba(232,184,80,.5)'; ctx.lineWidth = 1.2; ctx.stroke();
@@ -13005,7 +13005,7 @@ const M3 = (() => {
     LV.forEach((_, i) => { const [x, y] = N[i], L = nodeL(i, ch), W = nodeW(i, ch), st = ST(i), open = chOpen(I, ch, i), cur = open && !st, sel = M.sel === i, right = x < 200;
       if (sel) czGlow(x, y, 48, '255,214,120', .3 + .12 * Math.sin(t / 10));
       if (st) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, 23, 0, TAU); const q = ctx.createRadialGradient(x - 6, y - 8, 2, x, y, 24); q.addColorStop(0, '#ffe3ec'); q.addColorStop(1, '#ff86ad'); ctx.fillStyle = q; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = sel ? '#fff3c4' : '#e7b955'; ctx.stroke(); ctx.restore();
-        emo(W.e, x, y + 1, 24); for (let k = 0; k < 3; k++) prmStar(x - 14 + k * 14, y + 31, 5.5, k < st, t + k * 9);
+        emo(W.e, x, y + 1, 24); if (CR[SK(i, ch)]) emo('👑', x - 17, y - 21, 15); for (let k = 0; k < 3; k++) prmStar(x - 14 + k * 14, y + 31, 5.5, k < st, t + k * 9);
         if (ch < NCH - 1 && !I.st[SK(i, ch + 1)]) { const p = 1 + .1 * Math.sin(t / 7 + i); ctx.save(); ctx.translate(x + 19, y - 18); ctx.scale(p, p); ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, TAU); ctx.fillStyle = '#ffd36a'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.stroke(); txt(String(ch + 2), 0, 3.8, 10.5, '#3a1a00', 'center', PRM.serif); ctx.restore(); } }
       else if (cur) { const p = 1 + .06 * Math.sin(t / 8), rim = (FTH[L.sym] || FTH['$'])[1]; ctx.save(); ctx.translate(x, y); ctx.scale(p, p); ctx.beginPath(); ctx.arc(0, 0, 26, 0, TAU); const q = ctx.createRadialGradient(-6, -8, 2, 0, 0, 27); q.addColorStop(0, '#5a3a86'); q.addColorStop(1, '#2a1648'); ctx.fillStyle = q; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = '#ffd36a'; ctx.stroke();
         ctx.shadowColor = 'rgb(' + rim + ')'; ctx.shadowBlur = 8; txt(L.sym, 0, 7, 20, 'rgb(' + rim + ')', 'center', PRM.serif); ctx.restore(); }
@@ -13013,25 +13013,95 @@ const M3 = (() => {
       const lx = right ? x + 34 : x - 34, al = right ? 'left' : 'right';
       if (open || ch) txt(tr(W.s), lx, y - 2, 12.5, open ? '#fff6dc' : '#9a8ab8', al, PRM.serif); txt(tr(W.f), lx, open || ch ? y + 12 : y + 4, 10, open ? (cur ? '#ffd36a' : '#f0bcd2') : '#7a6a98', al);
       if (cur) txt(tr('À toi !'), lx, y + 25, 10, '#ffd36a', al); });
+    cityBtn(t, I);
     const s = M.sel, W = nodeW(s, ch), L = nodeL(s, ch), st = ST(s), open = chOpen(I, ch, s);
     glass(12, 676, 376, 112, 16);
     ctx.beginPath(); ctx.arc(50, 718, 25, 0, TAU); ctx.fillStyle = open ? '#fff3e0' : '#2a1a44'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#e7b955'; ctx.stroke(); emo(open || ch ? W.e : '🔒', 50, 719, open || ch ? 28 : 18);
     if (ch) txt(tr('Chapitre') + ' ' + (ch + 1), 50, 758, 9.5, '#ffd36a', 'center', PRM.serif);
     txt(tr(L.f), 86, 702, 13.5, '#ffd36a', 'left', PRM.serif);
     const lock = ch ? tr('Termine d\'abord son chapitre précédent') : tr('Libère d\'abord le cœur précédent');
-    ctx.font = '11px ' + SAN; wrapN(open ? tr(W.intro) : lock, 290).slice(0, 2).forEach((l, i) => txt(l, 86, 719 + i * 14, 11, '#f3e6c4', 'left', SAN, false));
+    ctx.font = '11px ' + SAN; const hint = open && st && !CR[SK(s, ch)] && !SIMPLE; wrapN(open ? tr(W.intro) : lock, 290).slice(0, hint ? 1 : 2).forEach((l, i) => txt(l, 86, 719 + i * 14, 11, '#f3e6c4', 'left', SAN, false));
+    if (hint) txt('👑 ' + tr('Couronne : gagne sans perdre un soldat'), 86, 734, 10.5, '#e8c26a', 'left', SAN, false); if (open && st && CR[SK(s, ch)]) emo('👑', 70, 696, 17);
     if (open) { for (let k = 0; k < 3; k++) prmStar(94 + k * 16, 752, 6, k < st, t + k * 9); const b = best(SK(s, ch)); if (b) txt(tr('Record') + ' : ' + fmtPts(b), 146, 756, 10, '#c9bfa8', 'left', SAN, false);
       endButton(st ? '🔄  ' + tr('Rejouer') : '▶  ' + tr('Jouer'), 318, 754, true, t); } }
-  function mapDown(X, Y) { const M = MAP, I = starsInfo();
+  function mapDown(X, Y) { const M = MAP, I = starsInfo(); if (M.city) { cityDown(X, Y); return; } if (Math.hypot(X - CBX, Y - CBY) < 28) { cityOpen(); return; }
     if (X < 100 && Y < 48) { sfx('ok'); MAP = null; go('mode'); return; }
     if (X > 255 && Y < 50) { sfx('ok'); simpleSet(!SIMPLE); return; } // Lot 51 : mode simple
     if (Y > 106 && Y < 140) { for (let c = 0; c < NCH; c++) if (X > TABX(c) && X < TABX(c) + 100) { if (!chAny(I, c)) { sfx('hurt'); return; } M.ch = c; M.sel = chFirst(I, c); sfx('blip'); return; } }
     if (Y > 676) { if (chOpen(I, M.ch, M.sel) && X > 250 && Math.abs(Y - 754) < 26) { sfx('ok'); start(M.sel, true, M.ch); } return; }
     for (let i = 0; i < LV.length; i++) { const [x, y] = mapPos(i); if (Math.hypot(X - x, Y - y) < 32) { if (!chOpen(I, M.ch, i)) { sfx('hurt'); M.sel = i; return; } if (M.sel === i) { sfx('ok'); start(i, true, M.ch); return; } M.sel = i; sfx('blip'); return; } } }
-  function mapKey(k) { const M = MAP, I = starsInfo(); if (!M) return; const ok = i => chOpen(I, M.ch, i);
+  function mapKey(k) { const M = MAP, I = starsInfo(); if (!M) return; if (M.city) { if (['Escape', 'Enter', ' ', 'x'].includes(k)) { M.city = null; sfx('blip'); } return; } const ok = i => chOpen(I, M.ch, i);
     if (['ArrowUp', 'ArrowRight', 'w', 'd'].includes(k)) { if (M.sel < LV.length - 1 && ok(M.sel + 1)) M.sel++; sfx('blip'); } else if (['ArrowDown', 'ArrowLeft', 's', 'a'].includes(k)) { if (M.sel > 0) M.sel--; sfx('blip'); }
     else if (k === 'Tab') { for (let d = 1; d <= NCH; d++) { const c = (M.ch + d) % NCH; if (chAny(I, c)) { M.ch = c; M.sel = chFirst(I, c); break; } } sfx('blip'); }
     else if ([' ', 'Enter', 'x', 'z'].includes(k)) { if (ok(M.sel)) start(M.sel, true, M.ch); } else if (k === 'Escape') { MAP = null; go('mode'); } }
+  // ================== Lot 57 (22 déc. 2026) : idée 35 « la ville qui s'allume » et idée 38 « la couronne sans perte » ==================
+  for (const [fr, en, es] of [['Ma ville', 'My town', 'Mi ciudad'], ['Ta ville', 'Your town', 'Tu ciudad'], ['maisons allumées', 'houses lit up', 'casas iluminadas'],
+    ['Chaque cœur libéré allume une maison', 'Every heart set free lights up a house', 'Cada corazón liberado ilumina una casa'],
+    ['La maison de {n} s\'allume !', '{n}\'s house lights up!', '¡La casa de {n} se ilumina!'], ['Des lanternes chez {n} !', 'Lanterns at {n}\'s house!', '¡Faroles en casa de {n}!'],
+    ['C\'est la fête chez {n} !', 'A party at {n}\'s house!', '¡Fiesta en casa de {n}!'], ['Touche une maison', 'Tap a house', 'Toca una casa'],
+    ['Libère le cœur de {n} pour allumer sa maison', 'Set {n}\'s heart free to light up the house', 'Libera el corazón de {n} para iluminar su casa'],
+    ['Couronne d\'or : aucun soldat perdu !', 'Golden crown: no soldier lost!', '¡Corona de oro: ningún soldado perdido!'],
+    ['Couronne : gagne sans perdre un soldat', 'Crown: win without losing a soldier', 'Corona: gana sin perder ningún soldado']]) { TR.en.set(fr, en); TR.es.set(fr, es); TRU.en.set(fr.toUpperCase(), en.toUpperCase()); TRU.es.set(fr.toUpperCase(), es.toUpperCase()); }
+  try { trCache.clear(); } catch (e) {}
+  const CBX = 362, CBY = 614; // le bouton « Ma ville » sur la carte
+  // une maison par personne : [centre x, bas, largeur, hauteur] ; devant (0-3) puis derrière (4-7)
+  const CITY = [[55, 640, 80, 100], [150, 640, 84, 124], [250, 640, 82, 110], [345, 640, 80, 118], [60, 470, 78, 150], [155, 470, 80, 170], [250, 470, 78, 140], [342, 470, 80, 160]];
+  const WALK = ['🚶🏽', '🧒🏻', '👩🏾', '🐕', '👴🏻', '🧑🏽', '👧🏼', '🐈', '👨🏾', '👵🏽', '🧒🏿', '🐑'];
+  function m3B() { try { return loadJ('sj-m3', {}) || {}; } catch (e) { return {}; } }
+  function cityUnseen(I) { const s = m3B().seen || {}; let n = 0; for (let k = 0; k < LV.length * NCH; k++) if (I.st[k] && !s[k]) n++; return n; }
+  function cityOpen() { const I = starsInfo(), b = m3B(); b.seen = b.seen || {}; const anim = {}; let d = 0;
+    for (let ch = 0; ch < NCH; ch++) for (let p = 0; p < LV.length; p++) { const k = SK(p, ch); if (I.st[k] && !b.seen[k]) { anim[k] = 30 + d * 80; d++; b.seen[k] = 1; } }
+    try { saveJ('sj-m3', b); } catch (e) {} MAP.city = { t0:MAP.t, anim, sel:-1, msg:null }; sfx('ok'); }
+  const hx2 = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const mixC = (a, b, k) => { const A = hx2(a), B = hx2(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',') + ')'; };
+  function cityLit(C, I, k, t) { if (!I.st[k]) return 0; const a = C.anim[k]; return a == null ? 1 : Math.max(0, Math.min(1, (t - a) / 45)); }
+  function house(p, x, b, w, h, k, k1, k2, t, sel) { const top = b - h, rh = 24; ctx.save();
+    if (k > 0) czGlow(x, b - h * .45, w * .95, '255,200,110', .26 * k);
+    ctx.fillStyle = mixC('#231b42', '#5c4679', k); ctx.fillRect(x - w / 2, top, w, h);
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x + w / 2 - 8, top, 8, h);
+    ctx.beginPath(); ctx.moveTo(x - w / 2 - 7, top + 1); ctx.lineTo(x, top - rh); ctx.lineTo(x + w / 2 + 7, top + 1); ctx.closePath(); ctx.fillStyle = mixC('#191233', '#8a3e52', k); ctx.fill();
+    if (sel) { ctx.strokeStyle = '#ffd36a'; ctx.lineWidth = 2.5; ctx.strokeRect(x - w / 2, top, w, h); ctx.stroke(); }
+    const rows = Math.max(1, Math.floor((h - 44) / 30)); let n = 0;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < 2; c++) { const wx = x - w / 2 + 12 + c * (w - 38), wy = top + 12 + r * 30, f = .78 + .22 * Math.sin(t / 40 + p * 3 + n++);
+      ctx.fillStyle = '#0f0a22'; ctx.fillRect(wx, wy, 14, 16);
+      if (k > 0) { ctx.fillStyle = 'rgba(255,211,106,' + (k * f) + ')'; ctx.fillRect(wx, wy, 14, 16); ctx.fillStyle = 'rgba(255,240,200,' + (.5 * k) + ')'; ctx.fillRect(wx + 6, wy, 2, 16); } }
+    ctx.fillStyle = '#120c24'; ctx.fillRect(x - 9, b - 26, 18, 26); if (k > 0) { ctx.fillStyle = 'rgba(255,184,90,' + k + ')'; ctx.fillRect(x - 9, b - 26, 18, 26); czGlow(x, b - 6, 26, '255,190,100', .3 * k); }
+    if (k1 > 0) for (const s of [-1, 1]) { const lx = x + s * 17, ly = b - 30; czGlow(lx, ly, 12, '255,120,70', .5 * k1); ctx.fillStyle = 'rgba(230,80,60,' + k1 + ')'; ctx.beginPath(); ctx.ellipse(lx, ly, 4, 5.5, 0, 0, TAU); ctx.fill(); }
+    if (k2 > 0) { const cols = ['#ff7a9a', '#ffd36a', '#7ad8ff', '#a8ff8a']; for (let i = 0; i <= 10; i++) { const u = i / 10, gx = x - w / 2 - 7 + u * (w + 14), gy = top + 1 - rh * (1 - Math.abs(u * 2 - 1)) + 3, on = .55 + .45 * Math.sin(t / 9 + i * 1.9);
+      ctx.fillStyle = cols[i % 4]; ctx.globalAlpha = k2 * on; ctx.beginPath(); ctx.arc(gx, gy, 2.6, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1; }
+    if (k > .3) { ctx.globalAlpha = Math.min(1, (k - .3) / .5); emo(PEOPLE[p].e, x + w / 2 - 14, b - 11, 20); ctx.globalAlpha = 1; }
+    ctx.restore(); txt(tr(PEOPLE[p].s), x, b + 13, 10, k > .5 ? '#fff6dc' : '#8a7aa8', 'center', PRM.serif); }
+  function cityDraw() { const M = MAP, C = M.city, t = M.t - C.t0, I = starsInfo(); ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.globalAlpha = 1;
+    const g = ctx.createLinearGradient(0, 0, 0, 800); g.addColorStop(0, '#0c0822'); g.addColorStop(.6, '#2a1846'); g.addColorStop(1, '#1a1030'); ctx.fillStyle = g; ctx.fillRect(0, 0, 400, 800);
+    for (let i = 0; i < 80; i++) { const x = (i * 137.5) % 400, y = (i * 53.7) % 300 + 20, a = .25 + .35 * Math.sin(t / 28 + i * 1.7); ctx.fillStyle = 'rgba(255,245,220,' + Math.max(0, a) + ')'; ctx.fillRect(x, y, i % 7 ? 1 : 1.8, i % 7 ? 1 : 1.8); }
+    czGlow(335, 220, 60, '255,240,200', .25); ctx.beginPath(); ctx.arc(335, 220, 22, 0, TAU); ctx.fillStyle = '#fff3d0'; ctx.fill(); ctx.beginPath(); ctx.arc(345, 213, 20, 0, TAU); ctx.fillStyle = '#18102e'; ctx.fill();
+    const L = []; let lit = 0; for (let p = 0; p < CITY.length && p < LV.length; p++) { const k = cityLit(C, I, SK(p, 0), t), k1 = cityLit(C, I, SK(p, 1), t), k2 = cityLit(C, I, SK(p, 2), t); L.push([k, k1, k2]); if (k > .5) lit++; }
+    for (let ch = 0; ch < NCH; ch++) for (let p = 0; p < LV.length; p++) { const a = C.anim[SK(p, ch)]; if (a != null && t === a) { sfx('bless'); C.msg = { s:tr(['La maison de {n} s\'allume !', 'Des lanternes chez {n} !', 'C\'est la fête chez {n} !'][ch]).replace('{n}', tr(PEOPLE[p].s)), life:150 }; C.sel = p; } }
+    // la rue
+    ctx.fillStyle = '#1d1533'; ctx.fillRect(0, 660, 400, 64); ctx.fillStyle = '#2c2148'; ctx.fillRect(0, 658, 400, 4); ctx.fillStyle = 'rgba(255,255,255,.08)'; for (let x = 10; x < 400; x += 40) ctx.fillRect(x, 690, 20, 2);
+    for (let p = 4; p < 8 && p < LV.length; p++) house(p, CITY[p][0], CITY[p][1], CITY[p][2], CITY[p][3], L[p][0], L[p][1], L[p][2], t, C.sel === p);
+    for (let p = 0; p < 4 && p < LV.length; p++) house(p, CITY[p][0], CITY[p][1], CITY[p][2], CITY[p][3], L[p][0], L[p][1], L[p][2], t, C.sel === p);
+    [100, 200, 300].forEach((lx, i) => { const on = lit >= (i + 1) * 2; ctx.fillStyle = '#3a2d55'; ctx.fillRect(lx - 1.5, 670, 3, 40); ctx.fillRect(lx - 6, 668, 12, 4); if (on) czGlow(lx, 666, 26, '255,214,120', .45); ctx.beginPath(); ctx.arc(lx, 664, 4.5, 0, TAU); ctx.fillStyle = on ? '#ffe9a8' : '#4a3d66'; ctx.fill(); });
+    let nw = 0; for (const [k, k1, k2] of L) nw += (k > .9) + (k1 > .9) + (k2 > .9);
+    for (let i = 0; i < Math.min(nw, WALK.length); i++) { const sp = .35 + (i % 3) * .12, dir = i % 2 ? 1 : -1, u = ((t * sp + i * 113) % 470), x = dir > 0 ? u - 35 : 435 - u, y = 712 - (i % 2) * 14, bob = Math.abs(Math.sin(t / 8 + i)) * 2;
+      ctx.save(); ctx.translate(x, y - bob); if (dir > 0) ctx.scale(-1, 1); emo(WALK[i], 0, 0, 18); ctx.restore(); }
+    // titres
+    prmTitle(tr('Ta ville'), 200, 70, 22, '#fff6d8', '#f5c45a'); txt('💡 ' + lit + ' / ' + Math.min(8, LV.length) + '  ' + tr('maisons allumées'), 200, 96, 11.5, '#f3e6c4', 'center');
+    txt(tr('Chaque cœur libéré allume une maison'), 200, 114, 10, '#c9bfe0', 'center', SAN, false);
+    frame(9, 10, 86, 34, 17, { glow:.2 }); txt('◀  ' + tr('Carte'), 52, 32, 13, '#f3e6c4', 'center', PRM.serif);
+    if (C.msg && C.msg.life > 0) { C.msg.life--; const a = Math.min(1, C.msg.life / 30); ctx.save(); ctx.globalAlpha = a; glass(40, 138, 320, 36, 18); txt(C.msg.s, 200, 161, 13, '#ffe08a', 'center', PRM.serif); ctx.restore(); }
+    // le panneau du bas
+    glass(12, 732, 376, 58, 14); const s = C.sel;
+    if (s < 0) txt(tr('Touche une maison'), 200, 766, 12, '#f3e6c4', 'center', PRM.serif);
+    else { const P = PEOPLE[s]; emo(P.e, 42, 761, 26);
+      if (L[s][0] > .5) { let ch = L[s][2] > .5 ? 2 : L[s][1] > .5 ? 1 : 0; const W = nodeW(s, ch); txt(tr(P.s), 70, 752, 12.5, '#ffd36a', 'left', PRM.serif); ctx.font = '10.5px ' + SAN; wrapN('« ' + tr(W.merci) + ' »', 300).slice(0, 2).forEach((l, i) => txt(l, 70, 768 + i * 13, 10.5, '#f3e6c4', 'left', SAN, false)); }
+      else { ctx.font = '11px ' + SAN; wrapN(tr('Libère le cœur de {n} pour allumer sa maison').replace('{n}', tr(P.s)), 300).slice(0, 2).forEach((l, i) => txt(l, 70, 758 + i * 14, 11, '#c9bfe0', 'left', SAN, false)); } } }
+  function cityDown(X, Y) { const C = MAP.city; if (X < 100 && Y < 48) { MAP.city = null; sfx('blip'); return; }
+    for (const order of [[0, 1, 2, 3], [4, 5, 6, 7]]) for (const p of order) { if (p >= LV.length) continue; const [x, b, w, h] = CITY[p]; if (X > x - w / 2 - 6 && X < x + w / 2 + 6 && Y > b - h - 24 && Y < b + 18) { C.sel = p; sfx('blip'); return; } } }
+  function cityBtn(t, I) { const un = cityUnseen(I), x = CBX, y = CBY; czGlow(x, y, 32, '255,214,120', un ? .3 + .15 * Math.sin(t / 8) : .14);
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, 22, 0, TAU); const q = ctx.createRadialGradient(x - 6, y - 8, 2, x, y, 23); q.addColorStop(0, '#5a3a86'); q.addColorStop(1, '#241440'); ctx.fillStyle = q; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#e7b955'; ctx.stroke(); ctx.restore();
+    emo('🏘️', x, y + 1, 22); txt(tr('Ma ville'), x, y + 36, 10.5, '#f3e6c4', 'center', PRM.serif);
+    if (un) { const p = 1 + .15 * Math.sin(t / 6); ctx.save(); ctx.translate(x + 17, y - 17); ctx.scale(p, p); ctx.beginPath(); ctx.arc(0, 0, 8, 0, TAU); ctx.fillStyle = '#ffd36a'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke(); txt('💡', 0, 3.5, 9, '#3a1a00', 'center'); ctx.restore(); } }
   // ---------- dessin ----------
   function pieces() { const t = G.t, s0 = CS / 40, h = CS / 2 - 1;
     ctx.save(); ctx.beginPath(); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (inMask(c, r)) ctx.rect(X0 + c * CS - 2, Y0 + r * CS - 2, CS + 4, CS + 4); ctx.clip();
@@ -13199,7 +13269,7 @@ const M3 = (() => {
       const o = Math.max(0, (470 - (330 + qh + 20 + V.length * 14 + 35)) / 3); // on répartit l'espace libre : rien ne reste collé en haut
       const my = 252 + o, pk = Math.min(1, et / 18); czGlow(200, my, 44, '255,214,140', .35); ctx.save(); ctx.translate(200, my); ctx.scale(.6 + .4 * pk, .6 + .4 * pk);
       ctx.beginPath(); ctx.arc(0, 0, 29, 0, TAU); const M = ctx.createRadialGradient(-8, -10, 2, 0, 0, 30); M.addColorStop(0, '#fff8ea'); M.addColorStop(1, '#f3d9b0'); ctx.fillStyle = M; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = '#e7b955'; ctx.stroke();
-      emo(W.e, 0, 2, 34); ctx.restore();
+      emo(W.e, 0, 2, 34); if (G.crown) emo('👑', 0, -33, 22); ctx.restore();
       txt(tr(W.n), 200, 302 + o, 17, '#fff6dc', 'center', PRM.serif); txt(tr(W.past), 200, 318 + o, 10.5, '#d9cbe8', 'center', SAN, false);
       ctx.save(); rrPath(ctx, 44, 330 + o, 312, qh, 12); ctx.fillStyle = 'rgba(255,248,232,.94)'; ctx.fill(); ctx.restore();
       Q.forEach((l, i) => txt(l, 200, 348 + o + i * 15, 11.5, '#5a2440', 'center'));
@@ -13208,7 +13278,7 @@ const M3 = (() => {
       const st = G.stars || 1; for (let i = 0; i < 3; i++) prmStar(164 + i * 36, (i === 1 ? 470 : 474) - o, i === 1 ? 14 : 11, i < st, e.t + i * 7);
       txt(tr('Points') + ' : ' + fmtPts(G.pts || 0), 200, 508 - o * .5, 15, '#ffe08a', 'center', PRM.serif);
       if (G.newRec) txt('🏆 ' + tr('Nouveau record !'), 200, 526 - o * .5, 11.5, '#ffd84a', 'center'); else txt(tr('Record') + ' : ' + fmtPts(best(RK())) + (G.rank ? '   ·   ' + tr('Classement') + ' : n° ' + G.rank : ''), 200, 526 - o * .5, 10, '#f3e6c4', 'center', SAN, false);
-      txt(tr('Soldats') + ' ' + G.sold + '  ·  ' + tr('Alliés libérés') + ' ' + G.freed + '  ·  ' + tr('Attaques') + ' ' + G.attacks, 200, 541 - o * .5, 9, '#c9bfa8', 'center', SAN, false);
+      if (G.crown) txt('👑 ' + tr('Couronne d\'or : aucun soldat perdu !'), 200, 541 - o * .5, 10.5, '#ffd84a', 'center'); else txt(tr('Soldats') + ' ' + G.sold + '  ·  ' + tr('Alliés libérés') + ' ' + G.freed + '  ·  ' + tr('Attaques') + ' ' + G.attacks, 200, 541 - o * .5, 9, '#c9bfa8', 'center', SAN, false);
       endBtns().forEach(([lb, x], i) => endButton(lb, x, EB.y + 14, i === 1, e.t)); ctx.restore(); return; }
     else { prmTitle(tr('Ton armée est tombée…'), 200, 268, 22, '#e8d8ff', '#b070e0');
       txt('« ' + tr('Garde ton cœur plus que toute autre chose') + ' »', 200, 300, 10.5, '#f3e6c4', 'center', PRM.serif, false); txt(tr('Proverbes 4:23'), 200, 315, 10, '#c9bfa8', 'center', PRM.serif, false);
